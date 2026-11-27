@@ -1,0 +1,568 @@
+import { getDb } from "./db";
+import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
+import { FREE_SERVER_LIMIT, isAdmin, type SessionUser } from "./session";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  normalizeServerSettings,
+  type ServerSettings,
+} from "./settings";
+
+export type ServerRecord = {
+  id: string;
+  user_id: string;
+  name: string;
+  key_prefix: string;
+  created_at: number;
+  last_seen_at: number | null;
+  software: string | null;
+  version: string | null;
+  max_players: number | null;
+  last_players: number | null;
+  last_tps1: number | null;
+  last_tps5: number | null;
+  last_tps15: number | null;
+  last_mspt: number | null;
+  last_ram_used: number | null;
+  last_ram_max: number | null;
+  last_cpu: number | null;
+  last_uptime: number | null;
+  settings: ServerSettings;
+};
+
+export type WorldRecord = {
+  world: string;
+  chunks: number;
+  entities: number;
+  players: number;
+};
+
+export type PluginRecord = {
+  name: string;
+  version: string;
+};
+
+export type OnlinePlayerRecord = {
+  uuid: string;
+  name: string;
+  world: string;
+  ping: number;
+};
+
+export type HistoryPoint = {
+  ts: number;
+  players: number;
+  tps1: number;
+  mspt: number;
+  ramUsed: number;
+  cpu: number;
+};
+
+export type RangeKey = "1h" | "24h" | "7d";
+
+const RANGES: Record<RangeKey, { ms: number; bucket: number }> = {
+  "1h": { ms: 60 * 60 * 1000, bucket: 60 * 1000 },
+  "24h": { ms: 24 * 60 * 60 * 1000, bucket: 5 * 60 * 1000 },
+  "7d": { ms: 7 * 24 * 60 * 60 * 1000, bucket: 30 * 60 * 1000 },
+};
+
+export function isRange(value: string | undefined): value is RangeKey {
+  return value === "1h" || value === "24h" || value === "7d";
+}
+
+function toServer(doc: Record<string, unknown> | null | undefined): ServerRecord | null {
+  if (!doc) {
+    return null;
+  }
+  const { _id: _ignored, ...rest } = doc;
+  return {
+    ...(rest as unknown as ServerRecord),
+    settings: normalizeServerSettings(rest.settings, DEFAULT_SERVER_SETTINGS),
+  };
+}
+
+export async function countServers(userId: string): Promise<number> {
+  const db = await getDb();
+  return db.collection("servers").countDocuments({ user_id: userId });
+}
+
+export async function listServers(userId: string): Promise<ServerRecord[]> {
+  const db = await getDb();
+  const rows = await db
+    .collection("servers")
+    .find({ user_id: userId })
+    .sort({ created_at: 1 })
+    .toArray();
+  return rows.map((row) => toServer(row as Record<string, unknown>) as ServerRecord);
+}
+
+export async function getServer(id: string): Promise<ServerRecord | null> {
+  const db = await getDb();
+  const row = await db.collection("servers").findOne({ id });
+  return toServer(row as Record<string, unknown> | null);
+}
+
+export async function getServerForUser(
+  id: string,
+  user: SessionUser,
+): Promise<ServerRecord | null> {
+  const server = await getServer(id);
+  if (!server) {
+    return null;
+  }
+  if (server.user_id !== user.id && !isAdmin(user)) {
+    return null;
+  }
+  return server;
+}
+
+export async function createServer(
+  user: SessionUser,
+  name: string,
+): Promise<{ server: ServerRecord; key: string }> {
+  const safeName = name.trim().slice(0, 80) || "Minecraft Server";
+  const count = await countServers(user.id);
+  if (!isAdmin(user) && count >= FREE_SERVER_LIMIT) {
+    throw new ServerLimitError(FREE_SERVER_LIMIT);
+  }
+
+  const key = generateServerKey();
+  const id = newId();
+  const db = await getDb();
+  await db.collection("servers").insertOne({
+    id,
+    user_id: user.id,
+    name: safeName,
+    key_hash: hashServerKey(key),
+    key_prefix: keyDisplayPrefix(key),
+    created_at: Date.now(),
+    last_seen_at: null,
+    software: null,
+    version: null,
+    max_players: null,
+    last_players: null,
+    last_tps1: null,
+    last_tps5: null,
+    last_tps15: null,
+    last_mspt: null,
+    last_ram_used: null,
+    last_ram_max: null,
+    last_cpu: null,
+    last_uptime: null,
+    settings: DEFAULT_SERVER_SETTINGS,
+  });
+
+  const server = await getServer(id);
+  if (!server) {
+    throw new Error("Server was created but could not be loaded");
+  }
+  return { server, key };
+}
+
+export async function renameServer(
+  id: string,
+  user: SessionUser,
+  name: string,
+): Promise<ServerRecord | null> {
+  const server = await getServerForUser(id, user);
+  if (!server) {
+    return null;
+  }
+  const safeName = name.trim().slice(0, 80) || server.name;
+  const db = await getDb();
+  await db.collection("servers").updateOne({ id }, { $set: { name: safeName } });
+  return getServer(id);
+}
+
+export async function rotateServerKey(
+  id: string,
+  user: SessionUser,
+): Promise<{ server: ServerRecord; key: string } | null> {
+  const server = await getServerForUser(id, user);
+  if (!server) {
+    return null;
+  }
+  const key = generateServerKey();
+  const db = await getDb();
+  await db
+    .collection("servers")
+    .updateOne(
+      { id },
+      { $set: { key_hash: hashServerKey(key), key_prefix: keyDisplayPrefix(key) } },
+    );
+  const updated = await getServer(id);
+  return updated ? { server: updated, key } : null;
+}
+
+export async function deleteServer(id: string, user: SessionUser): Promise<boolean> {
+  const server = await getServerForUser(id, user);
+  if (!server) {
+    return false;
+  }
+  const db = await getDb();
+  await Promise.all([
+    db.collection("servers").deleteOne({ id }),
+    db.collection("samples").deleteMany({ server_id: id }),
+    db.collection("world_samples").deleteMany({ server_id: id }),
+    db.collection("plugins").deleteMany({ server_id: id }),
+    db.collection("online_players").deleteMany({ server_id: id }),
+  ]);
+  return true;
+}
+
+export async function updateServerSettings(
+  id: string,
+  user: SessionUser,
+  patch: unknown,
+): Promise<ServerRecord | null> {
+  const server = await getServerForUser(id, user);
+  if (!server) {
+    return null;
+  }
+  const settings = normalizeServerSettings(patch, server.settings);
+  const db = await getDb();
+  await db.collection("servers").updateOne({ id }, { $set: { settings } });
+  return getServer(id);
+}
+
+export async function findByKey(key: string): Promise<ServerRecord | null> {
+  const db = await getDb();
+  const row = await db.collection("servers").findOne({ key_hash: hashServerKey(key) });
+  return toServer(row as Record<string, unknown> | null);
+}
+
+export type IngestPayload = {
+  timestamp: number;
+  players: number;
+  tps1: number;
+  tps5: number;
+  tps15: number;
+  mspt: number;
+  ramUsed: number;
+  ramMax: number;
+  cpu: number;
+  uptime: number;
+  joins: number;
+  leaves: number;
+  server: {
+    localId?: string;
+    name?: string;
+    software?: string;
+    version?: string;
+    maxPlayers?: number;
+  };
+  worlds: WorldRecord[];
+  plugins?: PluginRecord[];
+  online: OnlinePlayerRecord[];
+};
+
+export async function recordIngest(
+  serverId: string,
+  payload: IngestPayload,
+  retentionDays = DEFAULT_SERVER_SETTINGS.retention.rawDays,
+): Promise<void> {
+  const db = await getDb();
+  const now = payload.timestamp;
+
+  const serverUpdate: Record<string, unknown> = {
+    last_seen_at: now,
+    last_players: payload.players,
+    last_tps1: payload.tps1,
+    last_tps5: payload.tps5,
+    last_tps15: payload.tps15,
+    last_mspt: payload.mspt,
+    last_ram_used: payload.ramUsed,
+    last_ram_max: payload.ramMax,
+    last_cpu: payload.cpu,
+    last_uptime: payload.uptime,
+  };
+  // Absent optional metadata must not overwrite values stored by an earlier sample.
+  if (payload.server.software) serverUpdate.software = payload.server.software;
+  if (payload.server.version) serverUpdate.version = payload.server.version;
+  if (payload.server.maxPlayers) serverUpdate.max_players = payload.server.maxPlayers;
+
+  await db.collection("servers").updateOne({ id: serverId }, { $set: serverUpdate });
+
+  await db.collection("samples").insertOne({
+    server_id: serverId,
+    ts: now,
+    players: payload.players,
+    tps1: payload.tps1,
+    tps5: payload.tps5,
+    tps15: payload.tps15,
+    mspt: payload.mspt,
+    ram_used: payload.ramUsed,
+    ram_max: payload.ramMax,
+    cpu: payload.cpu,
+    uptime: payload.uptime,
+    joins: payload.joins,
+    leaves: payload.leaves,
+    created_at: Date.now(),
+  });
+
+  await db.collection("world_samples").deleteMany({ server_id: serverId });
+  if (payload.worlds.length > 0) {
+    await db.collection("world_samples").insertMany(
+      payload.worlds.map((world) => ({
+        server_id: serverId,
+        world: world.world,
+        chunks: world.chunks,
+        entities: world.entities,
+        players: world.players,
+        updated_at: now,
+      })),
+      { ordered: false },
+    );
+  }
+
+  if (payload.plugins) {
+    await db.collection("plugins").deleteMany({ server_id: serverId });
+    if (payload.plugins.length > 0) {
+      await db.collection("plugins").insertMany(
+        payload.plugins.map((plugin) => ({
+          server_id: serverId,
+          name: plugin.name,
+          version: plugin.version,
+          updated_at: now,
+        })),
+        { ordered: false },
+      );
+    }
+  }
+
+  await db.collection("online_players").deleteMany({ server_id: serverId });
+  if (payload.online.length > 0) {
+    await db.collection("online_players").insertMany(
+      payload.online.map((player) => ({
+        server_id: serverId,
+        uuid: player.uuid,
+        name: player.name,
+        world: player.world,
+        ping: player.ping,
+        updated_at: now,
+      })),
+      { ordered: false },
+    );
+  }
+
+  // Keep storage bounded without doing a full cleanup on every sample.
+  if (Math.random() < 0.02) {
+    await pruneSamples(serverId, retentionDays);
+  }
+}
+
+export async function pruneSamples(serverId?: string, days = 14): Promise<number> {
+  const retentionMs = (Number.isFinite(days) && days > 0 ? days : 14) * 24 * 60 * 60 * 1000;
+  const cutoff = Date.now() - retentionMs;
+  const db = await getDb();
+  const result = await db
+    .collection("samples")
+    .deleteMany({
+      ...(serverId ? { server_id: serverId } : {}),
+      ts: { $lt: cutoff },
+    });
+  return result.deletedCount ?? 0;
+}
+
+export async function getHistory(serverId: string, range: RangeKey): Promise<HistoryPoint[]> {
+  const config = RANGES[range];
+  const since = Date.now() - config.ms;
+  const bucket = config.bucket;
+  const db = await getDb();
+  const rows = await db
+    .collection("samples")
+    .aggregate([
+      { $match: { server_id: serverId, ts: { $gte: since } } },
+      {
+        $group: {
+          _id: { $subtract: ["$ts", { $mod: ["$ts", bucket] }] },
+          players: { $avg: "$players" },
+          tps1: { $avg: "$tps1" },
+          mspt: { $avg: "$mspt" },
+          ramUsed: { $avg: "$ram_used" },
+          cpu: { $avg: "$cpu" },
+        },
+      },
+      { $sort: { _id: 1 } },
+      {
+        $project: {
+          _id: 0,
+          ts: "$_id",
+          players: { $round: ["$players", 1] },
+          tps1: { $round: ["$tps1", 2] },
+          mspt: { $round: ["$mspt", 2] },
+          ramUsed: { $round: ["$ramUsed", 0] },
+          cpu: { $round: ["$cpu", 1] },
+        },
+      },
+    ])
+    .toArray();
+  return rows as HistoryPoint[];
+}
+
+export async function getServerDetail(serverId: string, range: RangeKey) {
+  const db = await getDb();
+  const [history, worlds, plugins, players, sampleCount] = await Promise.all([
+    getHistory(serverId, range),
+    db
+      .collection("world_samples")
+      .find({ server_id: serverId }, { projection: { _id: 0 } })
+      .sort({ players: -1, world: 1 })
+      .toArray(),
+    db
+      .collection("plugins")
+      .find({ server_id: serverId }, { projection: { _id: 0, name: 1, version: 1 } })
+      .sort({ name: 1 })
+      .collation({ locale: "en", strength: 2 })
+      .toArray(),
+    db
+      .collection("online_players")
+      .find({ server_id: serverId }, { projection: { _id: 0, uuid: 1, name: 1, world: 1, ping: 1 } })
+      .sort({ name: 1 })
+      .collation({ locale: "en", strength: 2 })
+      .toArray(),
+    db.collection("samples").countDocuments({ server_id: serverId }),
+  ]);
+
+  return {
+    history,
+    worlds: worlds.map((world) => ({
+      world: String(world.world),
+      chunks: Number(world.chunks),
+      entities: Number(world.entities),
+      players: Number(world.players),
+    })) as WorldRecord[],
+    plugins: plugins.map((plugin) => ({
+      name: String(plugin.name),
+      version: String(plugin.version),
+    })) as PluginRecord[],
+    players: players.map((player) => ({
+      uuid: String(player.uuid),
+      name: String(player.name),
+      world: String(player.world),
+      ping: Number(player.ping),
+    })) as OnlinePlayerRecord[],
+    sampleCount,
+  };
+}
+
+export async function listAllServers(): Promise<
+  Array<ServerRecord & { owner_email: string; owner_name: string }>
+> {
+  const db = await getDb();
+  const rows = await db
+    .collection("servers")
+    .aggregate([
+      {
+        $lookup: {
+          from: "users",
+          localField: "user_id",
+          foreignField: "id",
+          as: "owner",
+        },
+      },
+      {
+        $addFields: {
+          owner_email: { $ifNull: [{ $arrayElemAt: ["$owner.email", 0] }, ""] },
+          owner_name: { $ifNull: [{ $arrayElemAt: ["$owner.name", 0] }, ""] },
+        },
+      },
+      { $project: { _id: 0, owner: 0 } },
+      { $sort: { created_at: -1 } },
+    ])
+    .toArray();
+
+  return rows.map((row) => {
+    const server = toServer(row as Record<string, unknown>) as ServerRecord;
+    return {
+      ...server,
+      owner_email: String(row.owner_email ?? ""),
+      owner_name: String(row.owner_name ?? ""),
+    };
+  });
+}
+
+export async function listAllUsers(): Promise<
+  Array<{
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    created_at: number;
+    server_count: number;
+  }>
+> {
+  const db = await getDb();
+  const rows = await db
+    .collection("users")
+    .aggregate([
+      {
+        $lookup: {
+          from: "servers",
+          localField: "id",
+          foreignField: "user_id",
+          as: "server_docs",
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          id: 1,
+          email: 1,
+          name: 1,
+          role: 1,
+          created_at: 1,
+          server_count: { $size: "$server_docs" },
+        },
+      },
+      { $sort: { created_at: 1 } },
+    ])
+    .toArray();
+
+  return rows.map((row) => ({
+    id: String(row.id),
+    email: String(row.email),
+    name: String(row.name),
+    role: String(row.role),
+    created_at: Number(row.created_at),
+    server_count: Number(row.server_count),
+  }));
+}
+
+export async function countSamples(): Promise<number> {
+  const db = await getDb();
+  return db.collection("samples").countDocuments();
+}
+
+export function isOnline(server: Pick<ServerRecord, "last_seen_at">): boolean {
+  return Boolean(server.last_seen_at && Date.now() - server.last_seen_at < 120_000);
+}
+
+export function publicServer(server: ServerRecord) {
+  return {
+    id: server.id,
+    name: server.name,
+    keyPrefix: server.key_prefix,
+    createdAt: server.created_at,
+    lastSeenAt: server.last_seen_at,
+    software: server.software,
+    version: server.version,
+    maxPlayers: server.max_players,
+    players: server.last_players,
+    tps1: server.last_tps1,
+    tps5: server.last_tps5,
+    tps15: server.last_tps15,
+    mspt: server.last_mspt,
+    ramUsed: server.last_ram_used,
+    ramMax: server.last_ram_max,
+    cpu: server.last_cpu,
+    uptime: server.last_uptime,
+    online: isOnline(server),
+  };
+}
+
+export class ServerLimitError extends Error {
+  constructor(public readonly limit: number) {
+    super(`The free plan supports ${limit} servers.`);
+    this.name = "ServerLimitError";
+  }
+}

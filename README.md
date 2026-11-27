@@ -1,0 +1,172 @@
+# ServAns Website
+
+The central ServAns dashboard. It is hosted separately from your Minecraft servers:
+
+- The website owns accounts, server records, API keys, per-server settings and analytics history.
+- The plugin only makes outbound HTTPS requests to `<APP_URL>/api/ingest` and `<APP_URL>/api/plugin/settings`.
+- Create a server in the dashboard, copy its key, and paste it into `plugins/ServAns/config.yml`.
+- Configure collection, retention, maintenance, privacy, logging and theme on each server's **Settings** page.
+
+## Stack
+
+- Next.js 16 (App Router, TypeScript)
+- MongoDB via the official `mongodb` driver
+- Tailwind CSS
+- Recharts
+
+## Local setup
+
+You need a MongoDB server. Locally the default is `mongodb://localhost:27017/servans`.
+
+```bash
+npm install
+cp .env.example .env.local
+# edit .env.local, especially SESSION_SECRET, ADMIN_EMAILS and MONGODB_URI
+npm run dev
+```
+
+Open http://localhost:3000, register an account, and create a server.
+
+### Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_URL` | Public URL used in plugin config snippets and displayed endpoints. |
+| `SESSION_SECRET` | Signing secret for login cookies. Use a long random string. |
+| `ADMIN_EMAILS` | Comma separated emails that automatically become admins. |
+| `MONGODB_URI` | MongoDB connection string. Defaults to `mongodb://127.0.0.1:27017`. |
+| `MONGODB_DB` | Optional database name override. Otherwise taken from the URI, or `servans`. |
+
+On first start the required collections and indexes are created automatically. The app creates
+`users`, `servers`, `samples`, `world_samples`, `plugins` and `online_players`.
+
+## Accounts and limits
+
+- Normal users can create **3 servers**.
+- Users with the `admin` role can create **unlimited servers** and can see/manage every server.
+- An email listed in `ADMIN_EMAILS` becomes an admin on registration or login.
+- Admins can promote or demote other users from `/admin`.
+
+If you lock yourself out, promote from the command line:
+
+```bash
+npm run promote -- you@example.com
+```
+
+`npm run promote` with no email lists users.
+
+## Connecting a Minecraft server
+
+1. Sign in and open **Add server**.
+2. Copy the generated key and config block.
+3. Put it in `plugins/ServAns/config.yml`:
+
+```yaml
+cloud:
+  enabled: true
+  url: 'https://your-dashboard.example'
+  key: 'svk_...'
+  timeout-seconds: 10
+```
+
+4. Restart the Minecraft server.
+5. Samples appear within about a minute.
+
+The plugin sends samples to `POST /api/ingest` with `Authorization: Bearer <key>`.
+It fetches settings from `GET /api/plugin/settings` with the same header, at startup and
+every five minutes. Only a SHA-256 hash of each key is stored. If a key is lost, rotate it
+from the server page.
+
+## Per-server settings
+
+Open a server and click **Settings**. Changes are stored in MongoDB and applied by the plugin
+on its next settings refresh (within five minutes). Available settings:
+
+- **Collection** — sample interval, world stats, online players, plugin inventory and plugin scan interval.
+- **Retention** — raw sample, minute rollup and hour rollup retention for the plugin's local database.
+- **Maintenance** — how often the plugin rolls up samples and applies retention.
+- **Privacy & diagnostics** — player IP storage flag and debug logging.
+- **Theme** — title, accent color and logo URL delivered to the plugin.
+
+The dashboard also prunes its own raw samples per server using the server's `rawDays` retention.
+
+## Production
+
+### Vercel
+
+The website is designed to run on Vercel:
+
+1. Create a MongoDB Atlas cluster (free tier is enough) and copy its connection string.
+2. In Atlas, allow access from Vercel. Atlas cannot use fixed Vercel IPs on the free plan, so add
+   `0.0.0.0/0` to the IP access list (or use Atlas's Vercel integration).
+3. Import the `ServAns-website` directory as a Vercel project.
+4. Add these environment variables in **Project → Settings → Environment Variables**:
+
+| Variable | Value |
+| --- | --- |
+| `APP_URL` | Your production URL, e.g. `https://servans.example.com` |
+| `SESSION_SECRET` | A long random string |
+| `ADMIN_EMAILS` | Your admin email(s), comma separated |
+| `MONGODB_URI` | The Atlas connection string, e.g. `mongodb+srv://user:pass@cluster.mongodb.net/servans` |
+| `MONGODB_DB` | Optional database name override |
+
+5. Deploy. Collections and indexes are created on the first database request.
+
+Notes for Vercel:
+
+- The Mongo client is cached per serverless instance and uses a small connection pool, so it is safe
+  with serverless functions. Keep the Atlas cluster in the same region as the Vercel project if possible.
+- Do not set `APP_URL` to a preview deployment URL. Use the stable production domain; otherwise the
+  plugin config snippets show the wrong endpoint.
+- There is no filesystem persistence and no SQLite file to mount. All state is in MongoDB.
+- To promote a user against the production database, run this locally with the production URI:
+  ```bash
+  MONGODB_URI='mongodb+srv://...' npm run promote -- you@example.com
+  ```
+
+### Self-hosted
+
+```bash
+npm run build
+npm start
+```
+
+The server listens on port 3000 by default. Put it behind a reverse proxy with HTTPS; the
+plugin should connect to the HTTPS URL.
+
+Recommended reverse proxy notes:
+
+- Forward `Host` and `X-Forwarded-Proto` headers.
+- Set `APP_URL` to the public HTTPS URL.
+- Point `MONGODB_URI` at a persistent MongoDB instance (self-hosted or managed).
+
+### Docker
+
+The image only contains the website. Run MongoDB separately (or point at a managed instance).
+
+```bash
+docker build -t servans-website .
+docker run -d -p 3000:3000 \
+  -e APP_URL=https://servans.example.com \
+  -e SESSION_SECRET=replace-me \
+  -e ADMIN_EMAILS=you@example.com \
+  -e MONGODB_URI=mongodb://mongo:27017/servans \
+  servans-website
+```
+
+## API
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`
+- `GET|POST /api/servers`
+- `PATCH|DELETE /api/servers/:id`
+- `POST /api/servers/:id/rotate`
+- `GET|PATCH /api/servers/:id/settings`
+- `GET /api/plugin/settings` (plugin key required)
+- `POST /api/ingest` (plugin key required)
+- `POST /api/admin/users/:id/role` (admin only)
+
+## Storage
+
+MongoDB collections: `users`, `servers`, `samples`, `world_samples`, `plugins`, `online_players`.
+Per-server settings are embedded in the server document. History is pruned automatically
+according to each server's retention settings.

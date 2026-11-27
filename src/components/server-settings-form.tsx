@@ -1,0 +1,404 @@
+"use client";
+
+import { Check, Loader2, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import type { ServerSettings } from "@/lib/settings";
+
+type Update = (settings: ServerSettings) => ServerSettings;
+
+export function ServerSettingsForm({
+  serverId,
+  initialSettings,
+}: {
+  serverId: string;
+  initialSettings: ServerSettings;
+}) {
+  const [settings, setSettings] = useState<ServerSettings>(initialSettings);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  function patch(update: Update) {
+    setSettings((current) => update(current));
+    setSaved(false);
+  }
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/servers/${serverId}/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        settings?: ServerSettings;
+      };
+      if (!response.ok || !data.settings) {
+        setError(data.error ?? "Could not save settings");
+        return;
+      }
+      setSettings(data.settings);
+      setSaved(true);
+    } catch {
+      setError("Could not reach the dashboard. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={save} className="space-y-6">
+      <Section
+        title="Collection"
+        description="How often the plugin samples the server and which data it includes."
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumberField
+            label="Sample interval (seconds)"
+            value={settings.collection.intervalSeconds}
+            min={10}
+            max={3600}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                collection: { ...current.collection, intervalSeconds: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Plugin scan interval (minutes)"
+            value={settings.collection.pluginScanMinutes}
+            min={1}
+            max={1440}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                collection: { ...current.collection, pluginScanMinutes: value },
+              }))
+            }
+          />
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <Toggle
+            label="World stats"
+            hint="Chunks, entities and players per world."
+            checked={settings.collection.worldStats}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                collection: { ...current.collection, worldStats: checked },
+              }))
+            }
+          />
+          <Toggle
+            label="Online players"
+            hint="Names, worlds and ping for online players."
+            checked={settings.collection.onlinePlayers}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                collection: { ...current.collection, onlinePlayers: checked },
+              }))
+            }
+          />
+          <Toggle
+            label="Plugin inventory"
+            hint="List installed plugins and versions."
+            checked={settings.collection.plugins}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                collection: { ...current.collection, plugins: checked },
+              }))
+            }
+          />
+        </div>
+      </Section>
+
+      <Section
+        title="Retention"
+        description="How long the plugin keeps its local history. The dashboard keeps its own copy."
+      >
+        <div className="grid gap-4 sm:grid-cols-3">
+          <NumberField
+            label="Raw samples (days)"
+            value={settings.retention.rawDays}
+            min={1}
+            max={3650}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                retention: { ...current.retention, rawDays: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Minute rollups (days)"
+            value={settings.retention.minuteDays}
+            min={1}
+            max={3650}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                retention: { ...current.retention, minuteDays: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Hour rollups (days)"
+            value={settings.retention.hourDays}
+            min={1}
+            max={3650}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                retention: { ...current.retention, hourDays: value },
+              }))
+            }
+          />
+        </div>
+      </Section>
+
+      <Section
+        title="Maintenance"
+        description="How often the plugin rolls up samples and applies retention."
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumberField
+            label="Maintenance interval (seconds)"
+            value={settings.maintenance.intervalSeconds}
+            min={30}
+            max={3600}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                maintenance: { ...current.maintenance, intervalSeconds: value },
+              }))
+            }
+          />
+        </div>
+      </Section>
+
+      <Section
+        title="Privacy & diagnostics"
+        description="Control what is stored and how much the plugin logs."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Toggle
+            label="Store player IPs"
+            hint="Reserved for a future release. No IPs are stored today."
+            checked={settings.privacy.storeIps}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                privacy: { ...current.privacy, storeIps: checked },
+              }))
+            }
+          />
+          <Toggle
+            label="Debug logging"
+            hint="Verbose ServAns diagnostics in the Minecraft console."
+            checked={settings.logging.debug}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                logging: { ...current.logging, debug: checked },
+              }))
+            }
+          />
+        </div>
+      </Section>
+
+      <Section
+        title="Theme"
+        description="Branding delivered to the plugin alongside the other settings."
+      >
+        <div className="grid gap-4 sm:grid-cols-3">
+          <TextField
+            label="Title"
+            value={settings.theme.title}
+            onChange={(value) =>
+              patch((current) => ({ ...current, theme: { ...current.theme, title: value } }))
+            }
+          />
+          <ColorField
+            label="Accent color"
+            value={settings.theme.accentColor}
+            onChange={(value) =>
+              patch((current) => ({ ...current, theme: { ...current.theme, accentColor: value } }))
+            }
+          />
+          <TextField
+            label="Logo URL"
+            value={settings.theme.logoUrl}
+            placeholder="https://example.com/logo.png"
+            onChange={(value) =>
+              patch((current) => ({ ...current, theme: { ...current.theme, logoUrl: value } }))
+            }
+          />
+        </div>
+      </Section>
+
+      {error && (
+        <p className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+          {error}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
+        <p className="text-xs text-ink-500">
+          The plugin fetches these settings every 5 minutes. Invalid values are clamped to safe limits.
+        </p>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="btn-secondary h-9 text-xs"
+            onClick={() => {
+              setSettings(initialSettings);
+              setSaved(false);
+              setError("");
+            }}
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Reset
+          </button>
+          <button type="submit" className="btn-primary h-9 text-xs" disabled={saving}>
+            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+            {saving ? "Saving…" : saved ? "Saved" : "Save settings"}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="card p-5 sm:p-6">
+      <h2 className="text-sm font-medium text-ink-200">{title}</h2>
+      <p className="mt-1 text-xs text-ink-500">{description}</p>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function NumberField({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+      <input
+        type="number"
+        className="input"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(event) => onChange(Number(event.target.value) || min)}
+      />
+    </label>
+  );
+}
+
+function TextField({
+  label,
+  value,
+  placeholder,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+      <input
+        className="input"
+        value={value}
+        placeholder={placeholder}
+        maxLength={500}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
+}
+
+function ColorField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+      <span className="flex items-center gap-2">
+        <input
+          type="color"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-9 w-12 cursor-pointer rounded-md border border-white/10 bg-ink-900 p-1"
+        />
+        <input
+          className="input font-mono"
+          value={value}
+          maxLength={7}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </span>
+    </label>
+  );
+}
+
+function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3.5">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 accent-white"
+      />
+      <span className="min-w-0">
+        <span className="block text-sm text-ink-100">{label}</span>
+        <span className="mt-0.5 block text-[11px] leading-4 text-ink-500">{hint}</span>
+      </span>
+    </label>
+  );
+}

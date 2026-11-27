@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { hashPassword, isAdminEmail } from "@/lib/auth";
+import { jsonError, readJson, withSession } from "@/lib/http";
+import { findUserByEmail } from "@/lib/session";
+import { newId } from "@/lib/keys";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") {
+    return jsonError("Invalid request body");
+  }
+
+  const input = body as Record<string, unknown>;
+  const name = typeof input.name === "string" ? input.name.trim().slice(0, 60) : "";
+  const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+  const password = typeof input.password === "string" ? input.password : "";
+
+  if (!name) {
+    return jsonError("Enter your name");
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return jsonError("Enter a valid email address");
+  }
+  if (password.length < 8) {
+    return jsonError("Password must be at least 8 characters");
+  }
+  if (password.length > 200) {
+    return jsonError("Password is too long");
+  }
+  if (await findUserByEmail(email)) {
+    return jsonError("An account with that email already exists", 409);
+  }
+
+  const id = newId();
+  const role = isAdminEmail(email) ? "admin" : "user";
+  const db = await getDb();
+  await db.collection("users").insertOne({
+    id,
+    email,
+    name,
+    password_hash: hashPassword(password),
+    role,
+    created_at: Date.now(),
+  });
+
+  const response = NextResponse.json({
+    ok: true,
+    user: { id, email, name, role },
+  });
+  return withSession(response, id);
+}

@@ -1,0 +1,150 @@
+"use client";
+
+import { ArrowRight, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+export function AuthForm({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const isRegister = mode === "register";
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isRegister ? { name, email, password } : { email, password }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "Something went wrong");
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Could not reach the dashboard. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-12">
+      <div className="hero-glow pointer-events-none absolute inset-0" />
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
+
+      <div className="relative w-full max-w-[400px]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Link href="/" className="mb-6 inline-flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-black">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+                <path
+                  d="M5 16.5c.8 1.4 2.4 2.4 4.9 2.4 2.8 0 4.9-1.3 4.9-3.4 0-1.9-1.3-3-3.9-3.5l-1.4-.3c-1.3-.3-1.9-.7-1.9-1.4 0-.8.8-1.4 2.1-1.4 1.4 0 2.3.6 2.7 1.5l2-1.3c-.8-1.4-2.4-2.3-4.6-2.3-2.7 0-4.6 1.4-4.6 3.5 0 1.9 1.3 3 3.8 3.5l1.4.3c1.4.3 2 .6 2 1.4 0 .8-.8 1.3-2.2 1.3-1.5 0-2.6-.7-3.2-1.8L5 16.5Z"
+                  fill="currentColor"
+                />
+                <circle cx="18" cy="6.5" r="2" fill="#3291ff" />
+              </svg>
+            </span>
+            <span className="text-xl font-semibold tracking-tight text-white">ServAns</span>
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            {isRegister ? "Create your account" : "Sign in to ServAns"}
+          </h1>
+          <p className="mt-2 text-sm text-ink-400">
+            {isRegister
+              ? "Connect your Minecraft servers in a couple of minutes."
+              : "Welcome back. Your servers are waiting."}
+          </p>
+        </div>
+
+        <form onSubmit={submit} className="card space-y-4 p-5 shadow-glow sm:p-6">
+          {isRegister && (
+            <div>
+              <label className="label" htmlFor="name">
+                Name
+              </label>
+              <input
+                id="name"
+                className="input"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                autoComplete="name"
+                placeholder="Steve"
+                required
+                maxLength={60}
+              />
+            </div>
+          )}
+          <div>
+            <label className="label" htmlFor="email">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              className="input"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="password">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              className="input"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              placeholder={isRegister ? "At least 8 characters" : "••••••••"}
+              required
+              minLength={isRegister ? 8 : undefined}
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="btn-primary w-full" disabled={loading}>
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {loading ? "Please wait…" : isRegister ? "Create account" : "Sign in"}
+            {!loading && <ArrowRight className="h-4 w-4" />}
+          </button>
+
+          <p className="text-center text-xs text-ink-500">
+            {isRegister ? "Already have an account? " : "New to ServAns? "}
+            <Link
+              href={isRegister ? "/login" : "/register"}
+              className="text-ink-200 underline decoration-white/20 hover:text-white"
+            >
+              {isRegister ? "Sign in" : "Create an account"}
+            </Link>
+          </p>
+        </form>
+
+        <p className="mt-5 text-center text-[11px] leading-5 text-ink-500">
+          The free plan includes 3 servers. No credit card, no Minecraft ports to open.
+        </p>
+      </div>
+    </div>
+  );
+}

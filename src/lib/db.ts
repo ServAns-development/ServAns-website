@@ -1,0 +1,71 @@
+import { MongoClient, type Db } from "mongodb";
+
+const DEFAULT_URI = "mongodb://127.0.0.1:27017";
+const DEFAULT_DB = "servans";
+
+const globalForDb = globalThis as unknown as {
+  servansMongoReady?: Promise<Db>;
+};
+
+export function mongoUri(): string {
+  return process.env.MONGODB_URI?.trim() || DEFAULT_URI;
+}
+
+export function mongoDbName(uri = mongoUri()): string {
+  const explicit = process.env.MONGODB_DB?.trim();
+  if (explicit) {
+    return explicit;
+  }
+  try {
+    const parsed = new URL(uri);
+    const name = parsed.pathname.replace(/^\/+/, "").trim();
+    if (name) {
+      return name;
+    }
+  } catch {
+    // Fall back to the default database name for non-standard URIs.
+  }
+  return DEFAULT_DB;
+}
+
+export async function getDb(): Promise<Db> {
+  if (!globalForDb.servansMongoReady) {
+    globalForDb.servansMongoReady = connect().catch((error) => {
+      globalForDb.servansMongoReady = undefined;
+      throw error;
+    });
+  }
+  return globalForDb.servansMongoReady;
+}
+
+async function connect(): Promise<Db> {
+  const uri = mongoUri();
+  // Vercel runs many short-lived serverless instances. Keep the per-instance pool
+  // small and let idle connections close so the database is not overwhelmed.
+  const client = new MongoClient(uri, {
+    appName: "servans",
+    serverSelectionTimeoutMS: 10_000,
+    connectTimeoutMS: 10_000,
+    maxPoolSize: 10,
+    minPoolSize: 0,
+    maxIdleTimeMS: 60_000,
+  });
+  await client.connect();
+  const db = client.db(mongoDbName(uri));
+  await createIndexes(db);
+  return db;
+}
+
+async function createIndexes(db: Db): Promise<void> {
+  await Promise.all([
+    db.collection("users").createIndex({ id: 1 }, { unique: true }),
+    db.collection("users").createIndex({ email: 1 }, { unique: true }),
+    db.collection("servers").createIndex({ id: 1 }, { unique: true }),
+    db.collection("servers").createIndex({ user_id: 1 }),
+    db.collection("servers").createIndex({ key_hash: 1 }, { unique: true }),
+    db.collection("samples").createIndex({ server_id: 1, ts: 1 }),
+    db.collection("world_samples").createIndex({ server_id: 1, world: 1 }, { unique: true }),
+    db.collection("plugins").createIndex({ server_id: 1, name: 1 }, { unique: true }),
+    db.collection("online_players").createIndex({ server_id: 1, uuid: 1 }, { unique: true }),
+  ]);
+}

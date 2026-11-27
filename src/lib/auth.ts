@@ -1,0 +1,103 @@
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+
+const COOKIE_NAME = "servans_session";
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+
+function secret(): string {
+  return process.env.SESSION_SECRET?.trim() || "servans-local-development-secret-change-me";
+}
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `scrypt$${salt}$${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const [scheme, salt, expected] = stored.split("$");
+  if (scheme !== "scrypt" || !salt || !expected) {
+    return false;
+  }
+  const actual = scryptSync(password, salt, 64);
+  const expectedBuffer = Buffer.from(expected, "hex");
+  if (actual.length !== expectedBuffer.length) {
+    return false;
+  }
+  return timingSafeEqual(actual, expectedBuffer);
+}
+
+export function createSessionToken(userId: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      uid: userId,
+      exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    }),
+  ).toString("base64url");
+  const signature = sign(payload);
+  return `${payload}.${signature}`;
+}
+
+export function verifySessionToken(token: string | undefined | null): string | null {
+  if (!token) {
+    return null;
+  }
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) {
+    return null;
+  }
+  const expected = sign(payload);
+  const actualBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (actualBuffer.length !== expectedBuffer.length || !timingSafeEqual(actualBuffer, expectedBuffer)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      uid?: unknown;
+      exp?: unknown;
+    };
+    if (typeof parsed.uid !== "string" || typeof parsed.exp !== "number") {
+      return null;
+    }
+    if (parsed.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return parsed.uid;
+  } catch {
+    return null;
+  }
+}
+
+export function cookieSecure(): boolean {
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl) {
+    return appUrl.startsWith("https://");
+  }
+  return process.env.NODE_ENV === "production";
+}
+
+export function sessionCookieOptions() {
+  return {
+    name: COOKIE_NAME,
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: cookieSecure(),
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  };
+}
+
+function sign(payload: string): string {
+  return createHmac("sha256", secret()).update(payload).digest("base64url");
+}
+
+export function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAdminEmail(email: string): boolean {
+  return adminEmails().includes(email.trim().toLowerCase());
+}
