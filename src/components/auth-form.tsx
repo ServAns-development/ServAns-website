@@ -4,6 +4,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BrandMark } from "./brand-mark";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -46,16 +47,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
       <div className="relative w-full max-w-[400px]">
         <div className="mb-8 flex flex-col items-center text-center">
-          <Link href="/" className="mb-6 inline-flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-black">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
-                <path
-                  d="M5 16.5c.8 1.4 2.4 2.4 4.9 2.4 2.8 0 4.9-1.3 4.9-3.4 0-1.9-1.3-3-3.9-3.5l-1.4-.3c-1.3-.3-1.9-.7-1.9-1.4 0-.8.8-1.4 2.1-1.4 1.4 0 2.3.6 2.7 1.5l2-1.3c-.8-1.4-2.4-2.3-4.6-2.3-2.7 0-4.6 1.4-4.6 3.5 0 1.9 1.3 3 3.8 3.5l1.4.3c1.4.3 2 .6 2 1.4 0 .8-.8 1.3-2.2 1.3-1.5 0-2.6-.7-3.2-1.8L5 16.5Z"
-                  fill="currentColor"
-                />
-                <circle cx="18" cy="6.5" r="2" fill="#3291ff" />
-              </svg>
-            </span>
+          <Link href="/" className="mb-6 inline-flex items-center gap-2.5">
+            <BrandMark className="h-9 w-9" />
             <span className="text-xl font-semibold tracking-tight text-white">ServAns</span>
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-white">
