@@ -118,6 +118,10 @@ Notes for Vercel:
   with serverless functions. Keep the Atlas cluster in the same region as the Vercel project if possible.
 - Do not set `APP_URL` to a preview deployment URL. Use the stable production domain; otherwise the
   plugin config snippets show the wrong endpoint.
+- Add the custom domain under **Project → Settings → Domains**. If the domain returns Vercel's plain
+  `404 NOT_FOUND`, it is not attached to a running production deployment.
+- Disable **Vercel Authentication / Deployment Protection** for Production. Otherwise the plugin gets
+  an SSO redirect instead of reaching `/api/ingest` and `/api/plugin/settings`.
 - There is no filesystem persistence and no SQLite file to mount. All state is in MongoDB.
 - To promote a user against the production database, run this locally with the production URI:
   ```bash
