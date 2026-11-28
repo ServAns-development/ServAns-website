@@ -40,12 +40,20 @@ Open http://localhost:3000, register an account, and create a server.
 On first start the required collections and indexes are created automatically. The app creates
 `users`, `servers`, `samples`, `world_samples`, `plugins` and `online_players`.
 
-## Accounts and limits
+## Plans and limits
 
-- Normal users can create **3 servers**.
-- Users with the `admin` role can create **unlimited servers** and can see/manage every server.
-- An email listed in `ADMIN_EMAILS` becomes an admin on registration or login.
-- Admins can promote or demote other users from `/admin`.
+- **Free**: up to **3 servers**.
+- **Premium**: **$4.99 once**, unlimited servers.
+- Staff (`admin` role) can see and manage every server; the server cap does not apply to them.
+- An email listed in `ADMIN_EMAILS` becomes staff on registration or login.
+- Staff can promote/demote users and grant or revoke Premium from `/admin`.
+- Staff can create accounts from `/admin`, view/copy every account email, and set a new password
+  for any account. Resetting a password signs that account out of its existing sessions.
+- Staff can publish one site-wide announcement from `/admin` (danger/info/good, landing/dashboard/both).
+  It is dismissible per browser and reappears occasionally until replaced.
+
+Stripe and PayNow are not connected yet. The `/upgrade` page tells users that checkout is unavailable
+and that an administrator can grant Premium manually.
 
 If you lock yourself out, promote from the command line:
 
@@ -167,7 +175,12 @@ docker run -d -p 3000:3000 \
 - `GET|PATCH /api/servers/:id/settings`
 - `GET /api/plugin/settings` (plugin key required)
 - `POST /api/ingest` (plugin key required)
+- `POST /api/admin/users` (admin only)
 - `POST /api/admin/users/:id/role` (admin only)
+- `POST /api/admin/users/:id/plan` (admin only)
+- `POST /api/admin/users/:id/password` (admin only)
+- `GET /api/admin/announcement` (admin only)
+- `PATCH /api/admin/announcement` (admin only)
 
 ## Storage
 

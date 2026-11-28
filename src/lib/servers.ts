@@ -1,6 +1,6 @@
 import { getDb } from "./db";
 import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
-import { FREE_SERVER_LIMIT, isAdmin, type SessionUser } from "./session";
+import { PLAN_SERVER_LIMIT, isAdmin, isPremium, type SessionUser } from "./session";
 import {
   DEFAULT_SERVER_SETTINGS,
   normalizeServerSettings,
@@ -121,8 +121,8 @@ export async function createServer(
 ): Promise<{ server: ServerRecord; key: string }> {
   const safeName = name.trim().slice(0, 80) || "Minecraft Server";
   const count = await countServers(user.id);
-  if (!isAdmin(user) && count >= FREE_SERVER_LIMIT) {
-    throw new ServerLimitError(FREE_SERVER_LIMIT);
+  if (!isAdmin(user) && !isPremium(user) && count >= PLAN_SERVER_LIMIT) {
+    throw new ServerLimitError(PLAN_SERVER_LIMIT);
   }
 
   const key = generateServerKey();
@@ -487,6 +487,7 @@ export async function listAllUsers(): Promise<
     email: string;
     name: string;
     role: string;
+    plan: string;
     created_at: number;
     server_count: number;
   }>
@@ -510,6 +511,7 @@ export async function listAllUsers(): Promise<
           email: 1,
           name: 1,
           role: 1,
+          plan: 1,
           created_at: 1,
           server_count: { $size: "$server_docs" },
         },
@@ -523,6 +525,7 @@ export async function listAllUsers(): Promise<
     email: String(row.email),
     name: String(row.name),
     role: String(row.role),
+    plan: row.plan === "premium" ? "premium" : "free",
     created_at: Number(row.created_at),
     server_count: Number(row.server_count),
   }));
@@ -562,7 +565,7 @@ export function publicServer(server: ServerRecord) {
 
 export class ServerLimitError extends Error {
   constructor(public readonly limit: number) {
-    super(`The free plan supports ${limit} servers.`);
+    super(`The free plan supports ${limit} servers. Upgrade to Premium for unlimited servers.`);
     this.name = "ServerLimitError";
   }
 }

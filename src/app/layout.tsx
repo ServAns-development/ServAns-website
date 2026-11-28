@@ -24,25 +24,25 @@ const appUrl = resolveAppUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "ServAns — Minecraft analytics, hosted for you",
+    default: "ServAns — Minecraft analytics for your server",
     template: "%s · ServAns",
   },
   description:
-    "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from a fast, hosted dashboard.",
+    "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from one fast dashboard.",
   applicationName: "ServAns",
   openGraph: {
     type: "website",
     siteName: "ServAns",
-    title: "ServAns — Minecraft analytics, hosted for you",
+    title: "ServAns — Minecraft analytics for your server",
     description:
-      "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from a fast, hosted dashboard.",
+      "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from one fast dashboard.",
     url: appUrl,
   },
   twitter: {
     card: "summary_large_image",
-    title: "ServAns — Minecraft analytics, hosted for you",
+    title: "ServAns — Minecraft analytics for your server",
     description:
-      "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from a fast, hosted dashboard.",
+      "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from one fast dashboard.",
   },
 };
 

@@ -8,7 +8,7 @@ import {
   Server,
   Users,
 } from "lucide-react";
-import { requireUser, isAdmin, serverLimit } from "@/lib/session";
+import { requireUser, isAdmin, isPremium, serverLimit } from "@/lib/session";
 import { countServers, isOnline, listServers } from "@/lib/servers";
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 
@@ -18,7 +18,7 @@ export default async function DashboardPage() {
   const user = await requireUser();
   const servers = await listServers(user.id);
   const count = await countServers(user.id);
-  const limit = isAdmin(user) ? null : serverLimit(user);
+  const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const online = servers.filter(isOnline);
   const players = servers.reduce((total, server) => total + (isOnline(server) ? server.last_players ?? 0 : 0), 0);
   const tpsValues = online.map((server) => server.last_tps1 ?? 20);
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Summary icon={Server} label="Servers" value={String(count)} hint={isAdmin(user) ? "Unlimited" : `of ${limit} allowed`} />
+        <Summary icon={Server} label="Servers" value={String(count)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `of ${limit} in plan`} />
         <Summary icon={Activity} label="Online" value={String(online.length)} hint={`${servers.length - online.length} offline`} />
         <Summary icon={Users} label="Players" value={formatInt(players)} hint="across online servers" />
         <Summary icon={Gauge} label="Avg TPS" value={formatNumber(avgTps, 2)} hint="online servers" />

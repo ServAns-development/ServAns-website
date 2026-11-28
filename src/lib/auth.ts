@@ -26,10 +26,11 @@ export function verifyPassword(password: string, stored: string): boolean {
   return timingSafeEqual(actual, expectedBuffer);
 }
 
-export function createSessionToken(userId: string): string {
+export function createSessionToken(userId: string, passwordChangedAt = 0): string {
   const payload = Buffer.from(
     JSON.stringify({
       uid: userId,
+      pwd: passwordChangedAt,
       exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
     }),
   ).toString("base64url");
@@ -37,7 +38,12 @@ export function createSessionToken(userId: string): string {
   return `${payload}.${signature}`;
 }
 
-export function verifySessionToken(token: string | undefined | null): string | null {
+export type VerifiedSession = {
+  userId: string;
+  passwordChangedAt: number;
+};
+
+export function verifySessionToken(token: string | undefined | null): VerifiedSession | null {
   if (!token) {
     return null;
   }
@@ -54,6 +60,7 @@ export function verifySessionToken(token: string | undefined | null): string | n
   try {
     const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       uid?: unknown;
+      pwd?: unknown;
       exp?: unknown;
     };
     if (typeof parsed.uid !== "string" || typeof parsed.exp !== "number") {
@@ -62,7 +69,11 @@ export function verifySessionToken(token: string | undefined | null): string | n
     if (parsed.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
-    return parsed.uid;
+    return {
+      userId: parsed.uid,
+      // Tokens issued before password versioning have no `pwd` claim.
+      passwordChangedAt: typeof parsed.pwd === "number" ? parsed.pwd : 0,
+    };
   } catch {
     return null;
   }

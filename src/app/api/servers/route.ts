@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, isAdmin, serverLimit } from "@/lib/session";
+import { getCurrentUser, isAdmin, isPremium, serverLimit } from "@/lib/session";
 import { countServers, createServer, listServers, publicServer, ServerLimitError } from "@/lib/servers";
 import { jsonError, readJson } from "@/lib/http";
 
@@ -15,8 +15,9 @@ export async function GET() {
   return NextResponse.json({
     servers: servers.map(publicServer),
     count: servers.length,
-    limit: isAdmin(user) ? null : serverLimit(user),
+    limit: isAdmin(user) || isPremium(user) ? null : serverLimit(user),
     admin: isAdmin(user),
+    premium: isPremium(user),
   });
 }
 
@@ -39,14 +40,14 @@ export async function POST(request: Request) {
         server: publicServer(created.server),
         key: created.key,
         count: await countServers(user.id),
-        limit: isAdmin(user) ? null : serverLimit(user),
+        limit: isAdmin(user) || isPremium(user) ? null : serverLimit(user),
       },
       { status: 201 },
     );
   } catch (error) {
     if (error instanceof ServerLimitError) {
       return jsonError(
-        "You have reached the limit of 3 servers. Delete one first or ask an admin to upgrade your account.",
+        "You have reached the free plan limit of 3 servers. Delete one first or upgrade to Premium for unlimited servers.",
         403,
       );
     }

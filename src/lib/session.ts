@@ -3,22 +3,55 @@ import { redirect } from "next/navigation";
 import { getDb } from "./db";
 import { verifySessionToken } from "./auth";
 
-export const FREE_SERVER_LIMIT = 3;
+/** Servers included with the free plan. Premium and staff accounts are not capped. */
+export const PLAN_SERVER_LIMIT = 3;
+export const PREMIUM_PRICE = "$4.99";
+
+export type Plan = "free" | "premium";
 
 export type SessionUser = {
   id: string;
   email: string;
   name: string;
   role: "user" | "admin" | string;
+  plan: Plan | string;
+  password_changed_at: number;
   created_at: number;
 };
 
+function normalizePlan(value: unknown): Plan {
+  return value === "premium" ? "premium" : "free";
+}
+
 export async function findUserById(id: string): Promise<SessionUser | null> {
   const db = await getDb();
-  const row = await db
-    .collection("users")
-    .findOne({ id }, { projection: { _id: 0, id: 1, email: 1, name: 1, role: 1, created_at: 1 } });
-  return (row as SessionUser | null) ?? null;
+  const row = await db.collection("users").findOne(
+    { id },
+    {
+      projection: {
+        _id: 0,
+        id: 1,
+        email: 1,
+        name: 1,
+        role: 1,
+        plan: 1,
+        password_changed_at: 1,
+        created_at: 1,
+      },
+    },
+  );
+  if (!row) {
+    return null;
+  }
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    name: String(row.name),
+    role: String(row.role),
+    plan: normalizePlan(row.plan),
+    password_changed_at: Number(row.password_changed_at) || 0,
+    created_at: Number(row.created_at),
+  };
 }
 
 export async function findUserByEmail(
@@ -34,6 +67,8 @@ export async function findUserByEmail(
     email: String(row.email),
     name: String(row.name),
     role: String(row.role),
+    plan: normalizePlan(row.plan),
+    password_changed_at: Number(row.password_changed_at) || 0,
     created_at: Number(row.created_at),
     password_hash: String(row.password_hash),
   };
@@ -41,11 +76,19 @@ export async function findUserByEmail(
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const store = await cookies();
-  const userId = verifySessionToken(store.get("servans_session")?.value);
-  if (!userId) {
+  const session = verifySessionToken(store.get("servans_session")?.value);
+  if (!session) {
     return null;
   }
-  return findUserById(userId);
+  const user = await findUserById(session.userId);
+  if (!user) {
+    return null;
+  }
+  // A password reset bumps password_changed_at, which invalidates older tokens.
+  if (user.password_changed_at !== session.passwordChangedAt) {
+    return null;
+  }
+  return user;
 }
 
 export async function requireUser(): Promise<SessionUser> {
@@ -68,10 +111,14 @@ export function isAdmin(user: Pick<SessionUser, "role"> | null | undefined): boo
   return user?.role === "admin";
 }
 
-export function serverLimit(user: Pick<SessionUser, "role">): number {
-  return isAdmin(user) ? Number.POSITIVE_INFINITY : FREE_SERVER_LIMIT;
+export function isPremium(user: Pick<SessionUser, "plan"> | null | undefined): boolean {
+  return user?.plan === "premium";
 }
 
-export function limitLabel(user: Pick<SessionUser, "role">): string {
-  return isAdmin(user) ? "Unlimited" : `${FREE_SERVER_LIMIT} servers`;
+export function serverLimit(user: Pick<SessionUser, "role" | "plan">): number {
+  return isAdmin(user) || isPremium(user) ? Number.POSITIVE_INFINITY : PLAN_SERVER_LIMIT;
+}
+
+export function limitLabel(user: Pick<SessionUser, "role" | "plan">): string {
+  return isAdmin(user) || isPremium(user) ? "No limit" : `${PLAN_SERVER_LIMIT} servers`;
 }

@@ -5,11 +5,11 @@ export function jsonError(message: string, status = 400): NextResponse {
   return NextResponse.json({ error: message }, { status });
 }
 
-export function withSession(response: NextResponse, userId: string): NextResponse {
+export function withSession(response: NextResponse, userId: string, passwordChangedAt = 0): NextResponse {
   const options = sessionCookieOptions();
   response.cookies.set({
     name: options.name,
-    value: createSessionToken(userId),
+    value: createSessionToken(userId, passwordChangedAt),
     httpOnly: options.httpOnly,
     sameSite: options.sameSite,
     secure: options.secure,

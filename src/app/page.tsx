@@ -4,23 +4,26 @@ import {
   ArrowRight,
   Check,
   Cpu,
+  Crown,
   Gauge,
   KeyRound,
   Lock,
   PlugZap,
   Server,
   Shield,
-  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
+import { announcementFor, getAnnouncement } from "@/lib/announcements";
+import { AnnouncementBanner } from "@/components/announcement-banner";
 import { Logo } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const user = await getCurrentUser();
+  const [user, announcement] = await Promise.all([getCurrentUser(), getAnnouncement()]);
+  const banner = announcementFor(announcement, "landing");
 
   return (
     <div className="min-h-screen bg-black">
@@ -60,32 +63,33 @@ export default async function HomePage() {
       </header>
 
       <main>
+        {banner && (
+          <div className="container-page pt-5">
+            <AnnouncementBanner announcement={banner} />
+          </div>
+        )}
         <section className="relative overflow-hidden border-b border-white/[0.07]">
           <div className="hero-glow pointer-events-none absolute inset-0" />
           <div className="grid-bg pointer-events-none absolute inset-0 opacity-70" />
           <div className="container-page relative pb-16 pt-20 sm:pb-24 sm:pt-28">
             <div className="mx-auto max-w-3xl text-center">
-              <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 py-1 text-xs text-ink-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(50,145,255,0.9)]" />
-                Hosted dashboard · plugin connects out
-              </div>
-              <h1 className="animate-fade-up mt-6 text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+              <h1 className="animate-fade-up text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
                 Minecraft analytics,
                 <br className="hidden sm:block" /> without the server.
               </h1>
               <p className="animate-fade-up mx-auto mt-6 max-w-xl text-balance text-base leading-7 text-ink-400 sm:text-lg">
-                ServAns runs on your machine, not your Minecraft server. Create a server, paste its key
-                into the plugin, and get TPS, players, memory and plugin health in one fast dashboard.
+                ServAns runs separately from your Minecraft server. Create a server, paste its key into
+                the plugin, and get TPS, players, memory and plugin health in one fast dashboard.
               </p>
               <div className="animate-fade-up mt-8 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
                 <Link href={user ? "/dashboard" : "/register"} className="btn-primary h-11 w-full px-5 sm:w-auto">
-                  {user ? "Open dashboard" : "Start for free"} <ArrowRight className="h-4 w-4" />
+                  {user ? "Open dashboard" : "Start free"} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a href="#how-it-works" className="btn-secondary h-11 w-full px-5 sm:w-auto">
                   See how it connects
                 </a>
               </div>
-              <p className="mt-4 text-xs text-ink-500">3 servers free · Unlimited for admins · No ports to open</p>
+              <p className="mt-4 text-xs text-ink-500">Free for 3 servers · Premium $4.99 once · no ports to open</p>
             </div>
 
             <DemoPanel />
@@ -146,8 +150,8 @@ export default async function HomePage() {
               />
               <Feature
                 icon={Shield}
-                title="Yours to host"
-                text="Run the website on your own machine or VPS. MongoDB stores accounts, settings and history, with room to grow."
+                title="Free to start"
+                text="Three servers are free forever. Premium unlocks unlimited servers for a one-time $4.99."
               />
             </div>
           </div>
@@ -230,61 +234,73 @@ export default async function HomePage() {
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Pricing</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Start free. Stay free.
+                Free for three servers. Premium for unlimited.
               </h2>
               <p className="mt-4 text-sm leading-6 text-ink-400">
-                Every account gets three servers. Admins of the instance get unlimited servers and access
-                to every workspace.
+                Start on the free plan. When you outgrow it, Premium is a one-time $4.99 upgrade and
+                unlocks unlimited servers.
               </p>
             </div>
 
-            <div className="mx-auto mt-12 grid max-w-3xl gap-3 md:grid-cols-2">
+            <div className="mx-auto mt-12 grid max-w-4xl gap-3 md:grid-cols-2">
               <div className="card relative p-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-medium text-white">Free</h3>
                   <span className="badge">Default</span>
                 </div>
-                <p className="mt-4 font-mono text-3xl tracking-tight text-white">$0</p>
+                <p className="mt-4 font-mono text-4xl tracking-tight text-white">$0</p>
                 <p className="mt-1 text-xs text-ink-500">forever</p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
-                  {["Up to 3 Minecraft servers", "1 minute sample interval", "14 days of history", "World, player and plugin views", "Key rotation and deletion"].map(
-                    (item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                        {item}
-                      </li>
-                    ),
-                  )}
+                  {[
+                    "Up to 3 Minecraft servers",
+                    "1 minute sample interval",
+                    "History retention managed per server",
+                    "World, player and plugin views",
+                    "Key rotation and deletion",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                      {item}
+                    </li>
+                  ))}
                 </ul>
-                <Link href={user ? "/dashboard/servers/new" : "/register"} className="btn-primary mt-7 w-full">
-                  {user ? "Add a server" : "Create account"}
+                <Link href={user ? "/dashboard" : "/register"} className="btn-primary mt-7 w-full">
+                  {user ? "Open dashboard" : "Create free account"}
                 </Link>
+                <p className="mt-3 text-center text-[11px] text-ink-500">No credit card required.</p>
               </div>
 
               <div className="card relative overflow-hidden border-white/20 p-6">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent/[0.09] via-transparent to-transparent" />
                 <div className="relative">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-white">Admin</h3>
+                    <h3 className="text-sm font-medium text-white">Premium</h3>
                     <span className="badge border-accent/20 bg-accent/10 text-accent">
-                      <Sparkles className="h-3 w-3" /> Unlimited
+                      <Crown className="h-3 w-3" /> Unlimited
                     </span>
                   </div>
-                  <p className="mt-4 font-mono text-3xl tracking-tight text-white">∞</p>
-                  <p className="mt-1 text-xs text-ink-500">instance owners</p>
+                  <p className="mt-4 font-mono text-4xl tracking-tight text-white">$4.99</p>
+                  <p className="mt-1 text-xs text-ink-500">one-time payment · forever</p>
                   <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
-                    {["Unlimited servers", "View every server on the instance", "Manage users and servers", "No cap on history access", "Everything in Free"].map(
-                      (item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                          {item}
-                        </li>
-                      ),
-                    )}
+                    {[
+                      "Unlimited Minecraft servers",
+                      "Everything in Free",
+                      "All future updates included",
+                      "No subscription or renewal",
+                      "One payment for the lifetime of your account",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                        {item}
+                      </li>
+                    ))}
                   </ul>
-                  <div className="mt-7 rounded-md border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-ink-400">
-                    Add your email to <code className="kbd">ADMIN_EMAILS</code> on the website.
-                  </div>
+                  <Link href="/upgrade" className="btn-primary mt-7 w-full">
+                    <Crown className="h-4 w-4" /> Upgrade to Premium
+                  </Link>
+                  <p className="mt-3 text-center text-[11px] text-ink-500">
+                    Checkout is not open yet. An admin can grant Premium now.
+                  </p>
                 </div>
               </div>
             </div>
@@ -303,7 +319,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
               <Link href={user ? "/dashboard" : "/register"} className="btn-primary h-11 px-5">
-                {user ? "Open dashboard" : "Start for free"} <ArrowRight className="h-4 w-4" />
+                {user ? "Open dashboard" : "Start free"} <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/login" className="btn-secondary h-11 px-5">
                 Sign in
@@ -318,7 +334,7 @@ export default async function HomePage() {
           <div className="flex items-center gap-3">
             <Logo />
             <span className="text-xs text-ink-600">/</span>
-            <span className="text-xs text-ink-500">Hosted Minecraft analytics</span>
+            <span className="text-xs text-ink-500">Minecraft analytics</span>
           </div>
           <div className="flex items-center gap-5 text-xs text-ink-500">
             <a href="#features" className="hover:text-white">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, LayoutGrid, Plus, Server, Shield, Sparkles } from "lucide-react";
+import { Crown, Gauge, LayoutGrid, Plus, Server, Shield, Sparkles } from "lucide-react";
 import { Logo } from "./logo";
 import { LogoutButton } from "./logout-button";
 
@@ -10,6 +10,7 @@ type SidebarUser = {
   name: string;
   email: string;
   role: string;
+  plan: string;
 };
 
 const nav = [
@@ -28,6 +29,8 @@ export function DashboardSidebar({
 }) {
   const pathname = usePathname();
   const isAdmin = user.role === "admin";
+  const isPremium = user.plan === "premium";
+  const unlimited = isAdmin || isPremium;
 
   function active(href: string) {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -86,21 +89,29 @@ export function DashboardSidebar({
         <div className="rounded-lg border border-white/[0.07] bg-white/[0.025] p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-400">
             <Sparkles className="h-3.5 w-3.5" />
-            {isAdmin ? "Admin plan" : "Free plan"}
+            {isAdmin ? "Staff access" : isPremium ? "Premium plan" : "Free plan"}
           </div>
           <p className="mt-2 text-sm text-ink-200">
-            {isAdmin ? "Unlimited servers" : `${serverCount} of ${limit ?? 3} servers used`}
+            {unlimited ? "No server cap" : `${serverCount} of ${limit ?? 3} servers used`}
           </p>
-          {!isAdmin && (
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full bg-white"
-                style={{ width: `${Math.min(100, (serverCount / (limit ?? 3)) * 100)}%` }}
-              />
-            </div>
+          {!unlimited && (
+            <>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-white"
+                  style={{ width: `${Math.min(100, (serverCount / (limit ?? 3)) * 100)}%` }}
+                />
+              </div>
+              <Link href="/upgrade" className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:text-white">
+                <Crown className="h-3 w-3" /> Upgrade to Premium
+              </Link>
+            </>
           )}
           {isAdmin && (
-            <p className="mt-1 text-xs text-ink-400">Full access to every server on the instance.</p>
+            <p className="mt-1 text-xs text-ink-400">Full access to every server.</p>
+          )}
+          {isPremium && (
+            <p className="mt-1 text-xs text-ink-400">Unlimited servers.</p>
           )}
         </div>
 
@@ -119,12 +130,15 @@ export function DashboardSidebar({
   );
 }
 
-export function MobileNav({ role }: { role: string }) {
+export function MobileNav({ role, plan }: { role: string; plan: string }) {
   const pathname = usePathname();
   const links = [
     { href: "/dashboard", label: "Overview", icon: Gauge },
     { href: "/dashboard/servers", label: "Servers", icon: Server },
     ...(role === "admin" ? [{ href: "/admin", label: "Admin", icon: Shield }] : []),
+    ...(role !== "admin" && plan !== "premium"
+      ? [{ href: "/upgrade", label: "Upgrade", icon: Crown }]
+      : []),
     { href: "/dashboard/servers/new", label: "Add", icon: Plus },
   ];
 

@@ -36,6 +36,7 @@ export async function POST(request: Request) {
 
   const id = newId();
   const role = isAdminEmail(email) ? "admin" : "user";
+  const plan = "free";
   const db = await getDb();
   await db.collection("users").insertOne({
     id,
@@ -43,12 +44,13 @@ export async function POST(request: Request) {
     name,
     password_hash: hashPassword(password),
     role,
+    plan,
     created_at: Date.now(),
   });
 
   const response = NextResponse.json({
     ok: true,
-    user: { id, email, name, role },
+    user: { id, email, name, role, plan },
   });
   return withSession(response, id);
 }

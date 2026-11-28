@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Plus, Server } from "lucide-react";
-import { isAdmin, requireUser, serverLimit } from "@/lib/session";
+import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
 import { countServers, isOnline, listServers } from "@/lib/servers";
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 
@@ -10,7 +10,7 @@ export default async function ServersPage() {
   const user = await requireUser();
   const servers = await listServers(user.id);
   const count = await countServers(user.id);
-  const limit = isAdmin(user) ? null : serverLimit(user);
+  const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const atLimit = limit !== null && count >= limit;
 
   return (
@@ -21,7 +21,7 @@ export default async function ServersPage() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Servers</h1>
           <p className="mt-1 text-sm text-ink-400">
             {count} {count === 1 ? "server" : "servers"} connected
-            {limit !== null ? ` · ${limit} allowed on the free plan` : " · unlimited admin plan"}.
+            {limit !== null ? ` · ${limit} included on Free` : " · unlimited"}.
           </p>
         </div>
         {atLimit ? (
@@ -92,7 +92,7 @@ export default async function ServersPage() {
 
       {limit !== null && !atLimit && (
         <p className="text-xs text-ink-500">
-          Need more than {limit} servers? An admin can raise your account to the unlimited plan.
+          Need more than {limit} servers? Contact support to add capacity to your account.
         </p>
       )}
     </div>

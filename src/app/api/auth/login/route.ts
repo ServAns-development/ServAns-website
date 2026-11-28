@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
   const response = NextResponse.json({
     ok: true,
-    user: { id: user.id, email: user.email, name: user.name, role },
+    user: { id: user.id, email: user.email, name: user.name, role, plan: user.plan },
   });
-  return withSession(response, user.id);
+  return withSession(response, user.id, user.password_changed_at);
 }

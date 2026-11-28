@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Lock } from "lucide-react";
 import { getAppUrl } from "@/lib/url";
-import { isAdmin, requireUser, serverLimit } from "@/lib/session";
+import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
 import { countServers } from "@/lib/servers";
 import { CreateServerForm } from "@/components/create-server-form";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function NewServerPage() {
   const user = await requireUser();
   const count = await countServers(user.id);
-  const limit = isAdmin(user) ? null : serverLimit(user);
+  const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const appUrl = await getAppUrl();
 
   if (limit !== null && count >= limit) {
@@ -25,14 +25,17 @@ export default async function NewServerPage() {
           </div>
           <h1 className="mt-5 text-xl font-semibold tracking-tight text-white">Server limit reached</h1>
           <p className="mt-2 text-sm leading-6 text-ink-400">
-            The free plan includes {limit} servers. Delete one from your dashboard first, or ask an
-            admin to upgrade your account for unlimited servers.
+            The free plan includes {limit} servers. Delete one from your dashboard first, or upgrade to
+            Premium for unlimited servers.
           </p>
-          <div className="mt-6 flex gap-2">
-            <Link href="/dashboard/servers" className="btn-primary">
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Link href="/upgrade" className="btn-primary">
+              Upgrade to Premium
+            </Link>
+            <Link href="/dashboard/servers" className="btn-secondary">
               Manage servers
             </Link>
-            <Link href="/dashboard" className="btn-secondary">
+            <Link href="/dashboard" className="btn-ghost">
               Overview
             </Link>
           </div>
