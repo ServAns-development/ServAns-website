@@ -11,7 +11,7 @@ type CreatedServer = {
   name: string;
 };
 
-export function CreateServerForm({ appUrl }: { appUrl: string }) {
+export function CreateServerForm({ appUrl, limit }: { appUrl: string; limit: number | null }) {
   const router = useRouter();
   const [name, setName] = useState("My Minecraft Server");
   const [loading, setLoading] = useState(false);
@@ -110,7 +110,11 @@ export function CreateServerForm({ appUrl }: { appUrl: string }) {
         )}
 
         <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
-          <p className="text-xs text-ink-500">Free: up to 3 servers · Premium: unlimited</p>
+          <p className="text-xs text-ink-500">
+            {limit === null
+              ? "Unlimited servers on your plan"
+              : `Free plan: up to ${limit} servers · Premium: unlimited`}
+          </p>
           <button type="submit" className="btn-primary" disabled={loading || !name.trim()}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             {loading ? "Creating…" : "Create server"}

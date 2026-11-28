@@ -92,7 +92,11 @@ export default async function ServersPage() {
 
       {limit !== null && !atLimit && (
         <p className="text-xs text-ink-500">
-          Need more than {limit} servers? Contact support to add capacity to your account.
+          Need more than {limit} servers?{" "}
+          <Link href="/upgrade" className="text-ink-300 underline decoration-white/20 hover:text-white">
+            Upgrade to Premium
+          </Link>{" "}
+          for unlimited servers.
         </p>
       )}
     </div>

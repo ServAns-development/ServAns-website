@@ -44,5 +44,5 @@ export default async function NewServerPage() {
     );
   }
 
-  return <CreateServerForm appUrl={appUrl} />;
+  return <CreateServerForm appUrl={appUrl} limit={limit} />;
 }
