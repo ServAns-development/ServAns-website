@@ -132,6 +132,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               {isRegister ? "Sign in" : "Create an account"}
             </Link>
           </p>
+
+          {isRegister && (
+            <p className="text-center text-[11px] leading-5 text-ink-500">
+              By creating an account you agree to the{" "}
+              <Link href="/terms" className="text-ink-300 underline decoration-white/20 hover:text-white">
+                terms of service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="text-ink-300 underline decoration-white/20 hover:text-white">
+                privacy policy
+              </Link>.
+            </p>
+          )}
         </form>
 
         <p className="mt-5 text-center text-[11px] leading-5 text-ink-500">

@@ -103,6 +103,38 @@ a {
   .metric-value {
     @apply font-mono text-2xl font-medium tracking-tight text-white;
   }
+
+  .legal {
+    @apply text-sm leading-7 text-ink-300;
+  }
+
+  .legal h2 {
+    @apply mt-10 text-base font-semibold tracking-tight text-white;
+  }
+
+  .legal h3 {
+    @apply mt-6 text-sm font-medium text-white;
+  }
+
+  .legal p {
+    @apply mt-3;
+  }
+
+  .legal ul {
+    @apply mt-3 list-disc space-y-2 pl-5;
+  }
+
+  .legal li {
+    @apply pl-1;
+  }
+
+  .legal a {
+    @apply text-white underline decoration-white/25 underline-offset-4 hover:decoration-white;
+  }
+
+  .legal strong {
+    @apply font-medium text-ink-100;
+  }
 }
 
 .grid-bg {

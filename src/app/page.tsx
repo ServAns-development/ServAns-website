@@ -343,6 +343,12 @@ export default async function HomePage() {
             <a href="#pricing" className="hover:text-white">
               Pricing
             </a>
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
             <Link href="/login" className="hover:text-white">
               Sign in
             </Link>
