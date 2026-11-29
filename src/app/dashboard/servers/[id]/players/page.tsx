@@ -1,0 +1,56 @@
+import { notFound } from "next/navigation";
+import { Users } from "lucide-react";
+import { requireUser } from "@/lib/session";
+import { getServerDetail, getServerForUser } from "@/lib/servers";
+import { formatInt, formatNumber } from "@/lib/format";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { ServerSectionHeader } from "@/components/server-section-header";
+import { PlayersList } from "@/components/server-data";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Players" };
+
+export default async function ServerPlayersPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  const { id } = await params;
+  const server = await getServerForUser(id, user);
+  if (!server) {
+    notFound();
+  }
+
+  const detail = await getServerDetail(id, "24h");
+  const worlds = new Set(detail.players.map((player) => player.world)).size;
+  const averagePing = detail.players.length
+    ? detail.players.reduce((total, player) => total + player.ping, 0) / detail.players.length
+    : null;
+
+  return (
+    <div className="space-y-6">
+      <AutoRefresh seconds={30} />
+      <ServerSectionHeader
+        serverId={server.id}
+        serverName={server.name}
+        title="Players"
+        description="Everyone currently connected and their reported ping."
+        icon={Users}
+      />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Summary label="Online" value={formatInt(detail.players.length)} />
+        <Summary label="Worlds" value={formatInt(worlds)} />
+        <Summary label="Avg ping" value={averagePing === null ? "—" : `${formatNumber(averagePing, 0)} ms`} />
+      </div>
+
+      <PlayersList players={detail.players} />
+    </div>
+  );
+}
+
+function Summary({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="card p-4">
+      <p className="text-[10px] uppercase tracking-wider text-ink-500">{label}</p>
+      <p className="metric-value mt-2.5">{value}</p>
+    </div>
+  );
+}

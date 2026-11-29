@@ -2,7 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crown, Gauge, LayoutGrid, Plus, Server, Shield, Sparkles } from "lucide-react";
+import {
+  Activity,
+  Crown,
+  Gauge,
+  Layers,
+  LayoutGrid,
+  Megaphone,
+  Plus,
+  Puzzle,
+  Server,
+  Settings,
+  Shield,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { Logo } from "./logo";
 import { LogoutButton } from "./logout-button";
 
@@ -13,24 +27,88 @@ type SidebarUser = {
   plan: string;
 };
 
+type SidebarServer = {
+  id: string;
+  name: string;
+};
+
 const nav = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/dashboard/servers", label: "Servers", icon: Server },
 ];
 
+const SERVER_TABS = [
+  { segment: "", label: "Overview", icon: LayoutGrid },
+  { segment: "history", label: "History", icon: Activity },
+  { segment: "worlds", label: "Worlds", icon: Layers },
+  { segment: "players", label: "Players", icon: Users },
+  { segment: "plugins", label: "Plugins", icon: Puzzle },
+  { segment: "settings", label: "Settings", icon: Settings },
+];
+
+const ADMIN_TABS = [
+  { href: "/admin", label: "Overview", icon: LayoutGrid },
+  { href: "/admin/accounts", label: "Accounts", icon: Users },
+  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
+  { href: "/admin/servers", label: "Servers", icon: Server },
+];
+
+function serverBase(id: string) {
+  return `/dashboard/servers/${id}`;
+}
+
+function serverTabHref(id: string, segment: string) {
+  return segment ? `${serverBase(id)}/${segment}` : serverBase(id);
+}
+
+function findSelectedServer(servers: SidebarServer[], pathname: string) {
+  return servers.find(
+    (server) =>
+      pathname === serverBase(server.id) || pathname.startsWith(`${serverBase(server.id)}/`),
+  );
+}
+
+function SubLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+}: {
+  href: string;
+  label: string;
+  icon: typeof LayoutGrid;
+  active: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors ${
+        active ? "bg-white/[0.07] text-white" : "text-ink-400 hover:bg-white/[0.04] hover:text-white"
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5" />
+      {label}
+    </Link>
+  );
+}
+
 export function DashboardSidebar({
   user,
   serverCount,
   limit,
+  servers,
 }: {
   user: SidebarUser;
   serverCount: number;
   limit: number | null;
+  servers: SidebarServer[];
 }) {
   const pathname = usePathname();
   const isAdmin = user.role === "admin";
   const isPremium = user.plan === "premium";
   const unlimited = isAdmin || isPremium;
+  const selectedServer = findSelectedServer(servers, pathname);
+  const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
 
   function active(href: string) {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -62,18 +140,60 @@ export function DashboardSidebar({
           );
         })}
 
+        {selectedServer && (
+          <div className="ml-4 mt-1 space-y-0.5 border-l border-white/[0.07] pl-2">
+            <p
+              className="truncate px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-ink-500"
+              title={selectedServer.name}
+            >
+              {selectedServer.name}
+            </p>
+            {SERVER_TABS.map((tab) => {
+              const href = serverTabHref(selectedServer.id, tab.segment);
+              const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
+              return (
+                <SubLink
+                  key={tab.segment || "overview"}
+                  href={href}
+                  label={tab.label}
+                  icon={tab.icon}
+                  active={isActive}
+                />
+              );
+            })}
+          </div>
+        )}
+
         {isAdmin && (
-          <Link
-            href="/admin"
-            className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
-              pathname.startsWith("/admin")
-                ? "bg-white/[0.07] text-white"
-                : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
-            }`}
-          >
-            <Shield className="h-4 w-4" />
-            Admin
-          </Link>
+          <>
+            <Link
+              href="/admin"
+              className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
+                adminActive
+                  ? "bg-white/[0.07] text-white"
+                  : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
+              }`}
+            >
+              <Shield className="h-4 w-4" />
+              Admin
+            </Link>
+            {adminActive && (
+              <div className="ml-4 mt-1 space-y-0.5 border-l border-white/[0.07] pl-2">
+                {ADMIN_TABS.map((tab) => {
+                  const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
+                  return (
+                    <SubLink
+                      key={tab.href}
+                      href={tab.href}
+                      label={tab.label}
+                      icon={tab.icon}
+                      active={isActive}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
 
         <Link
@@ -107,12 +227,11 @@ export function DashboardSidebar({
               </Link>
             </>
           )}
-          {isAdmin && (
+          {isAdmin ? (
             <p className="mt-1 text-xs text-ink-400">Full access to every server.</p>
-          )}
-          {isPremium && (
+          ) : isPremium ? (
             <p className="mt-1 text-xs text-ink-400">Unlimited servers.</p>
-          )}
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5">
@@ -130,8 +249,18 @@ export function DashboardSidebar({
   );
 }
 
-export function MobileNav({ role, plan }: { role: string; plan: string }) {
+export function MobileNav({
+  role,
+  plan,
+  servers,
+}: {
+  role: string;
+  plan: string;
+  servers: SidebarServer[];
+}) {
   const pathname = usePathname();
+  const selectedServer = findSelectedServer(servers, pathname);
+  const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
   const links = [
     { href: "/dashboard", label: "Overview", icon: Gauge },
     { href: "/dashboard/servers", label: "Servers", icon: Server },
@@ -143,24 +272,69 @@ export function MobileNav({ role, plan }: { role: string; plan: string }) {
   ];
 
   return (
-    <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2 md:hidden">
-      {links.map((item) => {
-        const Icon = item.icon;
-        const isActive =
-          item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
-              isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="md:hidden">
+      <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
+        {links.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+                isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {selectedServer && (
+        <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
+          {SERVER_TABS.map((tab) => {
+            const href = serverTabHref(selectedServer.id, tab.segment);
+            const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.segment || "overview"}
+                href={href}
+                className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+                  isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      {adminActive && (
+        <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
+          {ADMIN_TABS.map((tab) => {
+            const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+                  isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+    </div>
   );
 }

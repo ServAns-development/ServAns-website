@@ -46,10 +46,11 @@ On first start the required collections and indexes are created automatically. T
 - **Premium**: **$4.99 once**, unlimited servers.
 - Staff (`admin` role) can see and manage every server; the server cap does not apply to them.
 - An email listed in `ADMIN_EMAILS` becomes staff on registration or login.
-- Staff can promote/demote users and grant or revoke Premium from `/admin`.
-- Staff can create accounts from `/admin`, view/copy every account email, and set a new password
-  for any account. Resetting a password signs that account out of its existing sessions.
-- Staff can publish one site-wide announcement from `/admin` (danger/info/good, landing/dashboard/both).
+- Staff can promote/demote users and grant or revoke Premium from `/admin/accounts`.
+- Staff can create accounts from `/admin/accounts`, view/copy every account email, and set a new
+  password for any account. Resetting a password signs that account out of its existing sessions.
+- Staff can publish one site-wide announcement from `/admin/announcements`
+  (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.
 
 Stripe and PayNow are not connected yet. The `/upgrade` page tells users that checkout is unavailable

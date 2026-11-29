@@ -1,4 +1,4 @@
-import { countServers } from "@/lib/servers";
+import { listAllServers, listServers } from "@/lib/servers";
 import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { AnnouncementBanner } from "./announcement-banner";
@@ -8,13 +8,15 @@ import { LogoutButton } from "./logout-button";
 
 export async function DashboardShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const count = await countServers(user.id);
+  const allServers = isAdmin(user) ? await listAllServers() : await listServers(user.id);
+  const servers = allServers.map((server) => ({ id: server.id, name: server.name }));
+  const count = servers.length;
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const announcement = announcementFor(await getAnnouncement(), "dashboard");
 
   return (
     <div className="min-h-screen bg-black md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <DashboardSidebar user={user} serverCount={count} limit={limit} />
+      <DashboardSidebar user={user} serverCount={count} limit={limit} servers={servers} />
       <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3 md:hidden">
           <Logo href="/dashboard" />
@@ -23,7 +25,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             <LogoutButton compact />
           </div>
         </div>
-        <MobileNav role={user.role} plan={user.plan} />
+        <MobileNav role={user.role} plan={user.plan} servers={servers} />
         <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
           {announcement && (
             <div className="mb-5">
