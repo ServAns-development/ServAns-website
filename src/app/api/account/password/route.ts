@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { findUserByEmail, getCurrentUser } from "@/lib/session";
+import { getDb } from "@/lib/db";
+import { hashPassword, verifyPassword } from "@/lib/auth";
+import { jsonError, readJson, withSession } from "@/lib/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return jsonError("Sign in required", 401);
+  }
+
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") {
+    return jsonError("Invalid request body");
+  }
+
+  const input = body as Record<string, unknown>;
+  const currentPassword =
+    typeof input.currentPassword === "string" ? input.currentPassword : "";
+  const newPassword = typeof input.newPassword === "string" ? input.newPassword : "";
+
+  if (!currentPassword) {
+    return jsonError("Enter your current password");
+  }
+  if (newPassword.length < 8) {
+    return jsonError("Password must be at least 8 characters");
+  }
+  if (newPassword.length > 200) {
+    return jsonError("Password is too long");
+  }
+  if (newPassword === currentPassword) {
+    return jsonError("Choose a password you have not used before");
+  }
+
+  const stored = await findUserByEmail(user.email);
+  if (!stored || !verifyPassword(currentPassword, stored.password_hash)) {
+    return jsonError("Current password is incorrect", 403);
+  }
+
+  const changedAt = Date.now();
+  const db = await getDb();
+  const result = await db.collection("users").updateOne(
+    { id: user.id },
+    {
+      $set: {
+        password_hash: hashPassword(newPassword),
+        password_changed_at: changedAt,
+      },
+    },
+  );
+  if (result.matchedCount === 0) {
+    return jsonError("Account not found", 404);
+  }
+
+  const response = NextResponse.json({ ok: true });
+  // Keep this browser signed in while invalidating every other session.
+  return withSession(response, user.id, changedAt);
+}

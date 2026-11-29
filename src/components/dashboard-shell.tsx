@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { listAllServers, listServers } from "@/lib/servers";
 import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
+import { Settings } from "lucide-react";
 import { AnnouncementBanner } from "./announcement-banner";
 import { DashboardSidebar, MobileNav } from "./dashboard-sidebar";
 import { Logo } from "./logo";
@@ -22,6 +24,13 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
           <Logo href="/dashboard" />
           <div className="flex items-center gap-1">
             <span className="max-w-[150px] truncate text-xs text-ink-400">{user.email}</span>
+            <Link
+              href="/dashboard/settings"
+              aria-label="Settings"
+              className="grid h-8 w-8 place-items-center rounded-md text-ink-400 transition-colors hover:bg-white/5 hover:text-white"
+            >
+              <Settings className="h-4 w-4" />
+            </Link>
             <LogoutButton compact />
           </div>
         </div>

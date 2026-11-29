@@ -53,6 +53,8 @@ On first start the required collections and indexes are created automatically. T
 - Staff can publish one site-wide announcement from `/admin/announcements`
   (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.
+- Every account can update its display name and password from `/dashboard/settings`.
+  Changing a password signs out every other session.
 
 Stripe and PayNow are not connected yet. The `/upgrade` page tells users that checkout is unavailable
 and that an administrator can grant Premium manually.
@@ -171,6 +173,8 @@ docker run -d -p 3000:3000 \
 ## API
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`
+- `POST /api/account/profile`
+- `POST /api/account/password`
 - `GET|POST /api/servers`
 - `PATCH|DELETE /api/servers/:id`
 - `POST /api/servers/:id/rotate`

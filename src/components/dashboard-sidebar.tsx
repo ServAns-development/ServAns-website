@@ -208,6 +208,18 @@ export function DashboardSidebar({
       </nav>
 
       <div className="mt-auto space-y-3">
+        <Link
+          href="/dashboard/settings"
+          className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
+            pathname === "/dashboard/settings"
+              ? "bg-white/[0.07] text-white"
+              : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
+          }`}
+        >
+          <Settings className="h-4 w-4" />
+          Settings
+        </Link>
+
         <div className="rounded-lg border border-white/[0.07] bg-white/[0.025] p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-400">
             <Sparkles className="h-3.5 w-3.5" />

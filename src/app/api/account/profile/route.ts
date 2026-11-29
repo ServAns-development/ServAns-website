@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/session";
+import { getDb } from "@/lib/db";
+import { jsonError, readJson } from "@/lib/http";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return jsonError("Sign in required", 401);
+  }
+
+  const body = await readJson(request);
+  if (!body || typeof body !== "object") {
+    return jsonError("Invalid request body");
+  }
+
+  const input = body as Record<string, unknown>;
+  const name = typeof input.name === "string" ? input.name.trim().slice(0, 60) : "";
+  if (!name) {
+    return jsonError("Enter your name");
+  }
+
+  const db = await getDb();
+  const result = await db.collection("users").updateOne({ id: user.id }, { $set: { name } });
+  if (result.matchedCount === 0) {
+    return jsonError("Account not found", 404);
+  }
+
+  return NextResponse.json({ ok: true, name });
+}
