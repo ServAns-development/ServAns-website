@@ -1,9 +1,7 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
 import { isOnline, listAllServers } from "@/lib/servers";
 import { timeAgo } from "@/lib/format";
-import { AdminDeleteButton } from "@/components/admin-delete-button";
+import { AdminServersTable } from "@/components/admin-servers-table";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Servers" };
@@ -26,48 +24,17 @@ export default async function AdminServersPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink-200">All servers</h2>
-        {servers.length === 0 ? (
-          <div className="card grid min-h-[100px] place-items-center p-6 text-xs text-ink-500">
-            No servers have been created yet.
-          </div>
-        ) : (
-          <div className="card overflow-hidden">
-            <div className="hidden grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr_60px] gap-4 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
-              <span>Server</span>
-              <span>Owner</span>
-              <span>Status</span>
-              <span>Key</span>
-              <span>Last seen</span>
-              <span />
-            </div>
-            {servers.map((server, index) => {
-              const onlineNow = isOnline(server);
-              return (
-                <div
-                  key={server.id}
-                  className={`grid gap-2 px-4 py-3 md:grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr_60px] md:items-center md:gap-4 ${
-                    index > 0 ? "border-t border-white/[0.05]" : ""
-                  }`}
-                >
-                  <Link
-                    href={`/dashboard/servers/${server.id}`}
-                    className="flex min-w-0 items-center gap-1.5 text-sm text-ink-100 hover:text-white"
-                  >
-                    <span className="truncate">{server.name}</span>
-                    <ArrowUpRight className="h-3 w-3 shrink-0 text-ink-600" />
-                  </Link>
-                  <span className="truncate font-mono text-[11px] text-ink-400">{server.owner_email}</span>
-                  <span className="text-xs text-ink-300">{onlineNow ? "Online" : "Offline"}</span>
-                  <span className="font-mono text-[11px] text-ink-400">{server.key_prefix}…</span>
-                  <span className="text-xs text-ink-500">{timeAgo(server.last_seen_at)}</span>
-                  <div className="md:text-right">
-                    <AdminDeleteButton serverId={server.id} serverName={server.name} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <AdminServersTable
+          servers={servers.map((server) => ({
+            id: server.id,
+            name: server.name,
+            ownerName: server.owner_name,
+            ownerEmail: server.owner_email,
+            online: isOnline(server),
+            keyPrefix: server.key_prefix,
+            lastSeen: timeAgo(server.last_seen_at),
+          }))}
+        />
       </section>
     </div>
   );

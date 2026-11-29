@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/session";
 import { getServerDetail, getServerForUser } from "@/lib/servers";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerSectionHeader } from "@/components/server-section-header";
-import { PluginsList } from "@/components/server-data";
+import { PluginsList } from "@/components/plugins-list";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Plugins" };
