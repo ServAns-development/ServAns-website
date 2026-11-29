@@ -45,7 +45,8 @@ On first start the required collections and indexes are created automatically. T
 - **Free**: up to **3 servers**.
 - **Premium**: **$4.99 once**, unlimited servers.
 - Staff (`admin` role) can see and manage every server; the server cap does not apply to them.
-- An email listed in `ADMIN_EMAILS` becomes staff on registration or login.
+- An email listed in `ADMIN_EMAILS` is the instance owner: it always signs in as staff and cannot
+  be demoted. Owners are shown with an **Owner** badge on `/admin/accounts`.
 - Staff can promote/demote users and grant or revoke Premium from `/admin/accounts`.
 - Staff can create accounts from `/admin/accounts`, view/copy every account email, and set a new
   password for any account. Resetting a password signs that account out of its existing sessions.

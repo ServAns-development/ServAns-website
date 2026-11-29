@@ -112,3 +112,11 @@ export function adminEmails(): string[] {
 export function isAdminEmail(email: string): boolean {
   return adminEmails().includes(email.trim().toLowerCase());
 }
+
+/**
+ * ADMIN_EMAILS defines the instance owner(s). Their admin role is enforced on
+ * every sign in and cannot be removed from the admin UI.
+ */
+export function isOwnerEmail(email: string): boolean {
+  return isAdminEmail(email);
+}

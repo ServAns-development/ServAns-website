@@ -25,6 +25,7 @@ type SidebarUser = {
   email: string;
   role: string;
   plan: string;
+  owner: boolean;
 };
 
 type SidebarServer = {
@@ -104,6 +105,7 @@ export function DashboardSidebar({
   servers: SidebarServer[];
 }) {
   const pathname = usePathname();
+  const isOwner = user.owner;
   const isAdmin = user.role === "admin";
   const isPremium = user.plan === "premium";
   const unlimited = isAdmin || isPremium;
@@ -209,7 +211,7 @@ export function DashboardSidebar({
         <div className="rounded-lg border border-white/[0.07] bg-white/[0.025] p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-400">
             <Sparkles className="h-3.5 w-3.5" />
-            {isAdmin ? "Staff access" : isPremium ? "Premium plan" : "Free plan"}
+            {isOwner ? "Owner access" : isAdmin ? "Staff access" : isPremium ? "Premium plan" : "Free plan"}
           </div>
           <p className="mt-2 text-sm text-ink-200">
             {unlimited ? "No server cap" : `${serverCount} of ${limit ?? 3} servers used`}

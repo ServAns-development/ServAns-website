@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "./db";
-import { verifySessionToken } from "./auth";
+import { isOwnerEmail, verifySessionToken } from "./auth";
 
 /** Servers included with the free plan. Premium and staff accounts are not capped. */
 export const PLAN_SERVER_LIMIT = 3;
@@ -15,6 +15,7 @@ export type SessionUser = {
   name: string;
   role: "user" | "admin" | string;
   plan: Plan | string;
+  owner: boolean;
   password_changed_at: number;
   created_at: number;
 };
@@ -49,6 +50,7 @@ export async function findUserById(id: string): Promise<SessionUser | null> {
     name: String(row.name),
     role: String(row.role),
     plan: normalizePlan(row.plan),
+    owner: isOwnerEmail(String(row.email)),
     password_changed_at: Number(row.password_changed_at) || 0,
     created_at: Number(row.created_at),
   };
@@ -68,6 +70,7 @@ export async function findUserByEmail(
     name: String(row.name),
     role: String(row.role),
     plan: normalizePlan(row.plan),
+    owner: isOwnerEmail(String(row.email)),
     password_changed_at: Number(row.password_changed_at) || 0,
     created_at: Number(row.created_at),
     password_hash: String(row.password_hash),

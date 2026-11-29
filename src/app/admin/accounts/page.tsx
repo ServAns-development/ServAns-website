@@ -1,4 +1,6 @@
+import { Crown } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
+import { isOwnerEmail } from "@/lib/auth";
 import { listAllUsers } from "@/lib/servers";
 import { formatDate } from "@/lib/format";
 import { AdminRoleButton } from "@/components/admin-role-button";
@@ -73,13 +75,22 @@ export default async function AdminAccountsPage() {
                 {entry.email}
               </a>
               <span>
-                <span
-                  className={`badge ${
-                    entry.role === "admin" ? "border-accent/20 bg-accent/10 text-accent" : ""
-                  }`}
-                >
-                  {entry.role}
-                </span>
+                {isOwnerEmail(entry.email) ? (
+                  <span
+                    title="Set by ADMIN_EMAILS. This account cannot be demoted."
+                    className="badge inline-flex items-center gap-1 border-amber-400/25 bg-amber-400/10 text-amber-300"
+                  >
+                    <Crown className="h-3 w-3" /> Owner
+                  </span>
+                ) : (
+                  <span
+                    className={`badge ${
+                      entry.role === "admin" ? "border-accent/20 bg-accent/10 text-accent" : ""
+                    }`}
+                  >
+                    {entry.role}
+                  </span>
+                )}
               </span>
               <span>
                 <span
@@ -97,6 +108,7 @@ export default async function AdminAccountsPage() {
                   userId={entry.id}
                   role={entry.role}
                   disabled={entry.id === user.id}
+                  owner={isOwnerEmail(entry.email)}
                 />
                 {entry.id !== user.id && (
                   <AdminPlanButton userId={entry.id} plan={entry.plan} />

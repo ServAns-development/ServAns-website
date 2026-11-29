@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { getDb } from "@/lib/db";
+import { isOwnerEmail } from "@/lib/auth";
 import { jsonError, readJson } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -29,6 +30,16 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   const db = await getDb();
+  const target = await db
+    .collection("users")
+    .findOne({ id }, { projection: { _id: 0, email: 1 } });
+  if (!target) {
+    return jsonError("User not found", 404);
+  }
+  if (role !== "admin" && isOwnerEmail(String(target.email))) {
+    return jsonError("The instance owner cannot be demoted", 400);
+  }
+
   const result = await db.collection("users").updateOne({ id }, { $set: { role } });
   if (result.matchedCount === 0) {
     return jsonError("User not found", 404);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Shield, ShieldOff } from "lucide-react";
+import { Loader2, Lock, Shield, ShieldOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -8,10 +8,12 @@ export function AdminRoleButton({
   userId,
   role,
   disabled,
+  owner,
 }: {
   userId: string;
   role: string;
   disabled?: boolean;
+  owner?: boolean;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -36,6 +38,17 @@ export function AdminRoleButton({
       return;
     }
     router.refresh();
+  }
+
+  if (owner) {
+    return (
+      <span
+        title="Set by ADMIN_EMAILS. This account cannot be demoted."
+        className="inline-flex items-center gap-1 text-[11px] text-ink-600"
+      >
+        <Lock className="h-3 w-3" /> protected
+      </span>
+    );
   }
 
   if (disabled) {
