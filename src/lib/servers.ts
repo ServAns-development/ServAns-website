@@ -39,6 +39,9 @@ export type WorldRecord = {
 export type PluginRecord = {
   name: string;
   version: string;
+  website: string;
+  author: string;
+  description: string;
 };
 
 export type OnlinePlayerRecord = {
@@ -322,6 +325,9 @@ export async function recordIngest(
           server_id: serverId,
           name: plugin.name,
           version: plugin.version,
+          website: plugin.website,
+          author: plugin.author,
+          description: plugin.description,
           updated_at: now,
         })),
         { ordered: false },
@@ -410,7 +416,9 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
       .toArray(),
     db
       .collection("plugins")
-      .find({ server_id: serverId }, { projection: { _id: 0, name: 1, version: 1 } })
+      .find({ server_id: serverId }, {
+        projection: { _id: 0, name: 1, version: 1, website: 1, author: 1, description: 1 },
+      })
       .sort({ name: 1 })
       .collation({ locale: "en", strength: 2 })
       .toArray(),
@@ -434,6 +442,9 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
     plugins: plugins.map((plugin) => ({
       name: String(plugin.name),
       version: String(plugin.version),
+      website: String(plugin.website ?? ""),
+      author: String(plugin.author ?? ""),
+      description: String(plugin.description ?? ""),
     })) as PluginRecord[],
     players: players.map((player) => ({
       uuid: String(player.uuid),
