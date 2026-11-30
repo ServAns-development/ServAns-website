@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, isAdmin, isPremium, serverLimit } from "@/lib/session";
-import { countServers, createServer, listServers, publicServer, ServerLimitError } from "@/lib/servers";
+import { countServers, createServer, listAccessibleServers, publicServer, ServerLimitError } from "@/lib/servers";
+import { getServerAccess } from "@/lib/server-access";
 import { jsonError, readJson } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -11,9 +12,9 @@ export async function GET() {
   if (!user) {
     return jsonError("Not signed in", 401);
   }
-  const servers = await listServers(user.id);
+  const servers = await listAccessibleServers(user);
   return NextResponse.json({
-    servers: servers.map(publicServer),
+    servers: servers.map((server) => publicServer(server, getServerAccess(server, user))),
     count: servers.length,
     limit: isAdmin(user) || isPremium(user) ? null : serverLimit(user),
     admin: isAdmin(user),

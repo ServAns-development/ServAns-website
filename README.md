@@ -103,6 +103,22 @@ on its next settings refresh (within five minutes). Available settings:
 
 The dashboard also prunes its own raw samples per server using the server's `rawDays` retention.
 
+## Sharing a server
+
+Open a server and click **Access**. Enter the email address of an existing ServAns account and tick
+the sections they may see:
+
+- **Overview** — live players, TPS, memory, CPU and uptime.
+- **History** — charts for TPS, players, memory and MSPT over time.
+- **Worlds** — loaded worlds with chunks, entities and players.
+- **Players** — online player names, worlds and ping.
+- **Plugins** — installed plugins, versions and metadata.
+
+Shared accounts see the server in their own dashboard with a **Shared** badge. They are view-only:
+keys, settings, key rotation, renaming and deletion stay with the server owner. Owners and staff can
+change or remove a person's access at any time, and removing access hides the server immediately.
+Shares are stored on the server document in `shares` and checked on every page and API request.
+
 ## Production
 
 ### Vercel

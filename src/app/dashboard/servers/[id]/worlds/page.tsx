@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Layers } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getServerDetail, getServerForUser } from "@/lib/servers";
+import { canViewSection, getServerAccess } from "@/lib/server-access";
 import { formatInt } from "@/lib/format";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerSectionHeader } from "@/components/server-section-header";
@@ -15,6 +16,10 @@ export default async function ServerWorldsPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const server = await getServerForUser(id, user);
   if (!server) {
+    notFound();
+  }
+  const access = getServerAccess(server, user);
+  if (!canViewSection(access, "worlds")) {
     notFound();
   }
 
@@ -38,6 +43,8 @@ export default async function ServerWorldsPage({ params }: { params: Promise<{ i
         description="Loaded worlds and what is currently inside them."
         icon={Layers}
         theme={server.settings.theme}
+        backHref={canViewSection(access, "overview") ? undefined : "/dashboard/servers"}
+        backLabel={canViewSection(access, "overview") ? undefined : "Servers"}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

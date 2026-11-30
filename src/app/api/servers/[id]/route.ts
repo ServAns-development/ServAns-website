@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { deleteServer, getServerForUser, renameServer } from "@/lib/servers";
+import { deleteServer, getManagedServer, renameServer } from "@/lib/servers";
 import { jsonError, readJson } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return jsonError("Not signed in", 401);
   }
   const { id } = await params;
-  if (!(await getServerForUser(id, user))) {
+  if (!(await getManagedServer(id, user))) {
     return jsonError("Server not found", 404);
   }
 

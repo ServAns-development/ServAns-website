@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Puzzle } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getServerDetail, getServerForUser } from "@/lib/servers";
+import { canViewSection, getServerAccess } from "@/lib/server-access";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerSectionHeader } from "@/components/server-section-header";
 import { PluginsList } from "@/components/plugins-list";
@@ -14,6 +15,10 @@ export default async function ServerPluginsPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const server = await getServerForUser(id, user);
   if (!server) {
+    notFound();
+  }
+  const access = getServerAccess(server, user);
+  if (!canViewSection(access, "plugins")) {
     notFound();
   }
 
@@ -29,6 +34,8 @@ export default async function ServerPluginsPage({ params }: { params: Promise<{ 
         description={`${detail.plugins.length} plugin${detail.plugins.length === 1 ? "" : "s"} in the latest snapshot.`}
         icon={Puzzle}
         theme={server.settings.theme}
+        backHref={canViewSection(access, "overview") ? undefined : "/dashboard/servers"}
+        backLabel={canViewSection(access, "overview") ? undefined : "Servers"}
       />
 
       <PluginsList plugins={detail.plugins} />

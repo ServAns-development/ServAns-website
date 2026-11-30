@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listAllServers, listServers } from "@/lib/servers";
+import { accessForServer, listAccessibleServers } from "@/lib/servers";
 import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { Settings } from "lucide-react";
@@ -11,9 +11,18 @@ import { LogoutButton } from "./logout-button";
 
 export async function DashboardShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const allServers = isAdmin(user) ? await listAllServers() : await listServers(user.id);
-  const servers = allServers.map((server) => ({ id: server.id, name: server.name }));
-  const count = servers.length;
+  const allServers = await listAccessibleServers(user);
+  const servers = allServers.map((server) => {
+    const access = accessForServer(server, user);
+    return {
+      id: server.id,
+      name: server.name,
+      permissions: access?.permissions ?? [],
+      canManage: access?.canManage ?? false,
+      shared: access?.shared ?? false,
+    };
+  });
+  const count = allServers.filter((server) => server.user_id === user.id).length;
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const announcement = announcementFor(await getAnnouncement(), "dashboard");
 

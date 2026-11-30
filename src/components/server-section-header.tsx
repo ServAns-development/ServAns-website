@@ -10,6 +10,8 @@ export function ServerSectionHeader({
   description,
   icon: Icon,
   theme,
+  backHref,
+  backLabel,
 }: {
   serverId: string;
   serverName: string;
@@ -17,15 +19,17 @@ export function ServerSectionHeader({
   description: string;
   icon: typeof ArrowLeft;
   theme?: ThemeSettings;
+  backHref?: string;
+  backLabel?: string;
 }) {
   const accent = theme && isHexColor(theme.accentColor) ? theme.accentColor : DEFAULT_THEME_ACCENT;
   return (
     <div>
       <Link
-        href={`/dashboard/servers/${serverId}`}
+        href={backHref ?? `/dashboard/servers/${serverId}`}
         className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-white"
       >
-        <ArrowLeft className="h-4 w-4" /> {serverName}
+        <ArrowLeft className="h-4 w-4" /> {backLabel ?? serverName}
       </Link>
       <div className="flex items-start gap-2.5">
         <div

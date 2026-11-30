@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { getServerForUser, updateServerSettings } from "@/lib/servers";
+import { getManagedServer, updateServerSettings } from "@/lib/servers";
 import { jsonError, readJson } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function GET(_request: Request, { params }: Params) {
     return jsonError("Not signed in", 401);
   }
   const { id } = await params;
-  const server = await getServerForUser(id, user);
+  const server = await getManagedServer(id, user);
   if (!server) {
     return jsonError("Server not found", 404);
   }

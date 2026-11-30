@@ -2,6 +2,15 @@ import { getDb } from "./db";
 import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
 import { PLAN_SERVER_LIMIT, isAdmin, isPremium, type SessionUser } from "./session";
 import {
+  DEFAULT_SERVER_SHARE_SECTIONS,
+  getServerAccess,
+  normalizeServerSections,
+  normalizeServerShares,
+  type ServerAccess,
+  type ServerSection,
+  type ServerShare,
+} from "./server-access";
+import {
   DEFAULT_SERVER_SETTINGS,
   normalizeServerSettings,
   type ServerSettings,
@@ -11,6 +20,7 @@ export type ServerRecord = {
   id: string;
   user_id: string;
   name: string;
+  shares: ServerShare[];
   key_prefix: string;
   created_at: number;
   last_seen_at: number | null;
@@ -79,6 +89,7 @@ function toServer(doc: Record<string, unknown> | null | undefined): ServerRecord
   const { _id: _ignored, ...rest } = doc;
   return {
     ...(rest as unknown as ServerRecord),
+    shares: normalizeServerShares(rest.shares),
     settings: normalizeServerSettings(rest.settings, DEFAULT_SERVER_SETTINGS),
   };
 }
@@ -98,6 +109,22 @@ export async function listServers(userId: string): Promise<ServerRecord[]> {
   return rows.map((row) => toServer(row as Record<string, unknown>) as ServerRecord);
 }
 
+/** Servers the account owns plus servers shared with it. */
+export async function listAccessibleServers(user: SessionUser): Promise<ServerRecord[]> {
+  if (isAdmin(user)) {
+    return listAllServers();
+  }
+  const db = await getDb();
+  const rows = await db
+    .collection("servers")
+    .find({
+      $or: [{ user_id: user.id }, { "shares.user_id": user.id }],
+    })
+    .sort({ created_at: 1 })
+    .toArray();
+  return rows.map((row) => toServer(row as Record<string, unknown>) as ServerRecord);
+}
+
 export async function getServer(id: string): Promise<ServerRecord | null> {
   const db = await getDb();
   const row = await db.collection("servers").findOne({ id });
@@ -112,10 +139,29 @@ export async function getServerForUser(
   if (!server) {
     return null;
   }
+  return getServerAccess(server, user) ? server : null;
+}
+
+/** Owner or admin only. Shared viewers cannot change a server. */
+export async function getManagedServer(
+  id: string,
+  user: SessionUser,
+): Promise<ServerRecord | null> {
+  const server = await getServer(id);
+  if (!server) {
+    return null;
+  }
   if (server.user_id !== user.id && !isAdmin(user)) {
     return null;
   }
   return server;
+}
+
+export function accessForServer(
+  server: ServerRecord,
+  user: SessionUser,
+): ServerAccess | null {
+  return getServerAccess(server, user);
 }
 
 export async function createServer(
@@ -135,6 +181,7 @@ export async function createServer(
     id,
     user_id: user.id,
     name: safeName,
+    shares: [],
     key_hash: hashServerKey(key),
     key_prefix: keyDisplayPrefix(key),
     created_at: Date.now(),
@@ -166,7 +213,7 @@ export async function renameServer(
   user: SessionUser,
   name: string,
 ): Promise<ServerRecord | null> {
-  const server = await getServerForUser(id, user);
+  const server = await getManagedServer(id, user);
   if (!server) {
     return null;
   }
@@ -180,7 +227,7 @@ export async function rotateServerKey(
   id: string,
   user: SessionUser,
 ): Promise<{ server: ServerRecord; key: string } | null> {
-  const server = await getServerForUser(id, user);
+  const server = await getManagedServer(id, user);
   if (!server) {
     return null;
   }
@@ -197,7 +244,7 @@ export async function rotateServerKey(
 }
 
 export async function deleteServer(id: string, user: SessionUser): Promise<boolean> {
-  const server = await getServerForUser(id, user);
+  const server = await getManagedServer(id, user);
   if (!server) {
     return false;
   }
@@ -217,7 +264,7 @@ export async function updateServerSettings(
   user: SessionUser,
   patch: unknown,
 ): Promise<ServerRecord | null> {
-  const server = await getServerForUser(id, user);
+  const server = await getManagedServer(id, user);
   if (!server) {
     return null;
   }
@@ -225,6 +272,135 @@ export async function updateServerSettings(
   const db = await getDb();
   await db.collection("servers").updateOne({ id }, { $set: { settings } });
   return getServer(id);
+}
+
+export type ShareResult =
+  | { ok: true; shares: ServerShare[] }
+  | { ok: false; error: string; status: number };
+
+async function saveShares(server: ServerRecord, shares: ServerShare[]): Promise<void> {
+  const db = await getDb();
+  await db.collection("servers").updateOne({ id: server.id }, { $set: { shares } });
+}
+
+export async function addServerShare(
+  id: string,
+  user: SessionUser,
+  email: string,
+  permissions: unknown,
+): Promise<ShareResult> {
+  const server = await getManagedServer(id, user);
+  if (!server) {
+    return { ok: false, error: "Server not found", status: 404 };
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) {
+    return { ok: false, error: "Enter the email address of an account", status: 400 };
+  }
+
+  const db = await getDb();
+  const target = await db.collection("users").findOne(
+    { email: normalizedEmail },
+    { projection: { _id: 0, id: 1, email: 1, name: 1, role: 1 } },
+  );
+  if (!target) {
+    return {
+      ok: false,
+      error: "No account uses that email address. Ask them to create an account first.",
+      status: 404,
+    };
+  }
+
+  const targetId = String(target.id);
+  if (targetId === server.user_id) {
+    return { ok: false, error: "That account already owns this server.", status: 400 };
+  }
+  if (target.role === "admin") {
+    return {
+      ok: false,
+      error: "Staff accounts already have access to every server.",
+      status: 400,
+    };
+  }
+
+  const sections = normalizeServerSections(permissions);
+  if (sections.length === 0) {
+    return { ok: false, error: "Choose at least one section to share.", status: 400 };
+  }
+
+  const shares = [...server.shares];
+  const existingIndex = shares.findIndex((share) => share.user_id === targetId);
+  const share: ServerShare = {
+    user_id: targetId,
+    email: String(target.email),
+    name: String(target.name || target.email),
+    permissions: sections,
+    created_at: existingIndex >= 0 ? shares[existingIndex].created_at : Date.now(),
+  };
+  if (existingIndex >= 0) {
+    shares[existingIndex] = share;
+  } else {
+    shares.push(share);
+  }
+
+  await saveShares(server, shares);
+  return { ok: true, shares };
+}
+
+export async function updateServerShare(
+  id: string,
+  user: SessionUser,
+  targetUserId: string,
+  permissions: unknown,
+): Promise<ShareResult> {
+  const server = await getManagedServer(id, user);
+  if (!server) {
+    return { ok: false, error: "Server not found", status: 404 };
+  }
+
+  const sections = normalizeServerSections(permissions);
+  if (sections.length === 0) {
+    return { ok: false, error: "Choose at least one section to share.", status: 400 };
+  }
+
+  let found = false;
+  const shares = server.shares.map((share) => {
+    if (share.user_id !== targetUserId) {
+      return share;
+    }
+    found = true;
+    return { ...share, permissions: sections };
+  });
+  if (!found) {
+    return { ok: false, error: "That account does not have access", status: 404 };
+  }
+
+  await saveShares(server, shares);
+  return { ok: true, shares };
+}
+
+export async function removeServerShare(
+  id: string,
+  user: SessionUser,
+  targetUserId: string,
+): Promise<ShareResult> {
+  const server = await getManagedServer(id, user);
+  if (!server) {
+    return { ok: false, error: "Server not found", status: 404 };
+  }
+
+  const shares = server.shares.filter((share) => share.user_id !== targetUserId);
+  if (shares.length === server.shares.length) {
+    return { ok: false, error: "That account does not have access", status: 404 };
+  }
+
+  await saveShares(server, shares);
+  return { ok: true, shares };
+}
+
+export function defaultShareSections(): ServerSection[] {
+  return [...DEFAULT_SERVER_SHARE_SECTIONS];
 }
 
 export async function findByKey(key: string): Promise<ServerRecord | null> {
@@ -551,11 +727,11 @@ export function isOnline(server: Pick<ServerRecord, "last_seen_at">): boolean {
   return Boolean(server.last_seen_at && Date.now() - server.last_seen_at < 120_000);
 }
 
-export function publicServer(server: ServerRecord) {
+export function publicServer(server: ServerRecord, access?: ServerAccess | null) {
   return {
     id: server.id,
     name: server.name,
-    keyPrefix: server.key_prefix,
+    keyPrefix: access?.canManage ? server.key_prefix : null,
     createdAt: server.created_at,
     lastSeenAt: server.last_seen_at,
     software: server.software,
@@ -571,6 +747,8 @@ export function publicServer(server: ServerRecord) {
     cpu: server.last_cpu,
     uptime: server.last_uptime,
     online: isOnline(server),
+    shared: access ? access.shared : false,
+    permissions: access?.permissions,
   };
 }
 

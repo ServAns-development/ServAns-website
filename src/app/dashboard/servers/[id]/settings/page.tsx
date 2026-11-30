@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { requireUser } from "@/lib/session";
-import { getServerForUser } from "@/lib/servers";
+import { getManagedServer } from "@/lib/servers";
 import { ServerSectionHeader } from "@/components/server-section-header";
 import { ServerSettingsForm } from "@/components/server-settings-form";
 
@@ -15,7 +15,7 @@ export default async function ServerSettingsPage({
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const server = await getServerForUser(id, user);
+  const server = await getManagedServer(id, user);
   if (!server) {
     notFound();
   }

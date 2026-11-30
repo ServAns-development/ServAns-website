@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Users } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getServerDetail, getServerForUser } from "@/lib/servers";
+import { canViewSection, getServerAccess } from "@/lib/server-access";
 import { formatInt, formatNumber } from "@/lib/format";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerSectionHeader } from "@/components/server-section-header";
@@ -15,6 +16,10 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const server = await getServerForUser(id, user);
   if (!server) {
+    notFound();
+  }
+  const access = getServerAccess(server, user);
+  if (!canViewSection(access, "players")) {
     notFound();
   }
 
@@ -34,6 +39,8 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
         description="Everyone currently connected and their reported ping."
         icon={Users}
         theme={server.settings.theme}
+        backHref={canViewSection(access, "overview") ? undefined : "/dashboard/servers"}
+        backLabel={canViewSection(access, "overview") ? undefined : "Servers"}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">

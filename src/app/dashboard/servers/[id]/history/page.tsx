@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Activity } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getServerDetail, getServerForUser, isRange, type RangeKey } from "@/lib/servers";
+import { canViewSection, getServerAccess } from "@/lib/server-access";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { HistoryChart } from "@/components/history-chart";
 import { ServerSectionHeader } from "@/components/server-section-header";
@@ -31,6 +32,10 @@ export default async function ServerHistoryPage({
   if (!server) {
     notFound();
   }
+  const access = getServerAccess(server, user);
+  if (!canViewSection(access, "history")) {
+    notFound();
+  }
 
   const detail = await getServerDetail(id, range);
   const selected = RANGES.find((option) => option.key === range)?.label ?? range;
@@ -45,6 +50,8 @@ export default async function ServerHistoryPage({
         description={`${detail.sampleCount.toLocaleString("en-US")} samples stored · ${selected} window`}
         icon={Activity}
         theme={server.settings.theme}
+        backHref={canViewSection(access, "overview") ? undefined : "/dashboard/servers"}
+        backLabel={canViewSection(access, "overview") ? undefined : "Servers"}
       />
 
       <div className="flex justify-end">

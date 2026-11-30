@@ -9,6 +9,7 @@ export type ServerTableRow = {
   id: string;
   name: string;
   meta: string;
+  shared?: boolean;
   online: boolean;
   status: string;
   players: string;
@@ -86,7 +87,14 @@ export function ServersTable({ servers }: { servers: ServerTableRow[] }) {
                   }`}
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{server.name}</p>
+                  <p className="truncate text-sm font-medium text-white">
+                    {server.name}
+                    {server.shared && (
+                      <span className="ml-2 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 align-middle text-[10px] font-medium text-ink-300">
+                        Shared
+                      </span>
+                    )}
+                  </p>
                   <p className="truncate text-[11px] text-ink-500">{server.meta}</p>
                 </div>
               </div>

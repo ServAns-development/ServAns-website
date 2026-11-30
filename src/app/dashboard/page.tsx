@@ -9,15 +9,15 @@ import {
   Users,
 } from "lucide-react";
 import { requireUser, isAdmin, isPremium, serverLimit } from "@/lib/session";
-import { countServers, isOnline, listServers } from "@/lib/servers";
+import { accessForServer, countServers, isOnline, listAccessibleServers } from "@/lib/servers";
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const servers = await listServers(user.id);
-  const count = await countServers(user.id);
+  const servers = await listAccessibleServers(user);
+  const owned = await countServers(user.id);
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const online = servers.filter(isOnline);
   const players = servers.reduce((total, server) => total + (isOnline(server) ? server.last_players ?? 0 : 0), 0);
@@ -25,7 +25,7 @@ export default async function DashboardPage() {
   const avgTps = tpsValues.length
     ? tpsValues.reduce((total, value) => total + value, 0) / tpsValues.length
     : null;
-  const atLimit = limit !== null && count >= limit;
+  const atLimit = limit !== null && owned >= limit;
 
   return (
     <div className="space-y-8">
@@ -47,7 +47,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Summary icon={Server} label="Servers" value={String(count)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `of ${limit} in plan`} />
+        <Summary icon={Server} label="Servers" value={String(servers.length)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `${owned} of ${limit} in plan`} />
         <Summary icon={Activity} label="Online" value={String(online.length)} hint={`${servers.length - online.length} offline`} />
         <Summary icon={Users} label="Players" value={formatInt(players)} hint="across online servers" />
         <Summary icon={Gauge} label="Avg TPS" value={formatNumber(avgTps, 2)} hint="online servers" />
@@ -86,6 +86,7 @@ export default async function DashboardPage() {
           <div className="grid gap-3 lg:grid-cols-2">
             {servers.slice(0, 6).map((server) => {
               const onlineNow = isOnline(server);
+              const access = accessForServer(server, user);
               return (
                 <Link
                   key={server.id}
@@ -117,7 +118,7 @@ export default async function DashboardPage() {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[11px] text-ink-500">
-                    <span className="font-mono">{server.key_prefix}…</span>
+                    <span className="font-mono">{access?.shared ? <span className="badge">Shared</span> : `${server.key_prefix}…`}</span>
                     <span>{onlineNow ? `Up ${formatUptime(server.last_uptime)}` : `Seen ${timeAgo(server.last_seen_at)}`}</span>
                   </div>
                 </Link>

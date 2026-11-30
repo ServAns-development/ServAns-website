@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   Activity,
   ArrowLeft,
@@ -12,11 +12,18 @@ import {
   Layers,
   Puzzle,
   Settings,
+  Share2,
   Users,
   Wifi,
 } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getServerForUser, isOnline } from "@/lib/servers";
+import {
+  canViewSection,
+  getServerAccess,
+  landingSection,
+  serverSectionPath,
+} from "@/lib/server-access";
 import { formatBytes, formatDateTime, formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerActions } from "@/components/server-actions";
@@ -38,6 +45,14 @@ export default async function ServerDetailPage({
   if (!server) {
     notFound();
   }
+  const access = getServerAccess(server, user);
+  if (!access) {
+    notFound();
+  }
+  if (!canViewSection(access, "overview")) {
+    redirect(serverSectionPath(server.id, landingSection(access)));
+  }
+  const canManage = access.canManage;
 
   const appUrl = await getAppUrl();
   const onlineNow = isOnline(server);
@@ -88,13 +103,27 @@ export default async function ServerDetailPage({
                 <span className="mx-2 text-ink-600">·</span>
                 {onlineNow ? `Up ${formatUptime(server.last_uptime)}` : `Last seen ${timeAgo(server.last_seen_at)}`}
                 <span className="mx-2 text-ink-600">·</span>
-                <span className="font-mono text-xs">{server.key_prefix}…</span>
+                {canManage ? (
+                  <span className="font-mono text-xs">{server.key_prefix}…</span>
+                ) : (
+                  <span className="text-xs text-ink-400">Shared with you by the server owner</span>
+                )}
               </p>
             </div>
           </div>
-          <ServerActions serverId={server.id} serverName={server.name} appUrl={appUrl} />
+          {canManage && <ServerActions serverId={server.id} serverName={server.name} appUrl={appUrl} />}
         </div>
       </div>
+
+      {access.shared && (
+        <div className="flex items-start gap-3 rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+          <Share2 className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+          <p className="text-sm text-ink-300">
+            This server was shared with you. You can view the sections you were given access to, but
+            settings, keys and server management stay with the owner.
+          </p>
+        </div>
+      )}
 
       {!hasData ? (
         <div className="card p-6 sm:p-8">
@@ -105,15 +134,19 @@ export default async function ServerDetailPage({
             <div className="max-w-2xl">
               <h2 className="text-lg font-semibold tracking-tight text-white">Waiting for the first sample</h2>
               <p className="mt-2 text-sm leading-6 text-ink-400">
-                Add the key below to <code className="kbd">plugins/ServAns/config.yml</code> and restart the
-                server. Collection, retention and privacy settings live on this server&apos;s settings page
-                and sync automatically.
+                {canManage
+                  ? "Add the key below to plugins/ServAns/config.yml and restart the server. Collection, retention and privacy settings live on this server's settings page and sync automatically."
+                  : "The server has not sent a sample yet. Once the plugin reports in, the data you have access to will appear here."}
               </p>
-              <pre className="code-block mt-4 whitespace-pre">{`cloud:\n  enabled: true\n  url: '${appUrl}'\n  key: '${server.key_prefix}…'`}</pre>
-              <p className="mt-3 text-xs text-ink-500">
-                Lost the full key? Use <span className="text-ink-300">Rotate key</span> above to generate a new
-                one. Only its hash is stored on the dashboard.
-              </p>
+              {canManage && (
+                <>
+                  <pre className="code-block mt-4 whitespace-pre">{`cloud:\n  enabled: true\n  url: '${appUrl}'\n  key: '${server.key_prefix}…'`}</pre>
+                  <p className="mt-3 text-xs text-ink-500">
+                    Lost the full key? Use <span className="text-ink-300">Rotate key</span> above to generate a new
+                    one. Only its hash is stored on the dashboard.
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -152,36 +185,54 @@ export default async function ServerDetailPage({
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink-200">Explore this server</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <QuickLink
-            href={`${base}/history`}
-            icon={Activity}
-            title="History"
-            text="TPS, players, memory and MSPT over time."
-          />
-          <QuickLink
-            href={`${base}/worlds`}
-            icon={Layers}
-            title="Worlds"
-            text="Chunks, entities and players per world."
-          />
-          <QuickLink
-            href={`${base}/players`}
-            icon={Users}
-            title="Players"
-            text="Who is online, where they are and their ping."
-          />
-          <QuickLink
-            href={`${base}/plugins`}
-            icon={Puzzle}
-            title="Plugins"
-            text="The plugin snapshot reported by the server."
-          />
-          <QuickLink
-            href={`${base}/settings`}
-            icon={Settings}
-            title="Settings"
-            text="Collection, history retention and privacy."
-          />
+          {canViewSection(access, "history") && (
+            <QuickLink
+              href={`${base}/history`}
+              icon={Activity}
+              title="History"
+              text="TPS, players, memory and MSPT over time."
+            />
+          )}
+          {canViewSection(access, "worlds") && (
+            <QuickLink
+              href={`${base}/worlds`}
+              icon={Layers}
+              title="Worlds"
+              text="Chunks, entities and players per world."
+            />
+          )}
+          {canViewSection(access, "players") && (
+            <QuickLink
+              href={`${base}/players`}
+              icon={Users}
+              title="Players"
+              text="Who is online, where they are and their ping."
+            />
+          )}
+          {canViewSection(access, "plugins") && (
+            <QuickLink
+              href={`${base}/plugins`}
+              icon={Puzzle}
+              title="Plugins"
+              text="The plugin snapshot reported by the server."
+            />
+          )}
+          {canManage && (
+            <>
+              <QuickLink
+                href={`${base}/settings`}
+                icon={Settings}
+                title="Settings"
+                text="Collection, history retention and privacy."
+              />
+              <QuickLink
+                href={`${base}/access`}
+                icon={Share2}
+                title="Access"
+                text="Invite other accounts and choose what they can see."
+              />
+            </>
+          )}
           <QuickLink
             href="/dashboard/servers"
             icon={ArrowLeft}
@@ -191,30 +242,32 @@ export default async function ServerDetailPage({
         </div>
       </section>
 
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-ink-400" />
-          <h2 className="text-sm font-medium text-ink-200">Connection</h2>
-        </div>
-        <div className="card p-4 text-sm">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-ink-400">Ingest endpoint</span>
-            <span className="truncate font-mono text-xs text-ink-200">{appUrl}/api/ingest</span>
+      {canManage && (
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4 text-ink-400" />
+            <h2 className="text-sm font-medium text-ink-200">Connection</h2>
           </div>
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-            <span className="text-ink-400">Key</span>
-            <span className="font-mono text-xs text-ink-200">{server.key_prefix}…</span>
+          <div className="card p-4 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-ink-400">Ingest endpoint</span>
+              <span className="truncate font-mono text-xs text-ink-200">{appUrl}/api/ingest</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+              <span className="text-ink-400">Key</span>
+              <span className="font-mono text-xs text-ink-200">{server.key_prefix}…</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+              <span className="text-ink-400">Created</span>
+              <span className="text-xs text-ink-200">{formatDateTime(server.created_at)}</span>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+              <span className="text-ink-400">Last sample</span>
+              <span className="text-xs text-ink-200">{timeAgo(server.last_seen_at)}</span>
+            </div>
           </div>
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-            <span className="text-ink-400">Created</span>
-            <span className="text-xs text-ink-200">{formatDateTime(server.created_at)}</span>
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-            <span className="text-ink-400">Last sample</span>
-            <span className="text-xs text-ink-200">{timeAgo(server.last_seen_at)}</span>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

@@ -13,10 +13,12 @@ import {
   Puzzle,
   Server,
   Settings,
+  Share2,
   Shield,
   Sparkles,
   Users,
 } from "lucide-react";
+import type { ServerSection } from "@/lib/server-access";
 import { Logo } from "./logo";
 import { LogoutButton } from "./logout-button";
 
@@ -31,6 +33,9 @@ type SidebarUser = {
 type SidebarServer = {
   id: string;
   name: string;
+  permissions: ServerSection[];
+  canManage: boolean;
+  shared: boolean;
 };
 
 const nav = [
@@ -38,14 +43,30 @@ const nav = [
   { href: "/dashboard/servers", label: "Servers", icon: Server },
 ];
 
-const SERVER_TABS = [
-  { segment: "", label: "Overview", icon: LayoutGrid },
-  { segment: "history", label: "History", icon: Activity },
-  { segment: "worlds", label: "Worlds", icon: Layers },
-  { segment: "players", label: "Players", icon: Users },
-  { segment: "plugins", label: "Plugins", icon: Puzzle },
-  { segment: "settings", label: "Settings", icon: Settings },
+const SERVER_TABS: Array<{
+  segment: string;
+  label: string;
+  icon: typeof LayoutGrid;
+  section?: ServerSection;
+  manageOnly?: boolean;
+}> = [
+  { segment: "", label: "Overview", icon: LayoutGrid, section: "overview" },
+  { segment: "history", label: "History", icon: Activity, section: "history" },
+  { segment: "worlds", label: "Worlds", icon: Layers, section: "worlds" },
+  { segment: "players", label: "Players", icon: Users, section: "players" },
+  { segment: "plugins", label: "Plugins", icon: Puzzle, section: "plugins" },
+  { segment: "settings", label: "Settings", icon: Settings, manageOnly: true },
+  { segment: "access", label: "Access", icon: Share2, manageOnly: true },
 ];
+
+function visibleServerTabs(server: SidebarServer) {
+  return SERVER_TABS.filter((tab) => {
+    if (tab.manageOnly) {
+      return server.canManage;
+    }
+    return !tab.section || server.permissions.includes(tab.section);
+  });
+}
 
 const ADMIN_TABS = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
@@ -149,8 +170,9 @@ export function DashboardSidebar({
               title={selectedServer.name}
             >
               {selectedServer.name}
+              {selectedServer.shared ? <span className="text-ink-600"> · Shared</span> : null}
             </p>
-            {SERVER_TABS.map((tab) => {
+            {visibleServerTabs(selectedServer).map((tab) => {
               const href = serverTabHref(selectedServer.id, tab.segment);
               const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
               return (
@@ -309,7 +331,7 @@ export function MobileNav({
 
       {selectedServer && (
         <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
-          {SERVER_TABS.map((tab) => {
+          {visibleServerTabs(selectedServer).map((tab) => {
             const href = serverTabHref(selectedServer.id, tab.segment);
             const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
             const Icon = tab.icon;

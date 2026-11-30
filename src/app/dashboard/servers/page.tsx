@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, Server } from "lucide-react";
 import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
-import { countServers, isOnline, listServers } from "@/lib/servers";
+import { accessForServer, countServers, isOnline, listAccessibleServers } from "@/lib/servers";
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 import { ServersTable } from "@/components/servers-table";
 
@@ -9,8 +9,9 @@ export const dynamic = "force-dynamic";
 
 export default async function ServersPage() {
   const user = await requireUser();
-  const servers = await listServers(user.id);
+  const servers = await listAccessibleServers(user);
   const count = await countServers(user.id);
+  const shared = servers.filter((server) => accessForServer(server, user)?.shared).length;
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const atLimit = limit !== null && count >= limit;
 
@@ -21,7 +22,8 @@ export default async function ServersPage() {
           <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Workspace</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Servers</h1>
           <p className="mt-1 text-sm text-ink-400">
-            {count} {count === 1 ? "server" : "servers"} connected
+            {servers.length} {servers.length === 1 ? "server" : "servers"} available
+            {shared > 0 ? ` · ${shared} shared with you` : ""}
             {limit !== null ? ` · ${limit} included on Free` : " · unlimited"}.
           </p>
         </div>
@@ -46,12 +48,14 @@ export default async function ServersPage() {
         <ServersTable
           servers={servers.map((server) => {
             const onlineNow = isOnline(server);
+            const access = accessForServer(server, user);
             return {
               id: server.id,
               name: server.name,
               meta: `${server.software ?? "No data"}${
                 server.version ? ` · ${server.version}` : ""
-              } · ${server.key_prefix}…`,
+              }${access?.shared ? " · shared with you" : ` · ${server.key_prefix}…`}`,
+              shared: access?.shared ?? false,
               online: onlineNow,
               status: onlineNow ? `Up ${formatUptime(server.last_uptime)}` : "Offline",
               players: formatInt(server.last_players),
