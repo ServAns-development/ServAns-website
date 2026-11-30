@@ -31,6 +31,16 @@ export function Copyright({ className = "" }: { className?: string }) {
       >
         Discord
       </a>
+      {" "}
+      <span className="mx-1 text-ink-600">·</span>
+      <a
+        href="https://yapin.gg/invite/8hLWievPLe"
+        target="_blank"
+        rel="noreferrer"
+        className="font-medium text-ink-300 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white hover:decoration-white/50"
+      >
+        Yapin&apos;
+      </a>
     </p>
   );
 }
