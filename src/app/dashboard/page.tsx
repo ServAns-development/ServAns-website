@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  const admin = isAdmin(user);
   const servers = await listAccessibleServers(user);
   const owned = await countServers(user.id);
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
@@ -34,7 +35,9 @@ export default async function DashboardPage() {
           <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Dashboard</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Overview</h1>
           <p className="mt-1 text-sm text-ink-400">
-            Live health for {servers.length === 1 ? "your server" : "your servers"}.
+            {admin
+              ? "Live health for all servers."
+              : `Live health for ${servers.length === 1 ? "your server" : "your servers"}.`}
           </p>
         </div>
         {atLimit ? (
@@ -78,7 +81,7 @@ export default async function DashboardPage() {
       ) : (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-ink-300">Your servers</h2>
+            <h2 className="text-sm font-medium text-ink-300">{admin ? "All servers" : "Your servers"}</h2>
             <Link href="/dashboard/servers" className="text-xs text-ink-400 hover:text-white">
               View all
             </Link>
