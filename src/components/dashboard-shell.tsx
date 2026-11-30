@@ -4,6 +4,7 @@ import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { Settings } from "lucide-react";
 import { AnnouncementBanner } from "./announcement-banner";
+import { Copyright } from "./copyright";
 import { DashboardSidebar, MobileNav } from "./dashboard-sidebar";
 import { Logo } from "./logo";
 import { LogoutButton } from "./logout-button";
@@ -42,6 +43,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             </div>
           )}
           {children}
+          <Copyright className="mt-10 border-t border-white/[0.06] pt-5" />
         </main>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Copyright } from "./copyright";
 import { Logo } from "./logo";
 
 export function LegalPage({
@@ -33,19 +34,22 @@ export function LegalPage({
 
           <article className="legal mt-2">{children}</article>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/[0.07] pt-6 text-xs text-ink-500 sm:flex-row sm:items-center">
-            <span>ServAns · Minecraft analytics</span>
-            <div className="flex items-center gap-5">
-              <Link href="/privacy" className="hover:text-white">
-                Privacy
-              </Link>
-              <Link href="/terms" className="hover:text-white">
-                Terms
-              </Link>
-              <Link href="/" className="hover:text-white">
-                Home
-              </Link>
+          <div className="mt-12 border-t border-white/[0.07] pt-6">
+            <div className="flex flex-col items-start justify-between gap-3 text-xs text-ink-500 sm:flex-row sm:items-center">
+              <span>ServAns · Minecraft analytics</span>
+              <div className="flex items-center gap-5">
+                <Link href="/privacy" className="hover:text-white">
+                  Privacy
+                </Link>
+                <Link href="/terms" className="hover:text-white">
+                  Terms
+                </Link>
+                <Link href="/" className="hover:text-white">
+                  Home
+                </Link>
+              </div>
             </div>
+            <Copyright className="mt-4" />
           </div>
         </div>
       </main>

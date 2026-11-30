@@ -17,6 +17,7 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { AnnouncementBanner } from "@/components/announcement-banner";
+import { Copyright } from "@/components/copyright";
 import { Logo } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
@@ -330,29 +331,32 @@ export default async function HomePage() {
       </main>
 
       <footer className="border-t border-white/[0.07]">
-        <div className="container-page flex flex-col items-center justify-between gap-4 py-8 sm:flex-row">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <span className="text-xs text-ink-600">/</span>
-            <span className="text-xs text-ink-500">Minecraft analytics</span>
+        <div className="container-page py-8">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <div className="flex items-center gap-3">
+              <Logo />
+              <span className="text-xs text-ink-600">/</span>
+              <span className="text-xs text-ink-500">Minecraft analytics</span>
+            </div>
+            <div className="flex items-center gap-5 text-xs text-ink-500">
+              <a href="#features" className="hover:text-white">
+                Features
+              </a>
+              <a href="#pricing" className="hover:text-white">
+                Pricing
+              </a>
+              <Link href="/privacy" className="hover:text-white">
+                Privacy
+              </Link>
+              <Link href="/terms" className="hover:text-white">
+                Terms
+              </Link>
+              <Link href="/login" className="hover:text-white">
+                Sign in
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-5 text-xs text-ink-500">
-            <a href="#features" className="hover:text-white">
-              Features
-            </a>
-            <a href="#pricing" className="hover:text-white">
-              Pricing
-            </a>
-            <Link href="/privacy" className="hover:text-white">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-white">
-              Terms
-            </Link>
-            <Link href="/login" className="hover:text-white">
-              Sign in
-            </Link>
-          </div>
+          <Copyright className="mt-6 border-t border-white/[0.06] pt-5 text-center sm:text-left" />
         </div>
       </footer>
     </div>
