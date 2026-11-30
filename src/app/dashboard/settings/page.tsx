@@ -2,14 +2,44 @@ import Link from "next/link";
 import { Crown, Shield, Sparkles } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { formatDate } from "@/lib/format";
+import { getConnections } from "@/lib/connections";
+import { ConnectionsSettings, type ConnectionNotice } from "@/components/connections-settings";
 import { PersonalProfileForm } from "@/components/personal-profile-form";
 import { PersonalPasswordForm } from "@/components/personal-password-form";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
 
-export default async function PersonalSettingsPage() {
+function discordNotice(status: string | undefined): ConnectionNotice | null {
+  switch (status) {
+    case "connected":
+      return { tone: "success", message: "Discord connected." };
+    case "cancelled":
+      return { tone: "neutral", message: "Discord connection cancelled." };
+    case "taken":
+      return {
+        tone: "error",
+        message: "That Discord account is already connected to another ServAns account.",
+      };
+    case "state":
+      return { tone: "error", message: "The connection request expired. Try again." };
+    case "unconfigured":
+      return { tone: "error", message: "Discord is not configured on this server yet." };
+    case "failed":
+      return { tone: "error", message: "Could not connect Discord. Try again." };
+    default:
+      return null;
+  }
+}
+
+export default async function PersonalSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ discord?: string }>;
+}) {
   const user = await requireUser();
+  const connections = await getConnections(user.id);
+  const notice = discordNotice((await searchParams).discord);
   const roleLabel = user.owner ? "Owner" : user.role === "admin" ? "Administrator" : "Member";
   const isPremium = user.plan === "premium";
 
@@ -19,13 +49,14 @@ export default async function PersonalSettingsPage() {
         <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Account</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Settings</h1>
         <p className="mt-1 text-sm text-ink-400">
-          Manage your personal profile and sign-in details.
+          Manage your personal profile, connections and sign-in details.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="space-y-6">
           <PersonalProfileForm name={user.name} email={user.email} />
+          <ConnectionsSettings discord={connections.discord} notice={notice} />
           <PersonalPasswordForm />
         </div>
 

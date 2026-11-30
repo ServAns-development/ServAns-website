@@ -66,7 +66,7 @@ export function PersonalPasswordForm() {
         <button
           type="button"
           onClick={() => setShow((value) => !value)}
-          className="btn-ghost h-7 shrink-0 px-2 text-[11px]"
+          className="btn-ghost h-7 shrink-0 border border-white/10 bg-white/[0.04] px-2 text-[11px] hover:bg-white/[0.08]"
           aria-label={show ? "Hide passwords" : "Show passwords"}
         >
           {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}

@@ -60,6 +60,10 @@ async function createIndexes(db: Db): Promise<void> {
   await Promise.all([
     db.collection("users").createIndex({ id: 1 }, { unique: true }),
     db.collection("users").createIndex({ email: 1 }, { unique: true }),
+    db.collection("users").createIndex(
+      { "connections.discord.id": 1 },
+      { unique: true, sparse: true },
+    ),
     db.collection("servers").createIndex({ id: 1 }, { unique: true }),
     db.collection("servers").createIndex({ user_id: 1 }),
     db.collection("servers").createIndex({ key_hash: 1 }, { unique: true }),

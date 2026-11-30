@@ -1,0 +1,149 @@
+"use client";
+
+import { Check, Link2, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { DiscordConnection } from "@/lib/connections";
+
+export type ConnectionNotice = {
+  tone: "success" | "error" | "neutral";
+  message: string;
+};
+
+function DiscordIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127c-.598.35-1.22.645-1.873.891a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+    </svg>
+  );
+}
+
+function avatarUrl(discord: DiscordConnection): string {
+  if (discord.avatar) {
+    return `https://cdn.discordapp.com/avatars/${discord.id}/${discord.avatar}.png?size=64`;
+  }
+  // Discord's default avatars are derived from the snowflake.
+  let index = 0;
+  try {
+    index = Number(BigInt(discord.id) >> 22n) % 6;
+  } catch {
+    index = 0;
+  }
+  return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+}
+
+export function ConnectionsSettings({
+  discord,
+  notice,
+}: {
+  discord: DiscordConnection | null;
+  notice?: ConnectionNotice | null;
+}) {
+  const router = useRouter();
+  const [disconnecting, setDisconnecting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function disconnect() {
+    setDisconnecting(true);
+    setError("");
+    try {
+      const response = await fetch("/api/connections/discord/disconnect", { method: "POST" });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? "Could not disconnect Discord.");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Could not disconnect Discord.");
+    } finally {
+      setDisconnecting(false);
+    }
+  }
+
+  return (
+    <section className="card p-5">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04]">
+          <Link2 className="h-4 w-4 text-ink-300" />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-sm font-medium text-white">Connections</h2>
+          <p className="mt-1 text-xs leading-5 text-ink-500">
+            Link external accounts to your ServAns profile. More connections will be added over time.
+          </p>
+        </div>
+      </div>
+
+      {notice && (
+        <p
+          className={`mt-4 rounded-md border px-3 py-2 text-xs ${
+            notice.tone === "success"
+              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+              : notice.tone === "error"
+                ? "border-red-500/20 bg-red-500/10 text-red-300"
+                : "border-white/10 bg-white/[0.03] text-ink-300"
+          }`}
+        >
+          {notice.message}
+        </p>
+      )}
+
+      <div className="mt-5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {discord ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarUrl(discord)}
+              alt=""
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 rounded-lg border border-white/10 object-cover"
+            />
+          ) : (
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#5865F2] text-white">
+              <DiscordIcon className="h-5 w-5" />
+            </span>
+          )}
+
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-white">Discord</p>
+            {discord ? (
+              <p className="mt-0.5 truncate text-xs text-ink-400">
+                {discord.globalName ?? discord.username}{" "}
+                <span className="text-ink-600">@{discord.username}</span>
+              </p>
+            ) : (
+              <p className="mt-0.5 text-xs text-ink-500">
+                Connect your Discord account to show it on your profile.
+              </p>
+            )}
+          </div>
+
+          {discord ? (
+            <div className="flex items-center gap-2">
+              <span className="badge border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+                <Check className="h-3 w-3" /> Connected
+              </span>
+              <button
+                type="button"
+                onClick={disconnect}
+                disabled={disconnecting}
+                className="btn-secondary h-8 px-3 text-xs"
+              >
+                {disconnecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {disconnecting ? "Disconnecting…" : "Disconnect"}
+              </button>
+            </div>
+          ) : (
+            <a href="/api/connections/discord/start" className="btn-secondary h-8 px-3 text-xs">
+              Connect
+            </a>
+          )}
+        </div>
+      </div>
+
+      {error && <p className="mt-3 text-xs text-red-300">{error}</p>}
+    </section>
+  );
+}

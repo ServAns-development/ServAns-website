@@ -61,6 +61,8 @@ On first start the required collections and indexes are created automatically. T
 - The account menu in the dashboard sidebar remembers up to 3 signed-in accounts per browser so you
   can switch between them without signing in again. **Sign out** removes only the current account;
   other saved accounts stay available.
+- Under **Settings → Connections** you can link a Discord account. This uses Discord OAuth with the
+  `identify` scope, and each Discord account can be linked to one ServAns account.
 
 Stripe and PayNow are not connected yet. The `/upgrade` page tells users that checkout is unavailable
 and that an administrator can grant Premium manually.
@@ -147,8 +149,16 @@ The website is designed to run on Vercel:
 | `ADMIN_EMAILS` | Your admin email(s), comma separated |
 | `MONGODB_URI` | The Atlas connection string, e.g. `mongodb+srv://user:pass@cluster.mongodb.net/servans` |
 | `MONGODB_DB` | Optional database name override |
+| `DISCORD_CLIENT_ID` | Client ID from the Discord developer portal |
+| `DISCORD_CLIENT_SECRET` | Client secret from the Discord developer portal |
+| `DISCORD_PUBLIC_KEY` | Public key (used for future Discord interactions) |
+| `DISCORD_REDIRECT_URI` | Optional callback override; defaults to `<APP_URL>/api/connections/discord/callback` |
 
 5. Deploy. Collections and indexes are created on the first database request.
+
+For Discord connections, add `<APP_URL>/api/connections/discord/callback` under **OAuth2 → Redirects**
+in the [Discord developer portal](https://discord.com/developers/applications). The local default is
+`http://localhost:3000/api/connections/discord/callback`.
 
 Notes for Vercel:
 
