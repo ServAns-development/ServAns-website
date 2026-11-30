@@ -151,7 +151,7 @@ export function AdminAccountsTable({
                 ) : (
                   <span
                     className={`badge ${
-                      entry.role === "admin" ? "border-accent/20 bg-accent/10 text-accent" : ""
+                      entry.role === "admin" ? "border-orange-500/25 bg-orange-500/10 text-orange-300" : ""
                     }`}
                   >
                     {entry.role}

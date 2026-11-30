@@ -233,7 +233,7 @@ export function AdminEditUserDialog({
           ) : (
             <span
               className={`badge ${
-                user.role === "admin" ? "border-accent/20 bg-accent/10 text-accent" : ""
+                user.role === "admin" ? "border-orange-500/25 bg-orange-500/10 text-orange-300" : ""
               }`}
             >
               {user.role}

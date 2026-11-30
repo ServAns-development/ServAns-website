@@ -69,7 +69,7 @@ export default async function PersonalSettingsPage({
                 <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">Role</dt>
                 <dd className="mt-1 flex items-center gap-1.5 text-sm text-ink-200">
                   {user.owner || user.role === "admin" ? (
-                    <Shield className="h-3.5 w-3.5 text-accent" />
+                    <Shield className="h-3.5 w-3.5 text-orange-400" />
                   ) : (
                     <Sparkles className="h-3.5 w-3.5 text-ink-400" />
                   )}
