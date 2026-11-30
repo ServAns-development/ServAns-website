@@ -56,52 +56,55 @@ export default async function PersonalSettingsPage({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="space-y-6">
           <PersonalProfileForm name={user.name} email={user.email} />
-          <ConnectionsSettings discord={connections.discord} notice={notice} />
           <PersonalPasswordForm />
         </div>
 
-        <aside className="card h-fit p-5 lg:sticky lg:top-6">
-          <h2 className="text-sm font-medium text-white">Account</h2>
-          <dl className="mt-4 space-y-3">
-            <div>
-              <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">Role</dt>
-              <dd className="mt-1 flex items-center gap-1.5 text-sm text-ink-200">
-                {user.owner || user.role === "admin" ? (
-                  <Shield className="h-3.5 w-3.5 text-accent" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5 text-ink-400" />
-                )}
-                {roleLabel}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">Plan</dt>
-              <dd className="mt-1">
-                <span
-                  className={`badge ${
-                    isPremium ? "border-accent/20 bg-accent/10 text-accent" : ""
-                  }`}
-                >
-                  {isPremium ? "Premium" : "Free"}
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">
-                Member since
-              </dt>
-              <dd className="mt-1 text-sm text-ink-200">{formatDate(user.created_at)}</dd>
-            </div>
-          </dl>
+        <aside className="h-fit space-y-4 lg:sticky lg:top-6">
+          <div className="card p-5">
+            <h2 className="text-sm font-medium text-white">Account</h2>
+            <dl className="mt-4 space-y-3">
+              <div>
+                <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">Role</dt>
+                <dd className="mt-1 flex items-center gap-1.5 text-sm text-ink-200">
+                  {user.owner || user.role === "admin" ? (
+                    <Shield className="h-3.5 w-3.5 text-accent" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5 text-ink-400" />
+                  )}
+                  {roleLabel}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">Plan</dt>
+                <dd className="mt-1">
+                  <span
+                    className={`badge ${
+                      isPremium ? "border-accent/20 bg-accent/10 text-accent" : ""
+                    }`}
+                  >
+                    {isPremium ? "Premium" : "Free"}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-500">
+                  Member since
+                </dt>
+                <dd className="mt-1 text-sm text-ink-200">{formatDate(user.created_at)}</dd>
+              </div>
+            </dl>
 
-          {!isPremium && user.role !== "admin" && (
-            <Link
-              href="/upgrade"
-              className="mt-5 inline-flex items-center gap-1 text-xs text-accent hover:text-white"
-            >
-              <Crown className="h-3.5 w-3.5" /> Upgrade to Premium
-            </Link>
-          )}
+            {!isPremium && user.role !== "admin" && (
+              <Link
+                href="/upgrade"
+                className="mt-5 inline-flex items-center gap-1 text-xs text-accent hover:text-white"
+              >
+                <Crown className="h-3.5 w-3.5" /> Upgrade to Premium
+              </Link>
+            )}
+          </div>
+
+          <ConnectionsSettings discord={connections.discord} notice={notice} compact />
         </aside>
       </div>
     </div>

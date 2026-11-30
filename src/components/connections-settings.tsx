@@ -35,9 +35,11 @@ function avatarUrl(discord: DiscordConnection): string {
 export function ConnectionsSettings({
   discord,
   notice,
+  compact = false,
 }: {
   discord: DiscordConnection | null;
   notice?: ConnectionNotice | null;
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [disconnecting, setDisconnecting] = useState(false);
@@ -61,23 +63,48 @@ export function ConnectionsSettings({
     }
   }
 
+  const action = discord ? (
+    <button
+      type="button"
+      onClick={disconnect}
+      disabled={disconnecting}
+      className={`btn-secondary ${compact ? "h-7 px-2 text-[11px]" : "h-8 px-3 text-xs"}`}
+    >
+      {disconnecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+      {disconnecting ? "Disconnecting…" : "Disconnect"}
+    </button>
+  ) : (
+    <a
+      href="/api/connections/discord/start"
+      className={`btn-secondary ${compact ? "h-8 w-full text-xs" : "h-8 px-3 text-xs"}`}
+    >
+      Connect
+    </a>
+  );
+
   return (
-    <section className="card p-5">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04]">
-          <Link2 className="h-4 w-4 text-ink-300" />
+    <section className={`card ${compact ? "p-4" : "p-5"}`}>
+      <div className={compact ? "flex items-center gap-2" : "flex items-start gap-3"}>
+        <div
+          className={`grid shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04] ${
+            compact ? "h-7 w-7" : "mt-0.5 h-8 w-8"
+          }`}
+        >
+          <Link2 className={compact ? "h-3.5 w-3.5 text-ink-300" : "h-4 w-4 text-ink-300"} />
         </div>
         <div className="min-w-0">
           <h2 className="text-sm font-medium text-white">Connections</h2>
-          <p className="mt-1 text-xs leading-5 text-ink-500">
-            Link external accounts to your ServAns profile. More connections will be added over time.
-          </p>
+          {!compact && (
+            <p className="mt-1 text-xs leading-5 text-ink-500">
+              Link external accounts to your ServAns profile. More connections will be added over time.
+            </p>
+          )}
         </div>
       </div>
 
       {notice && (
         <p
-          className={`mt-4 rounded-md border px-3 py-2 text-xs ${
+          className={`rounded-md border px-3 py-2 text-xs ${compact ? "mt-3" : "mt-4"} ${
             notice.tone === "success"
               ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
               : notice.tone === "error"
@@ -89,8 +116,12 @@ export function ConnectionsSettings({
         </p>
       )}
 
-      <div className="mt-5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div
+        className={`rounded-lg border border-white/[0.07] bg-white/[0.02] ${
+          compact ? "mt-3 p-2.5" : "mt-5 p-3"
+        }`}
+      >
+        <div className={compact ? "flex items-center gap-2.5" : "flex flex-wrap items-center gap-3"}>
           {discord ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -98,10 +129,16 @@ export function ConnectionsSettings({
               alt=""
               width={40}
               height={40}
-              className="h-10 w-10 shrink-0 rounded-lg border border-white/10 object-cover"
+              className={`shrink-0 rounded-lg border border-white/10 object-cover ${
+                compact ? "h-9 w-9" : "h-10 w-10"
+              }`}
             />
           ) : (
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#5865F2] text-white">
+            <span
+              className={`grid shrink-0 place-items-center rounded-lg bg-[#5865F2] text-white ${
+                compact ? "h-9 w-9" : "h-10 w-10"
+              }`}
+            >
               <DiscordIcon className="h-5 w-5" />
             </span>
           )}
@@ -115,32 +152,28 @@ export function ConnectionsSettings({
               </p>
             ) : (
               <p className="mt-0.5 text-xs text-ink-500">
-                Connect your Discord account to show it on your profile.
+                {compact ? "Not connected" : "Connect your Discord account to show it on your profile."}
               </p>
             )}
           </div>
 
-          {discord ? (
-            <div className="flex items-center gap-2">
-              <span className="badge border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
-                <Check className="h-3 w-3" /> Connected
-              </span>
-              <button
-                type="button"
-                onClick={disconnect}
-                disabled={disconnecting}
-                className="btn-secondary h-8 px-3 text-xs"
-              >
-                {disconnecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {disconnecting ? "Disconnecting…" : "Disconnect"}
-              </button>
-            </div>
-          ) : (
-            <a href="/api/connections/discord/start" className="btn-secondary h-8 px-3 text-xs">
-              Connect
-            </a>
-          )}
+          {!compact && action}
         </div>
+
+        {compact && (
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            {discord ? (
+              <>
+                <span className="badge border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+                  <Check className="h-3 w-3" /> Connected
+                </span>
+                {action}
+              </>
+            ) : (
+              action
+            )}
+          </div>
+        )}
       </div>
 
       {error && <p className="mt-3 text-xs text-red-300">{error}</p>}
