@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
 import { ACCOUNTS_COOKIE_NAME, SESSION_COOKIE_NAME, verifySessionToken } from "./auth";
+import { MAX_SWITCHABLE_ACCOUNTS } from "./account-limits";
 import { findUserById, type SessionUser } from "./session";
 
-/** Keep the cookie small; each entry is a full signed session token. */
-export const MAX_SWITCHABLE_ACCOUNTS = 3;
+export { MAX_SWITCHABLE_ACCOUNTS } from "./account-limits";
 
 export type SwitchableAccount = {
   id: string;

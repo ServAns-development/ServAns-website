@@ -4,6 +4,7 @@ import { Check, ChevronDown, Loader2, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { MAX_SWITCHABLE_ACCOUNTS } from "@/lib/account-limits";
 
 export type AccountOption = {
   id: string;
@@ -30,6 +31,7 @@ export function AccountSwitcher({
   const [error, setError] = useState("");
 
   const current = accounts.find((account) => account.active) ?? accounts[0];
+  const atAccountLimit = accounts.length >= MAX_SWITCHABLE_ACCOUNTS;
 
   useEffect(() => {
     if (!open) {
@@ -181,15 +183,30 @@ export function AccountSwitcher({
           )}
 
           <div className="border-t border-white/[0.07] p-1">
-            <Link
-              href="/login?add=1"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-ink-300 transition-colors hover:bg-white/[0.06] hover:text-white"
-            >
-              <Plus className="h-4 w-4" />
-              Add another account
-            </Link>
+            {atAccountLimit ? (
+              <div
+                role="menuitem"
+                aria-disabled="true"
+                title={`You can keep up to ${MAX_SWITCHABLE_ACCOUNTS} accounts on this device. Sign out of one to add another.`}
+                className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-ink-600"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="min-w-0 flex-1">Account limit reached</span>
+                <span className="text-[10px] text-ink-600">
+                  {accounts.length}/{MAX_SWITCHABLE_ACCOUNTS}
+                </span>
+              </div>
+            ) : (
+              <Link
+                href="/login?add=1"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-ink-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                <Plus className="h-4 w-4" />
+                Add another account
+              </Link>
+            )}
             <button
               type="button"
               role="menuitem"
