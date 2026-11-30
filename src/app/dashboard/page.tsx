@@ -22,7 +22,7 @@ export default async function DashboardPage({
 }) {
   const user = await requireUser();
   const admin = isAdmin(user);
-  const scope: ServerScope = (await searchParams).scope === "mine" ? "mine" : "all";
+  const scope: ServerScope = (await searchParams).scope === "all" ? "all" : "mine";
   const allServers = await listAccessibleServers(user);
   const owned = allServers.filter((server) => server.user_id === user.id);
   const servers = scope === "mine" ? owned : allServers;
@@ -82,7 +82,7 @@ export default async function DashboardPage({
               Servers shared with you or managed by staff appear under All servers.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link href="/dashboard" className="btn-secondary">
+              <Link href="/dashboard?scope=all" className="btn-secondary">
                 View all servers
               </Link>
               <Link href="/dashboard/servers/new" className="btn-primary">
@@ -120,7 +120,7 @@ export default async function DashboardPage({
               {scope === "mine" ? "Your servers" : "All servers"}
             </h2>
             <Link
-              href={scope === "mine" ? "/dashboard/servers?scope=mine" : "/dashboard/servers"}
+              href={scope === "mine" ? "/dashboard/servers" : "/dashboard/servers?scope=all"}
               className="text-xs text-ink-400 hover:text-white"
             >
               View all

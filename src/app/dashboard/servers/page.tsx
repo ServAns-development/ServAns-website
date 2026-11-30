@@ -14,7 +14,7 @@ export default async function ServersPage({
   searchParams: Promise<{ scope?: string }>;
 }) {
   const user = await requireUser();
-  const scope: ServerScope = (await searchParams).scope === "mine" ? "mine" : "all";
+  const scope: ServerScope = (await searchParams).scope === "all" ? "all" : "mine";
   const allServers = await listAccessibleServers(user);
   const owned = allServers.filter((server) => server.user_id === user.id);
   const servers = scope === "mine" ? owned : allServers;
@@ -63,7 +63,7 @@ export default async function ServersPage({
               Servers shared with you or managed by staff appear under All servers.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link href="/dashboard/servers" className="btn-secondary">
+              <Link href="/dashboard/servers?scope=all" className="btn-secondary">
                 View all servers
               </Link>
               <Link href="/dashboard/servers/new" className="btn-primary">

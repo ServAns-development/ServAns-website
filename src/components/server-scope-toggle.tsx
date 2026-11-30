@@ -19,8 +19,8 @@ export function ServerScopeToggle({
   mineCount: number;
 }) {
   const options = [
-    { value: "all" as const, label: "All servers", count: allCount, href: basePath },
-    { value: "mine" as const, label: "Your servers", count: mineCount, href: `${basePath}?scope=mine` },
+    { value: "all" as const, label: "All servers", count: allCount, href: `${basePath}?scope=all` },
+    { value: "mine" as const, label: "Your servers", count: mineCount, href: basePath },
   ];
 
   return (
