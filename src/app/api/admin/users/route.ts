@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, isAdmin, findUserByEmail } from "@/lib/session";
+import { getCurrentUser, isAdmin, findUserByEmail, isNameTaken } from "@/lib/session";
 import { getDb } from "@/lib/db";
 import { hashPassword, isAdminEmail } from "@/lib/auth";
 import { jsonError, readJson } from "@/lib/http";
@@ -40,6 +40,9 @@ export async function POST(request: Request) {
   }
   if (await findUserByEmail(email)) {
     return jsonError("An account with that email already exists", 409);
+  }
+  if (await isNameTaken(name)) {
+    return jsonError("That account name is already in use. Choose a different one.", 409);
   }
 
   const id = newId();

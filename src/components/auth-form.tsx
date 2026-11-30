@@ -25,7 +25,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isRegister ? { name, email, password } : { email, password }),
+        body: JSON.stringify(
+          isRegister ? { name, email, password } : { identifier: email, password },
+        ),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
@@ -78,20 +80,23 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 required
                 maxLength={60}
               />
+              <p className="mt-1.5 text-[11px] text-ink-500">
+                You can sign in with this name or your email.
+              </p>
             </div>
           )}
           <div>
-            <label className="label" htmlFor="email">
-              Email
+            <label className="label" htmlFor={isRegister ? "email" : "identifier"}>
+              {isRegister ? "Email" : "Email or account name"}
             </label>
             <input
-              id="email"
-              type="email"
+              id={isRegister ? "email" : "identifier"}
+              type={isRegister ? "email" : "text"}
               className="input"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-              placeholder="you@example.com"
+              autoComplete={isRegister ? "email" : "username"}
+              placeholder={isRegister ? "you@example.com" : "you@example.com or Steve"}
               required
             />
           </div>

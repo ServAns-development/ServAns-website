@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, isNameTaken } from "@/lib/session";
 import { getDb } from "@/lib/db";
 import { jsonError, readJson } from "@/lib/http";
 
@@ -21,6 +21,9 @@ export async function POST(request: Request) {
   const name = typeof input.name === "string" ? input.name.trim().slice(0, 60) : "";
   if (!name) {
     return jsonError("Enter your name");
+  }
+  if (await isNameTaken(name, user.id)) {
+    return jsonError("That account name is already in use. Choose a different one.", 409);
   }
 
   const db = await getDb();

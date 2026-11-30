@@ -53,7 +53,8 @@ export function PersonalProfileForm({ name, email }: { name: string; email: stri
         <div className="min-w-0">
           <h2 className="text-sm font-medium text-white">Profile</h2>
           <p className="mt-1 text-xs leading-5 text-ink-500">
-            Your name is shown in the dashboard and on the accounts page.
+            Your name is shown in the dashboard and on the accounts page. You can sign in with it
+            instead of your email.
           </p>
         </div>
       </div>

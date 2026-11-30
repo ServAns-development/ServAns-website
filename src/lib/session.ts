@@ -79,6 +79,74 @@ export async function findUserByEmail(
   };
 }
 
+export type LoginLookup =
+  | { status: "found"; user: SessionUser & { password_hash: string } }
+  | { status: "ambiguous" }
+  | { status: "missing" };
+
+/**
+ * Accepts either an email address or an account name. Names are matched
+ * case-insensitively; if more than one account shares a name, the caller must
+ * fall back to the email address so the login stays unambiguous.
+ */
+export async function findUserByLogin(identifier: string): Promise<LoginLookup> {
+  const value = identifier.trim();
+  if (!value) {
+    return { status: "missing" };
+  }
+
+  const byEmail = await findUserByEmail(value.toLowerCase());
+  if (byEmail) {
+    return { status: "found", user: byEmail };
+  }
+
+  const db = await getDb();
+  const rows = await db
+    .collection("users")
+    .find({ name: value }, { collation: { locale: "en", strength: 2 } })
+    .limit(2)
+    .toArray();
+  if (rows.length === 0) {
+    return { status: "missing" };
+  }
+  if (rows.length > 1) {
+    return { status: "ambiguous" };
+  }
+
+  const row = rows[0];
+  return {
+    status: "found",
+    user: {
+      id: String(row.id),
+      email: String(row.email),
+      name: String(row.name),
+      role: String(row.role),
+      plan: normalizePlan(row.plan),
+      owner: isOwnerEmail(String(row.email)),
+      password_changed_at: Number(row.password_changed_at) || 0,
+      created_at: Number(row.created_at),
+      password_hash: String(row.password_hash),
+    },
+  };
+}
+
+/** Whether a display name is already used, compared case-insensitively. */
+export async function isNameTaken(name: string, excludeUserId?: string): Promise<boolean> {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return false;
+  }
+  const db = await getDb();
+  const filter: Record<string, unknown> = { name: trimmed };
+  if (excludeUserId) {
+    filter.id = { $ne: excludeUserId };
+  }
+  const count = await db.collection("users").countDocuments(filter, {
+    collation: { locale: "en", strength: 2 },
+  });
+  return count > 0;
+}
+
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const store = await cookies();
   const session = verifySessionToken(store.get("servans_session")?.value);

@@ -54,7 +54,10 @@ On first start the required collections and indexes are created automatically. T
   (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.
 - Every account can update its display name and password from `/dashboard/settings`.
+  The display name is also a sign-in name and must be unique (case-insensitive).
   Changing a password signs out every other session.
+- Sign in with either the account email or the account name. If two legacy accounts share a name,
+  the login asks for the email instead.
 
 Stripe and PayNow are not connected yet. The `/upgrade` page tells users that checkout is unavailable
 and that an administrator can grant Premium manually.

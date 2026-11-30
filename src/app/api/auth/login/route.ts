@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { isAdminEmail, verifyPassword } from "@/lib/auth";
 import { jsonError, readJson, withSession } from "@/lib/http";
-import { findUserByEmail } from "@/lib/session";
+import { findUserByLogin } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -13,20 +13,32 @@ export async function POST(request: Request) {
   }
 
   const input = body as Record<string, unknown>;
-  const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+  const identifier =
+    typeof input.identifier === "string"
+      ? input.identifier
+      : typeof input.email === "string"
+        ? input.email
+        : "";
   const password = typeof input.password === "string" ? input.password : "";
 
-  if (!email || !password) {
-    return jsonError("Email and password are required");
+  if (!identifier.trim() || !password) {
+    return jsonError("Email or account name and password are required");
   }
 
-  const user = await findUserByEmail(email);
+  const lookup = await findUserByLogin(identifier);
+  if (lookup.status === "ambiguous") {
+    return jsonError(
+      "That account name belongs to more than one account. Sign in with your email address instead.",
+      409,
+    );
+  }
+  const user = lookup.status === "found" ? lookup.user : null;
   if (!user || !verifyPassword(password, user.password_hash)) {
-    return jsonError("Invalid email or password", 401);
+    return jsonError("Invalid email, account name or password", 401);
   }
 
   let role = user.role;
-  if (isAdminEmail(email) && role !== "admin") {
+  if (isAdminEmail(user.email) && role !== "admin") {
     role = "admin";
     const db = await getDb();
     await db.collection("users").updateOne({ id: user.id }, { $set: { role: "admin" } });
