@@ -63,16 +63,32 @@ export function ConnectionsSettings({
     }
   }
 
-  const action = discord ? (
+  const disconnectButton = (
     <button
       type="button"
       onClick={disconnect}
       disabled={disconnecting}
-      className={`btn-secondary ${compact ? "h-7 px-2 text-[11px]" : "h-8 px-3 text-xs"}`}
+      className={`btn-danger ${compact ? "h-7 px-2 text-[11px]" : "h-8 px-3 text-xs"}`}
     >
       {disconnecting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
       {disconnecting ? "Disconnecting…" : "Disconnect"}
     </button>
+  );
+
+  const giveRolesButton = (
+    <button
+      type="button"
+      disabled
+      title="Not done yet"
+      aria-disabled="true"
+      className={`btn-secondary ${compact ? "h-7 px-2 text-[11px]" : "h-8 px-3 text-xs"}`}
+    >
+      Give roles
+    </button>
+  );
+
+  const action = discord ? (
+    disconnectButton
   ) : (
     <a
       href="/api/connections/discord/start"
@@ -123,16 +139,21 @@ export function ConnectionsSettings({
       >
         <div className={compact ? "flex items-center gap-2.5" : "flex flex-wrap items-center gap-3"}>
           {discord ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={avatarUrl(discord)}
-              alt=""
-              width={40}
-              height={40}
-              className={`shrink-0 rounded-lg border border-white/10 object-cover ${
-                compact ? "h-9 w-9" : "h-10 w-10"
-              }`}
-            />
+            <div className="relative shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={avatarUrl(discord)}
+                alt=""
+                width={40}
+                height={40}
+                className={`rounded-lg border border-white/10 object-cover ${
+                  compact ? "h-9 w-9" : "h-10 w-10"
+                }`}
+              />
+              <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border-2 border-ink-900 bg-[#5865F2] text-white">
+                <DiscordIcon className="h-2.5 w-2.5" />
+              </span>
+            </div>
           ) : (
             <span
               className={`grid shrink-0 place-items-center rounded-lg bg-[#5865F2] text-white ${
@@ -144,7 +165,9 @@ export function ConnectionsSettings({
           )}
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-white">Discord</p>
+            <p className="flex items-center gap-1.5 text-sm font-medium text-white">
+              <DiscordIcon className="h-3.5 w-3.5 text-[#5865F2]" /> Discord
+            </p>
             {discord ? (
               <p className="mt-0.5 truncate text-xs text-ink-400">
                 {discord.globalName ?? discord.username}{" "}
@@ -157,24 +180,47 @@ export function ConnectionsSettings({
             )}
           </div>
 
-          {!compact && action}
+          {!compact && (
+            <div className="flex items-center gap-2">
+              {discord ? (
+                <>
+                  <span className="badge border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+                    <Check className="h-3 w-3" /> Connected
+                  </span>
+                  {giveRolesButton}
+                  {disconnectButton}
+                </>
+              ) : (
+                action
+              )}
+            </div>
+          )}
         </div>
 
         {compact && (
-          <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="mt-2.5">
             {discord ? (
-              <>
+              <div className="space-y-2">
                 <span className="badge border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
                   <Check className="h-3 w-3" /> Connected
                 </span>
-                {action}
-              </>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {giveRolesButton}
+                  {disconnectButton}
+                </div>
+              </div>
             ) : (
               action
             )}
           </div>
         )}
       </div>
+
+      {discord && (
+        <p className={`text-[10px] leading-4 text-ink-600 ${compact ? "mt-2" : "mt-3"}`}>
+          Give roles is not done yet — role sync is coming later.
+        </p>
+      )}
 
       {error && <p className="mt-3 text-xs text-red-300">{error}</p>}
     </section>
