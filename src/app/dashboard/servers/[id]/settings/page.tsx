@@ -28,9 +28,14 @@ export default async function ServerSettingsPage({
         title="Settings"
         description="These settings are stored on the dashboard and synced to the plugin. The plugin's local config only needs the dashboard URL and server key."
         icon={SlidersHorizontal}
+        theme={server.settings.theme}
       />
 
-      <ServerSettingsForm serverId={server.id} initialSettings={server.settings} />
+      <ServerSettingsForm
+        serverId={server.id}
+        serverName={server.name}
+        initialSettings={server.settings}
+      />
     </div>
   );
 }

@@ -28,6 +28,7 @@ export default async function ServerPluginsPage({ params }: { params: Promise<{ 
         title="Plugins"
         description={`${detail.plugins.length} plugin${detail.plugins.length === 1 ? "" : "s"} in the latest snapshot.`}
         icon={Puzzle}
+        theme={server.settings.theme}
       />
 
       <PluginsList plugins={detail.plugins} />

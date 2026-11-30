@@ -44,6 +44,7 @@ export default async function ServerHistoryPage({
         title="History"
         description={`${detail.sampleCount.toLocaleString("en-US")} samples stored · ${selected} window`}
         icon={Activity}
+        theme={server.settings.theme}
       />
 
       <div className="flex justify-end">

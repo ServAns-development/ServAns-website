@@ -33,6 +33,7 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
         title="Players"
         description="Everyone currently connected and their reported ping."
         icon={Users}
+        theme={server.settings.theme}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">

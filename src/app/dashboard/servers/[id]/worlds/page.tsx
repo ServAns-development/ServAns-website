@@ -37,6 +37,7 @@ export default async function ServerWorldsPage({ params }: { params: Promise<{ i
         title="Worlds"
         description="Loaded worlds and what is currently inside them."
         icon={Layers}
+        theme={server.settings.theme}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

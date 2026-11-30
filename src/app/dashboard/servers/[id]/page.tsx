@@ -20,7 +20,9 @@ import { getServerForUser, isOnline } from "@/lib/servers";
 import { formatBytes, formatDateTime, formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerActions } from "@/components/server-actions";
+import { ThemeLogo } from "@/components/theme-logo";
 import { getAppUrl } from "@/lib/url";
+import { DEFAULT_THEME_ACCENT, isHexColor } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Server" };
@@ -45,6 +47,8 @@ export default async function ServerDetailPage({
       ? Math.min(100, (server.last_ram_used / server.last_ram_max) * 100)
       : null;
   const base = `/dashboard/servers/${server.id}`;
+  const theme = server.settings.theme;
+  const accent = isHexColor(theme.accentColor) ? theme.accentColor.trim() : DEFAULT_THEME_ACCENT;
 
   return (
     <div className="space-y-8">
@@ -59,24 +63,34 @@ export default async function ServerDetailPage({
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  onlineNow ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" : "bg-ink-500"
-                }`}
-              />
-              <h1 className="text-2xl font-semibold tracking-tight text-white">{server.name}</h1>
-              <span className="badge">{onlineNow ? "Online" : "Offline"}</span>
+          <div className="flex min-w-0 items-start gap-3">
+            <ThemeLogo
+              url={theme.logoUrl}
+              accent={accent}
+              label={theme.title}
+              className="h-12 w-12"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    onlineNow ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" : "bg-ink-500"
+                  }`}
+                />
+                <h1 className="text-2xl font-semibold tracking-tight text-white">{server.name}</h1>
+                <span className="badge">{onlineNow ? "Online" : "Offline"}</span>
+              </div>
+              <p className="mt-2 text-sm text-ink-400">
+                <span style={{ color: accent }}>{theme.title}</span>
+                <span className="mx-2 text-ink-600">·</span>
+                {server.software ?? "Waiting for plugin"}
+                {server.version ? ` ${server.version}` : ""}
+                <span className="mx-2 text-ink-600">·</span>
+                {onlineNow ? `Up ${formatUptime(server.last_uptime)}` : `Last seen ${timeAgo(server.last_seen_at)}`}
+                <span className="mx-2 text-ink-600">·</span>
+                <span className="font-mono text-xs">{server.key_prefix}…</span>
+              </p>
             </div>
-            <p className="mt-2 text-sm text-ink-400">
-              {server.software ?? "Waiting for plugin"}
-              {server.version ? ` ${server.version}` : ""}
-              <span className="mx-2 text-ink-600">·</span>
-              {onlineNow ? `Up ${formatUptime(server.last_uptime)}` : `Last seen ${timeAgo(server.last_seen_at)}`}
-              <span className="mx-2 text-ink-600">·</span>
-              <span className="font-mono text-xs">{server.key_prefix}…</span>
-            </p>
           </div>
           <ServerActions serverId={server.id} serverName={server.name} appUrl={appUrl} />
         </div>

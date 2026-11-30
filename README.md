@@ -98,7 +98,8 @@ on its next settings refresh (within five minutes). Available settings:
 - **Retention** — raw sample, minute rollup and hour rollup retention for the plugin's local database.
 - **Maintenance** — how often the plugin rolls up samples and applies retention.
 - **Privacy & diagnostics** — player IP storage flag and debug logging.
-- **Theme** — title, accent color and logo URL delivered to the plugin.
+- **Theme** — title, accent color and logo URL. The settings page previews changes live, and the
+  saved theme brands the server's dashboard pages and is delivered to the plugin.
 
 The dashboard also prunes its own raw samples per server using the server's `rawDays` retention.
 

@@ -115,7 +115,7 @@ export function normalizeServerSettings(
     theme: {
       title: text(theme.title, base.theme.title, 60) || base.theme.title || "ServAns",
       accentColor: color(theme.accentColor, base.theme.accentColor),
-      logoUrl: text(theme.logoUrl, base.theme.logoUrl, 500),
+      logoUrl: httpUrl(theme.logoUrl, base.theme.logoUrl),
     },
   };
 }
@@ -151,6 +151,24 @@ function text(value: unknown, fallback: string, max: number): string {
     return fallback;
   }
   return value.trim().slice(0, max);
+}
+
+function httpUrl(value: unknown, fallback: string): string {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+  const trimmed = value.trim().slice(0, 500);
+  if (!trimmed) {
+    return "";
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? parsed.toString()
+      : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function color(value: unknown, fallback: string): string {

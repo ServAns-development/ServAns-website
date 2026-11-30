@@ -3,14 +3,18 @@
 import { Check, Loader2, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import type { ServerSettings } from "@/lib/settings";
+import { isHexColor, safeLogoUrl } from "@/lib/theme";
+import { ThemePreview } from "./theme-preview";
 
 type Update = (settings: ServerSettings) => ServerSettings;
 
 export function ServerSettingsForm({
   serverId,
+  serverName,
   initialSettings,
 }: {
   serverId: string;
+  serverName: string;
   initialSettings: ServerSettings;
 }) {
   const [settings, setSettings] = useState<ServerSettings>(initialSettings);
@@ -25,6 +29,14 @@ export function ServerSettingsForm({
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (!isHexColor(settings.theme.accentColor)) {
+      setError("Accent color must be a six-digit hex color, like #22d3ee.");
+      return;
+    }
+    if (settings.theme.logoUrl.trim() && !safeLogoUrl(settings.theme.logoUrl)) {
+      setError("Logo URL must start with http:// or https://.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -217,10 +229,11 @@ export function ServerSettingsForm({
         title="Theme"
         description="Branding delivered to the plugin alongside the other settings."
       >
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Title"
             value={settings.theme.title}
+            maxLength={60}
             onChange={(value) =>
               patch((current) => ({ ...current, theme: { ...current.theme, title: value } }))
             }
@@ -232,15 +245,24 @@ export function ServerSettingsForm({
               patch((current) => ({ ...current, theme: { ...current.theme, accentColor: value } }))
             }
           />
-          <TextField
-            label="Logo URL"
-            value={settings.theme.logoUrl}
-            placeholder="https://example.com/logo.png"
-            onChange={(value) =>
-              patch((current) => ({ ...current, theme: { ...current.theme, logoUrl: value } }))
-            }
-          />
+          <div className="sm:col-span-2">
+            <TextField
+              label="Logo URL"
+              value={settings.theme.logoUrl}
+              placeholder="https://example.com/logo.png"
+              onChange={(value) =>
+                patch((current) => ({ ...current, theme: { ...current.theme, logoUrl: value } }))
+              }
+            />
+          </div>
         </div>
+
+        <ThemePreview
+          title={settings.theme.title}
+          accentColor={settings.theme.accentColor}
+          logoUrl={settings.theme.logoUrl}
+          serverName={serverName}
+        />
       </Section>
 
       {error && (
@@ -325,11 +347,13 @@ function TextField({
   label,
   value,
   placeholder,
+  maxLength = 500,
   onChange,
 }: {
   label: string;
   value: string;
   placeholder?: string;
+  maxLength?: number;
   onChange: (value: string) => void;
 }) {
   return (
@@ -339,7 +363,7 @@ function TextField({
         className="input"
         value={value}
         placeholder={placeholder}
-        maxLength={500}
+        maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
       />
     </label>
