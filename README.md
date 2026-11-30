@@ -56,6 +56,7 @@ On first start the required collections and indexes are created automatically. T
 - Staff can manage any server from `/admin/servers/[id]`: rotate the plugin key, reassign the owner,
   and inspect the latest raw samples.
 - Staff can see every linked Discord identity on `/admin/connections` and force-unlink one.
+- Staff can open `/admin/usage` for sample volume, growth, stale servers and MongoDB storage stats.
 - Staff can publish one site-wide announcement from `/admin/announcements`
   (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.

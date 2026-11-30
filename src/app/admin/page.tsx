@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
   Crown,
   Database,
@@ -50,7 +51,7 @@ export default async function AdminPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink-200">Manage</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <AdminCard
             href="/admin/accounts"
             icon={Users}
@@ -74,6 +75,12 @@ export default async function AdminPage() {
             icon={Megaphone}
             title="Announcements"
             text="Publish one banner for the landing page, dashboard or both."
+          />
+          <AdminCard
+            href="/admin/usage"
+            icon={Activity}
+            title="Usage & health"
+            text="Sample volume, growth, stale servers and database storage."
           />
         </div>
       </section>

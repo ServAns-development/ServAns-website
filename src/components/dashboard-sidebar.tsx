@@ -75,6 +75,7 @@ const ADMIN_TABS = [
   { href: "/admin/servers", label: "Servers", icon: Server },
   { href: "/admin/connections", label: "Connections", icon: Link2 },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
+  { href: "/admin/usage", label: "Usage & health", icon: Activity },
 ];
 
 function serverBase(id: string) {
