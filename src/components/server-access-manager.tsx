@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Loader2, Save, Share2, Trash2, UserPlus } from "lucide-react";
+import Link from "next/link";
+import { Check, Crown, Loader2, Save, Share2, Trash2, UserPlus } from "lucide-react";
 import { useState } from "react";
 import {
   DEFAULT_SERVER_SHARE_SECTIONS,
@@ -13,16 +14,22 @@ import {
 export function ServerAccessManager({
   serverId,
   initialShares,
+  inviteLimit,
 }: {
   serverId: string;
   initialShares: ServerShare[];
+  inviteLimit: number | null;
 }) {
   const [shares, setShares] = useState<ServerShare[]>(initialShares);
+  const atLimit = inviteLimit !== null && shares.length >= inviteLimit;
 
   return (
     <div className="space-y-6">
       <InviteCard
         serverId={serverId}
+        shareCount={shares.length}
+        inviteLimit={inviteLimit}
+        atLimit={atLimit}
         onAdded={(next) => setShares(next)}
       />
 
@@ -62,9 +69,15 @@ export function ServerAccessManager({
 
 function InviteCard({
   serverId,
+  shareCount,
+  inviteLimit,
+  atLimit,
   onAdded,
 }: {
   serverId: string;
+  shareCount: number;
+  inviteLimit: number | null;
+  atLimit: boolean;
   onAdded: (shares: ServerShare[]) => void;
 }) {
   const [email, setEmail] = useState("");
@@ -107,46 +120,73 @@ function InviteCard({
   }
 
   return (
-    <form onSubmit={submit} className="card p-5 sm:p-6">
-      <div className="flex items-center gap-2">
-        <UserPlus className="h-4 w-4 text-ink-400" />
-        <h2 className="text-sm font-medium text-ink-200">Invite someone</h2>
+    <div className="card p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <UserPlus className="h-4 w-4 text-ink-400" />
+          <h2 className="text-sm font-medium text-ink-200">Invite someone</h2>
+        </div>
+        {inviteLimit === null ? (
+          <span className="badge border-accent/20 bg-accent/10 text-accent">
+            <Crown className="h-3 w-3" /> Unlimited invites
+          </span>
+        ) : (
+          <span className={`badge ${atLimit ? "border-amber-500/20 bg-amber-500/10 text-amber-300" : ""}`}>
+            {shareCount} of {inviteLimit} invites used
+          </span>
+        )}
       </div>
       <p className="mt-1 text-xs text-ink-500">
         Enter the email address of an existing ServAns account. They will see this server in their
         dashboard.
       </p>
 
-      <label className="mt-4 block">
-        <span className="label">Account email</span>
-        <input
-          type="email"
-          className="input"
-          value={email}
-          placeholder="teammate@example.com"
-          onChange={(event) => setEmail(event.target.value)}
-          required
-        />
-      </label>
+      {atLimit ? (
+        <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3">
+          <p className="text-sm text-ink-200">
+            The Free plan includes {inviteLimit} invites per server.
+          </p>
+          <p className="mt-1 text-xs text-ink-400">
+            Remove someone below to invite a different account, or upgrade for unlimited invites.
+          </p>
+          <Link href="/upgrade" className="btn-secondary mt-3 h-8 px-3 text-xs">
+            <Crown className="h-3.5 w-3.5" /> Upgrade to Premium
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="mt-4">
+          <label className="block">
+            <span className="label">Account email</span>
+            <input
+              type="email"
+              className="input"
+              value={email}
+              placeholder="teammate@example.com"
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </label>
 
-      <div className="mt-4">
-        <span className="label">What they can see</span>
-        <SectionPicker value={sections} onChange={setSections} />
-      </div>
+          <div className="mt-4">
+            <span className="label">What they can see</span>
+            <SectionPicker value={sections} onChange={setSections} />
+          </div>
 
-      {error && (
-        <p className="mt-4 rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-          {error}
-        </p>
+          {error && (
+            <p className="mt-4 rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-5 flex justify-end">
+            <button type="submit" className="btn-primary h-9 text-xs" disabled={busy}>
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
+              {busy ? "Sharing…" : "Give access"}
+            </button>
+          </div>
+        </form>
       )}
-
-      <div className="mt-5 flex justify-end">
-        <button type="submit" className="btn-primary h-9 text-xs" disabled={busy}>
-          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="h-3.5 w-3.5" />}
-          {busy ? "Sharing…" : "Give access"}
-        </button>
-      </div>
-    </form>
+    </div>
   );
 }
 

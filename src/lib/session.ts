@@ -5,6 +5,8 @@ import { isOwnerEmail, verifySessionToken } from "./auth";
 
 /** Servers included with the free plan. Premium and staff accounts are not capped. */
 export const PLAN_SERVER_LIMIT = 3;
+/** People a Free account can invite to each server. Premium and staff are not capped. */
+export const PLAN_INVITE_LIMIT = 2;
 export const PREMIUM_PRICE = "$4.99";
 
 export type Plan = "free" | "premium";
@@ -124,4 +126,9 @@ export function serverLimit(user: Pick<SessionUser, "role" | "plan">): number {
 
 export function limitLabel(user: Pick<SessionUser, "role" | "plan">): string {
   return isAdmin(user) || isPremium(user) ? "No limit" : `${PLAN_SERVER_LIMIT} servers`;
+}
+
+/** Invite limit per server, or Infinity for Premium and staff. */
+export function inviteLimit(user: Pick<SessionUser, "role" | "plan">): number {
+  return isAdmin(user) || isPremium(user) ? Number.POSITIVE_INFINITY : PLAN_INVITE_LIMIT;
 }

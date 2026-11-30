@@ -119,6 +119,9 @@ keys, settings, key rotation, renaming and deletion stay with the server owner. 
 change or remove a person's access at any time, and removing access hides the server immediately.
 Shares are stored on the server document in `shares` and checked on every page and API request.
 
+The Free plan can invite **2 people per server**. Premium accounts and staff have **unlimited
+invites** per server. The limit is enforced by the API and shown on the Access page.
+
 ## Production
 
 ### Vercel

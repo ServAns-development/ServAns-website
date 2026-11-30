@@ -46,6 +46,7 @@ export default async function UpgradePage() {
               <ul className="mt-7 grid gap-2.5 text-sm text-ink-300 sm:grid-cols-2">
                 {[
                   "Unlimited Minecraft servers",
+                  "Unlimited server invites",
                   "Everything in Free",
                   "All future updates included",
                   "No subscription or renewal",
@@ -63,7 +64,8 @@ export default async function UpgradePage() {
                     {staff ? "Staff accounts already have unlimited servers." : "Premium is already active."}
                   </p>
                   <p className="mt-1 text-xs leading-5 text-emerald-200/70">
-                    You can add as many Minecraft servers as you need.
+                    You can add as many Minecraft servers as you need and invite as many people as you
+                    like.
                   </p>
                 </div>
               ) : (
@@ -96,8 +98,8 @@ export default async function UpgradePage() {
               </div>
 
               <p className="mt-4 text-[11px] leading-5 text-ink-500">
-                Free accounts include up to 3 servers. Premium is a one-time $4.99 upgrade that removes
-                the server limit.
+                Free accounts include up to 3 servers with 2 invites per server. Premium is a one-time
+                $4.99 upgrade that removes both limits.
               </p>
             </div>
           </div>

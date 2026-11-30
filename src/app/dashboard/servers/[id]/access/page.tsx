@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Share2 } from "lucide-react";
 import { requireUser } from "@/lib/session";
-import { getManagedServer } from "@/lib/servers";
+import { getManagedServer, inviteLimitForServer } from "@/lib/servers";
 import { ServerAccessManager } from "@/components/server-access-manager";
 import { ServerSectionHeader } from "@/components/server-section-header";
 
@@ -19,6 +19,7 @@ export default async function ServerAccessPage({
   if (!server) {
     notFound();
   }
+  const inviteLimit = await inviteLimitForServer(server);
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -31,7 +32,11 @@ export default async function ServerAccessPage({
         theme={server.settings.theme}
       />
 
-      <ServerAccessManager serverId={server.id} initialShares={server.shares} />
+      <ServerAccessManager
+        serverId={server.id}
+        initialShares={server.shares}
+        inviteLimit={inviteLimit}
+      />
     </div>
   );
 }

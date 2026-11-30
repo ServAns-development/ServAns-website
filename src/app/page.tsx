@@ -254,6 +254,7 @@ export default async function HomePage() {
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
                   {[
                     "Up to 3 Minecraft servers",
+                    "2 invites per server",
                     "1 minute sample interval",
                     "History retention managed per server",
                     "World, player and plugin views",
@@ -285,6 +286,7 @@ export default async function HomePage() {
                   <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
                     {[
                       "Unlimited Minecraft servers",
+                      "Unlimited server invites",
                       "Everything in Free",
                       "All future updates included",
                       "No subscription or renewal",

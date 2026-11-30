@@ -1,6 +1,14 @@
 import { getDb } from "./db";
 import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
-import { PLAN_SERVER_LIMIT, isAdmin, isPremium, type SessionUser } from "./session";
+import {
+  findUserById,
+  inviteLimit,
+  PLAN_INVITE_LIMIT,
+  PLAN_SERVER_LIMIT,
+  isAdmin,
+  isPremium,
+  type SessionUser,
+} from "./session";
 import {
   DEFAULT_SERVER_SHARE_SECTIONS,
   getServerAccess,
@@ -162,6 +170,13 @@ export function accessForServer(
   user: SessionUser,
 ): ServerAccess | null {
   return getServerAccess(server, user);
+}
+
+/** Invite limit for a server, based on the owner's plan. `null` means unlimited. */
+export async function inviteLimitForServer(server: ServerRecord): Promise<number | null> {
+  const owner = await findUserById(server.user_id);
+  const limit = owner ? inviteLimit(owner) : PLAN_INVITE_LIMIT;
+  return Number.isFinite(limit) ? limit : null;
 }
 
 export async function createServer(
@@ -331,6 +346,17 @@ export async function addServerShare(
 
   const shares = [...server.shares];
   const existingIndex = shares.findIndex((share) => share.user_id === targetId);
+  if (existingIndex < 0) {
+    const limit = await inviteLimitForServer(server);
+    if (limit !== null && shares.length >= limit) {
+      return {
+        ok: false,
+        error: `Free accounts can invite ${limit} people per server. Remove someone or upgrade to Premium for unlimited invites.`,
+        status: 403,
+      };
+    }
+  }
+
   const share: ServerShare = {
     user_id: targetId,
     email: String(target.email),
