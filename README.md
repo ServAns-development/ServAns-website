@@ -58,7 +58,7 @@ On first start the required collections and indexes are created automatically. T
   Changing a password signs out every other session.
 - Sign in with either the account email or the account name. If two legacy accounts share a name,
   the login asks for the email instead.
-- The account menu in the dashboard sidebar remembers up to 5 signed-in accounts per browser so you
+- The account menu in the dashboard sidebar remembers up to 3 signed-in accounts per browser so you
   can switch between them without signing in again. **Sign out** removes only the current account;
   other saved accounts stay available.
 

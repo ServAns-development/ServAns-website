@@ -3,7 +3,7 @@ import { ACCOUNTS_COOKIE_NAME, SESSION_COOKIE_NAME, verifySessionToken } from ".
 import { findUserById, type SessionUser } from "./session";
 
 /** Keep the cookie small; each entry is a full signed session token. */
-export const MAX_SWITCHABLE_ACCOUNTS = 5;
+export const MAX_SWITCHABLE_ACCOUNTS = 3;
 
 export type SwitchableAccount = {
   id: string;
