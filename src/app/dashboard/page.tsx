@@ -9,16 +9,23 @@ import {
   Users,
 } from "lucide-react";
 import { requireUser, isAdmin, isPremium, serverLimit } from "@/lib/session";
-import { accessForServer, countServers, isOnline, listAccessibleServers } from "@/lib/servers";
+import { accessForServer, isOnline, listAccessibleServers } from "@/lib/servers";
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
+import { ServerScopeToggle, type ServerScope } from "@/components/server-scope-toggle";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ scope?: string }>;
+}) {
   const user = await requireUser();
   const admin = isAdmin(user);
-  const servers = await listAccessibleServers(user);
-  const owned = await countServers(user.id);
+  const scope: ServerScope = (await searchParams).scope === "mine" ? "mine" : "all";
+  const allServers = await listAccessibleServers(user);
+  const owned = allServers.filter((server) => server.user_id === user.id);
+  const servers = scope === "mine" ? owned : allServers;
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const online = servers.filter(isOnline);
   const players = servers.reduce((total, server) => total + (isOnline(server) ? server.last_players ?? 0 : 0), 0);
@@ -26,7 +33,7 @@ export default async function DashboardPage() {
   const avgTps = tpsValues.length
     ? tpsValues.reduce((total, value) => total + value, 0) / tpsValues.length
     : null;
-  const atLimit = limit !== null && owned >= limit;
+  const atLimit = limit !== null && owned.length >= limit;
 
   return (
     <div className="space-y-8">
@@ -35,28 +42,55 @@ export default async function DashboardPage() {
           <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Dashboard</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Overview</h1>
           <p className="mt-1 text-sm text-ink-400">
-            {admin
-              ? "Live health for all servers."
-              : `Live health for ${servers.length === 1 ? "your server" : "your servers"}.`}
+            {scope === "mine"
+              ? "Live health for the servers you own."
+              : admin
+                ? "Live health for all servers."
+                : `Live health for ${allServers.length === 1 ? "your server" : "your servers"}.`}
           </p>
         </div>
-        {atLimit ? (
-          <span className="badge">Server limit reached</span>
-        ) : (
-          <Link href="/dashboard/servers/new" className="btn-primary">
-            <Plus className="h-4 w-4" /> Add server
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <ServerScopeToggle
+            scope={scope}
+            basePath="/dashboard"
+            allCount={allServers.length}
+            mineCount={owned.length}
+          />
+          {atLimit ? (
+            <span className="badge">Server limit reached</span>
+          ) : (
+            <Link href="/dashboard/servers/new" className="btn-primary">
+              <Plus className="h-4 w-4" /> Add server
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Summary icon={Server} label="Servers" value={String(servers.length)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `${owned} of ${limit} in plan`} />
+        <Summary icon={Server} label="Servers" value={String(servers.length)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `${owned.length} of ${limit} in plan`} />
         <Summary icon={Activity} label="Online" value={String(online.length)} hint={`${servers.length - online.length} offline`} />
         <Summary icon={Users} label="Players" value={formatInt(players)} hint="across online servers" />
         <Summary icon={Gauge} label="Avg TPS" value={formatNumber(avgTps, 2)} hint="online servers" />
       </div>
 
       {servers.length === 0 ? (
+        scope === "mine" ? (
+          <div className="card p-10 text-center">
+            <Server className="mx-auto h-6 w-6 text-ink-500" />
+            <p className="mt-3 text-sm text-ink-300">You don&apos;t own any servers.</p>
+            <p className="mt-1 text-xs text-ink-500">
+              Servers shared with you or managed by staff appear under All servers.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Link href="/dashboard" className="btn-secondary">
+                View all servers
+              </Link>
+              <Link href="/dashboard/servers/new" className="btn-primary">
+                <Plus className="h-4 w-4" /> Create server
+              </Link>
+            </div>
+          </div>
+        ) : (
         <div className="card relative overflow-hidden p-8 sm:p-12">
           <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" />
           <div className="relative max-w-lg">
@@ -78,11 +112,17 @@ export default async function DashboardPage() {
             </div>
           </div>
         </div>
+        )
       ) : (
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-ink-300">{admin ? "All servers" : "Your servers"}</h2>
-            <Link href="/dashboard/servers" className="text-xs text-ink-400 hover:text-white">
+            <h2 className="text-sm font-medium text-ink-300">
+              {scope === "mine" ? "Your servers" : "All servers"}
+            </h2>
+            <Link
+              href={scope === "mine" ? "/dashboard/servers?scope=mine" : "/dashboard/servers"}
+              className="text-xs text-ink-400 hover:text-white"
+            >
               View all
             </Link>
           </div>
