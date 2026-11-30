@@ -76,8 +76,10 @@ export function AdminEditUserDialog({
   const [error, setError] = useState("");
   const [flash, setFlash] = useState("");
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [trialDays, setTrialDays] = useState("7");
 
   const isSelf = user.id === currentUserId;
+  const trialActive = user.premium_active && user.premium_until > 0;
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -129,13 +131,22 @@ export function AdminEditUserDialog({
     }
   }
 
-  async function changePlan(next: "free" | "premium") {
-    if (busy || user.plan === next) {
+  async function changePlan(next: "free" | "premium", days?: number) {
+    if (busy) {
       return;
     }
-    const message =
-      next === "premium"
-        ? `Give ${user.name} Premium (unlimited servers)?`
+    if (!days) {
+      if (next === "free" && !user.premium_active) {
+        return;
+      }
+      if (next === "premium" && user.premium_active && user.premium_until === 0) {
+        return;
+      }
+    }
+    const message = days
+      ? `Give ${user.name} a ${days}-day Premium trial?`
+      : next === "premium"
+        ? `Give ${user.name} permanent Premium (unlimited servers)?`
         : `Downgrade ${user.name} to the free plan?`;
     if (!window.confirm(message)) {
       return;
@@ -148,20 +159,29 @@ export function AdminEditUserDialog({
       const response = await fetch(`/api/admin/users/${user.id}/plan`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: next }),
+        body: JSON.stringify(days ? { plan: next, days } : { plan: next }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         setError(data.error ?? "Could not update the plan.");
         return;
       }
-      setFlash("Plan updated.");
+      setFlash(days ? `${days}-day Premium trial started.` : "Plan updated.");
       router.refresh();
     } catch {
       setError("Could not update the plan.");
     } finally {
       setBusy(null);
     }
+  }
+
+  function giveTrial() {
+    const days = Number(trialDays);
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      setError("Trial length must be a whole number between 1 and 365 days.");
+      return;
+    }
+    void changePlan("premium", days);
   }
 
   return (
@@ -221,10 +241,11 @@ export function AdminEditUserDialog({
           )}
           <span
             className={`badge ${
-              user.plan === "premium" ? "border-accent/20 bg-accent/10 text-accent" : ""
+              user.premium_active ? "border-accent/20 bg-accent/10 text-accent" : ""
             }`}
+            title={trialActive && user.premium_ends ? `Trial ends ${user.premium_ends}` : undefined}
           >
-            {user.plan === "premium" ? "Premium" : "Free"}
+            {user.premium_active ? (trialActive ? "Trial" : "Premium") : "Free"}
           </span>
           <span className="badge">
             {user.server_count} {user.server_count === 1 ? "server" : "servers"}
@@ -276,24 +297,65 @@ export function AdminEditUserDialog({
               You cannot change your own plan here.
             </p>
           ) : (
-            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-              <Choice
-                active={user.plan !== "premium"}
-                disabled={busy !== null}
-                onClick={() => changePlan("free")}
-                icon={Crown}
-                label="Free"
-                hint="Up to 3 servers."
-              />
-              <Choice
-                active={user.plan === "premium"}
-                disabled={busy !== null}
-                onClick={() => changePlan("premium")}
-                icon={Crown}
-                label="Premium"
-                hint="Unlimited servers."
-              />
-            </div>
+            <>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                <Choice
+                  active={!user.premium_active}
+                  disabled={busy !== null}
+                  onClick={() => changePlan("free")}
+                  icon={Crown}
+                  label="Free"
+                  hint="Up to 3 servers."
+                />
+                <Choice
+                  active={user.premium_active && user.premium_until === 0}
+                  disabled={busy !== null}
+                  onClick={() => changePlan("premium")}
+                  icon={Crown}
+                  label="Premium"
+                  hint="Unlimited servers, permanent."
+                />
+              </div>
+
+              <div className="mt-2.5 rounded-md border border-dashed border-white/10 bg-ink-950/30 p-2.5">
+                <p className="text-[11px] font-medium text-ink-300">Give a trial</p>
+                {trialActive ? (
+                  <p className="mt-1 text-[11px] leading-4 text-ink-500">
+                    Premium trial active until {user.premium_ends}. Giving another trial replaces it.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] leading-4 text-ink-500">
+                    Time-limited Premium, then back to Free automatically.
+                  </p>
+                )}
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={trialDays}
+                    onChange={(event) => setTrialDays(event.target.value)}
+                    aria-label="Trial length in days"
+                    className="input h-8 w-16 text-xs"
+                  />
+                  <span className="text-[11px] text-ink-500">days</span>
+                  <button
+                    type="button"
+                    onClick={giveTrial}
+                    disabled={busy !== null}
+                    className="btn-secondary h-8 px-2.5 text-[11px]"
+                  >
+                    {busy === "plan" ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Crown className="h-3.5 w-3.5" />
+                    )}
+                    Give trial
+                  </button>
+                  <span className="text-[10px] text-ink-600">1–365 days</span>
+                </div>
+              </div>
+            </>
           )}
         </section>
 

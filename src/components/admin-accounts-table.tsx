@@ -11,6 +11,9 @@ export type AdminAccountRow = {
   email: string;
   role: string;
   plan: string;
+  premium_until: number;
+  premium_ends: string | null;
+  premium_active: boolean;
   server_count: number;
   joined: string;
   owner: boolean;
@@ -157,11 +160,20 @@ export function AdminAccountsTable({
               </span>
               <span>
                 <span
+                  title={
+                    entry.premium_active && entry.premium_until > 0 && entry.premium_ends
+                      ? `Premium trial ends ${entry.premium_ends}`
+                      : undefined
+                  }
                   className={`badge ${
-                    entry.plan === "premium" ? "border-accent/20 bg-accent/10 text-accent" : ""
+                    entry.premium_active ? "border-accent/20 bg-accent/10 text-accent" : ""
                   }`}
                 >
-                  {entry.plan === "premium" ? "Premium" : "Free"}
+                  {entry.premium_active
+                    ? entry.premium_until > 0
+                      ? "Trial"
+                      : "Premium"
+                    : "Free"}
                 </span>
               </span>
               <span className="font-mono text-xs text-ink-300">{entry.server_count}</span>

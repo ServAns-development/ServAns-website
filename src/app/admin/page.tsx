@@ -12,6 +12,11 @@ export default async function AdminPage() {
   const servers = await listAllServers();
   const online = servers.filter(isOnline).length;
   const sampleCount = await countSamples();
+  const now = Date.now();
+  const premiumCount = users.filter(
+    (entry) =>
+      entry.plan === "premium" && (entry.premium_until === 0 || entry.premium_until > now),
+  ).length;
 
   return (
     <div className="space-y-8">
@@ -25,7 +30,7 @@ export default async function AdminPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Stat icon={Users} label="Users" value={String(users.length)} />
-        <Stat icon={Crown} label="Premium" value={String(users.filter((entry) => entry.plan === "premium").length)} />
+        <Stat icon={Crown} label="Premium" value={String(premiumCount)} />
         <Stat icon={Shield} label="Staff" value={String(users.filter((entry) => entry.role === "admin").length)} />
         <Stat icon={Server} label="Servers" value={`${servers.length} · ${online} online`} />
         <Stat icon={Database} label="Samples" value={sampleCount.toLocaleString("en-US")} />

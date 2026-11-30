@@ -701,6 +701,7 @@ export async function listAllUsers(): Promise<
     name: string;
     role: string;
     plan: string;
+    premium_until: number;
     created_at: number;
     server_count: number;
   }>
@@ -725,6 +726,7 @@ export async function listAllUsers(): Promise<
           name: 1,
           role: 1,
           plan: 1,
+          premium_until: 1,
           created_at: 1,
           server_count: { $size: "$server_docs" },
         },
@@ -739,6 +741,7 @@ export async function listAllUsers(): Promise<
     name: String(row.name),
     role: String(row.role),
     plan: row.plan === "premium" ? "premium" : "free",
+    premium_until: Number(row.premium_until) || 0,
     created_at: Number(row.created_at),
     server_count: Number(row.server_count),
   }));

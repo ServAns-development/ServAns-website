@@ -17,6 +17,8 @@ export type SessionUser = {
   name: string;
   role: "user" | "admin" | string;
   plan: Plan | string;
+  /** Timestamp when a Premium trial ends; 0 for permanent Premium or Free. */
+  premium_until: number;
   owner: boolean;
   password_changed_at: number;
   created_at: number;
@@ -38,6 +40,7 @@ export async function findUserById(id: string): Promise<SessionUser | null> {
         name: 1,
         role: 1,
         plan: 1,
+        premium_until: 1,
         password_changed_at: 1,
         created_at: 1,
       },
@@ -52,6 +55,7 @@ export async function findUserById(id: string): Promise<SessionUser | null> {
     name: String(row.name),
     role: String(row.role),
     plan: normalizePlan(row.plan),
+    premium_until: Number(row.premium_until) || 0,
     owner: isOwnerEmail(String(row.email)),
     password_changed_at: Number(row.password_changed_at) || 0,
     created_at: Number(row.created_at),
@@ -72,6 +76,7 @@ export async function findUserByEmail(
     name: String(row.name),
     role: String(row.role),
     plan: normalizePlan(row.plan),
+    premium_until: Number(row.premium_until) || 0,
     owner: isOwnerEmail(String(row.email)),
     password_changed_at: Number(row.password_changed_at) || 0,
     created_at: Number(row.created_at),
@@ -122,6 +127,7 @@ export async function findUserByLogin(identifier: string): Promise<LoginLookup> 
       name: String(row.name),
       role: String(row.role),
       plan: normalizePlan(row.plan),
+      premium_until: Number(row.premium_until) || 0,
       owner: isOwnerEmail(String(row.email)),
       password_changed_at: Number(row.password_changed_at) || 0,
       created_at: Number(row.created_at),
@@ -184,19 +190,34 @@ export function isAdmin(user: Pick<SessionUser, "role"> | null | undefined): boo
   return user?.role === "admin";
 }
 
-export function isPremium(user: Pick<SessionUser, "plan"> | null | undefined): boolean {
-  return user?.plan === "premium";
+export function isPremium(
+  user: Pick<SessionUser, "plan" | "premium_until"> | null | undefined,
+): boolean {
+  if (user?.plan !== "premium") {
+    return false;
+  }
+  const until = user.premium_until ?? 0;
+  return until === 0 || until > Date.now();
 }
 
-export function serverLimit(user: Pick<SessionUser, "role" | "plan">): number {
+/** Whether the account has a time-limited Premium grant. */
+export function isPremiumTrial(
+  user: Pick<SessionUser, "plan" | "premium_until"> | null | undefined,
+): boolean {
+  return isPremium(user) && (user?.premium_until ?? 0) > 0;
+}
+
+export function serverLimit(
+  user: Pick<SessionUser, "role" | "plan" | "premium_until">,
+): number {
   return isAdmin(user) || isPremium(user) ? Number.POSITIVE_INFINITY : PLAN_SERVER_LIMIT;
 }
 
-export function limitLabel(user: Pick<SessionUser, "role" | "plan">): string {
+export function limitLabel(user: Pick<SessionUser, "role" | "plan" | "premium_until">): string {
   return isAdmin(user) || isPremium(user) ? "No limit" : `${PLAN_SERVER_LIMIT} servers`;
 }
 
 /** Invite limit per server, or Infinity for Premium and staff. */
-export function inviteLimit(user: Pick<SessionUser, "role" | "plan">): number {
+export function inviteLimit(user: Pick<SessionUser, "role" | "plan" | "premium_until">): number {
   return isAdmin(user) || isPremium(user) ? Number.POSITIVE_INFINITY : PLAN_INVITE_LIMIT;
 }

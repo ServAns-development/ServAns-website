@@ -25,12 +25,14 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
     };
   });
   const count = allServers.filter((server) => server.user_id === user.id).length;
-  const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
+  const premium = isPremium(user);
+  const plan = premium ? "premium" : "free";
+  const limit = isAdmin(user) || premium ? null : serverLimit(user);
   const announcement = announcementFor(await getAnnouncement(), "dashboard");
 
   return (
     <div className="min-h-screen bg-black md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <DashboardSidebar user={user} accounts={accounts} serverCount={count} limit={limit} servers={servers} />
+      <DashboardSidebar user={{ ...user, plan }} accounts={accounts} serverCount={count} limit={limit} servers={servers} />
       <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3 md:hidden">
           <Logo href="/dashboard" />
@@ -45,7 +47,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             </Link>
           </div>
         </div>
-        <MobileNav role={user.role} plan={user.plan} servers={servers} />
+        <MobileNav role={user.role} plan={plan} servers={servers} />
         <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
           {announcement && (
             <div className="mb-5">

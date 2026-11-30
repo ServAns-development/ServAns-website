@@ -11,6 +11,7 @@ export const metadata = { title: "Accounts" };
 export default async function AdminAccountsPage() {
   const user = await requireAdmin();
   const users = await listAllUsers();
+  const now = Date.now();
 
   return (
     <div className="space-y-8">
@@ -39,6 +40,11 @@ export default async function AdminAccountsPage() {
           email: entry.email,
           role: entry.role,
           plan: entry.plan,
+          premium_until: entry.premium_until,
+          premium_ends: entry.premium_until ? formatDate(entry.premium_until) : null,
+          premium_active:
+            entry.plan === "premium" &&
+            (entry.premium_until === 0 || entry.premium_until > now),
           server_count: entry.server_count,
           joined: formatDate(entry.created_at),
           owner: isOwnerEmail(entry.email),

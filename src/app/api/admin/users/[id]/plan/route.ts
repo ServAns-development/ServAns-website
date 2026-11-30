@@ -16,18 +16,39 @@ export async function POST(request: Request, { params }: Params) {
 
   const { id } = await params;
   const body = await readJson(request);
-  const plan =
-    body && typeof body === "object" && typeof (body as Record<string, unknown>).plan === "string"
-      ? ((body as Record<string, unknown>).plan as string)
-      : "";
+  const input = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const plan = typeof input.plan === "string" ? input.plan : "";
   if (plan !== "free" && plan !== "premium") {
     return jsonError("Plan must be 'free' or 'premium'");
   }
 
+  const rawDays = input.days;
+  let days = 0;
+  if (rawDays !== undefined && rawDays !== null) {
+    if (
+      typeof rawDays !== "number" ||
+      !Number.isInteger(rawDays) ||
+      rawDays < 1 ||
+      rawDays > 365
+    ) {
+      return jsonError("Trial length must be a whole number between 1 and 365 days");
+    }
+    if (plan !== "premium") {
+      return jsonError("A trial must use the premium plan");
+    }
+    days = rawDays;
+  }
+
   const db = await getDb();
-  const result = await db.collection("users").updateOne({ id }, { $set: { plan } });
+  const premiumUntil = days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : 0;
+  const update =
+    days > 0
+      ? { $set: { plan: "premium", premium_until: premiumUntil } }
+      : { $set: { plan }, $unset: { premium_until: "" } };
+
+  const result = await db.collection("users").updateOne({ id }, update);
   if (result.matchedCount === 0) {
     return jsonError("User not found", 404);
   }
-  return NextResponse.json({ ok: true, plan });
+  return NextResponse.json({ ok: true, plan, premium_until: premiumUntil });
 }

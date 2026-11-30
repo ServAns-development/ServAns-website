@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Crown, Shield, Sparkles } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { isPremium, isPremiumTrial, requireUser } from "@/lib/session";
 import { formatDate } from "@/lib/format";
 import { getConnections } from "@/lib/connections";
 import { ConnectionsSettings, type ConnectionNotice } from "@/components/connections-settings";
@@ -41,7 +41,9 @@ export default async function PersonalSettingsPage({
   const connections = await getConnections(user.id);
   const notice = discordNotice((await searchParams).discord);
   const roleLabel = user.owner ? "Owner" : user.role === "admin" ? "Administrator" : "Member";
-  const isPremium = user.plan === "premium";
+  const premium = isPremium(user);
+  const trial = isPremiumTrial(user);
+  const trialEnded = user.plan === "premium" && user.premium_until > 0 && !premium;
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -79,11 +81,21 @@ export default async function PersonalSettingsPage({
                 <dd className="mt-1">
                   <span
                     className={`badge ${
-                      isPremium ? "border-accent/20 bg-accent/10 text-accent" : ""
+                      premium ? "border-accent/20 bg-accent/10 text-accent" : ""
                     }`}
                   >
-                    {isPremium ? "Premium" : "Free"}
+                    {trial ? "Premium trial" : premium ? "Premium" : "Free"}
                   </span>
+                  {trial && user.premium_until > 0 && (
+                    <p className="mt-1 text-[11px] text-ink-500">
+                      Trial ends {formatDate(user.premium_until)}
+                    </p>
+                  )}
+                  {trialEnded && (
+                    <p className="mt-1 text-[11px] text-ink-500">
+                      Trial ended {formatDate(user.premium_until)}
+                    </p>
+                  )}
                 </dd>
               </div>
               <div>
@@ -94,7 +106,7 @@ export default async function PersonalSettingsPage({
               </div>
             </dl>
 
-            {!isPremium && user.role !== "admin" && (
+            {!premium && user.role !== "admin" && (
               <Link
                 href="/upgrade"
                 className="mt-5 inline-flex items-center gap-1 text-xs text-accent hover:text-white"

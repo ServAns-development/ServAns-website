@@ -48,6 +48,8 @@ On first start the required collections and indexes are created automatically. T
 - An email listed in `ADMIN_EMAILS` is the instance owner: it always signs in as staff and cannot
   be demoted. Owners are shown with an **Owner** badge on `/admin/accounts`.
 - Staff can promote/demote users and grant or revoke Premium from `/admin/accounts`.
+- Staff can also give a **time-limited Premium trial** (1–365 days) from the same Edit dialog.
+  When it ends, the account automatically falls back to Free; no scheduled job is needed.
 - Staff can create accounts from `/admin/accounts`, view/copy every account email, and set a new
   password for any account. Resetting a password signs that account out of its existing sessions.
 - Staff can publish one site-wide announcement from `/admin/announcements`
@@ -219,7 +221,7 @@ docker run -d -p 3000:3000 \
 - `POST /api/ingest` (plugin key required)
 - `POST /api/admin/users` (admin only)
 - `POST /api/admin/users/:id/role` (admin only)
-- `POST /api/admin/users/:id/plan` (admin only)
+- `POST /api/admin/users/:id/plan` (admin only; accepts `{ plan, days? }` for a trial)
 - `POST /api/admin/users/:id/password` (admin only)
 - `GET /api/admin/announcement` (admin only)
 - `PATCH /api/admin/announcement` (admin only)
