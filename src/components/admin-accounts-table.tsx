@@ -1,10 +1,8 @@
 "use client";
 
-import { Crown, Search, X } from "lucide-react";
+import { Crown, Pencil, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { AdminPlanButton } from "./admin-plan-button";
-import { AdminResetPasswordButton } from "./admin-reset-password-button";
-import { AdminRoleButton } from "./admin-role-button";
+import { AdminEditUserDialog } from "./admin-edit-user-dialog";
 import { CopyButton } from "./copy-button";
 
 export type AdminAccountRow = {
@@ -26,6 +24,8 @@ export function AdminAccountsTable({
   currentUserId: string;
 }) {
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editingUser = users.find((entry) => entry.id === editingId) ?? null;
   const normalized = query.trim().toLowerCase();
   const filtered = useMemo(() => {
     if (!normalized) {
@@ -94,7 +94,7 @@ export function AdminAccountsTable({
       </div>
 
       <div className="card overflow-hidden">
-        <div className="hidden grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_2.5fr] gap-4 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
+        <div className="hidden grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_0.55fr] gap-4 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
           <span>Name</span>
           <span>Email</span>
           <span>Role</span>
@@ -125,7 +125,7 @@ export function AdminAccountsTable({
           filtered.map((entry, index) => (
             <div
               key={entry.id}
-              className={`grid gap-2 px-4 py-3 md:grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_2.5fr] md:items-center md:gap-4 ${
+              className={`grid gap-2 px-4 py-3 md:grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_0.55fr] md:items-center md:gap-4 ${
                 index > 0 ? "border-t border-white/[0.05]" : ""
               }`}
             >
@@ -166,26 +166,28 @@ export function AdminAccountsTable({
               </span>
               <span className="font-mono text-xs text-ink-300">{entry.server_count}</span>
               <span className="text-xs text-ink-500">{entry.joined}</span>
-              <div className="flex flex-wrap items-start gap-1 md:justify-end">
-                <AdminRoleButton
-                  userId={entry.id}
-                  role={entry.role}
-                  disabled={entry.id === currentUserId}
-                  owner={entry.owner}
-                />
-                {entry.id !== currentUserId && (
-                  <AdminPlanButton userId={entry.id} plan={entry.plan} />
-                )}
-                <AdminResetPasswordButton
-                  userId={entry.id}
-                  name={entry.name}
-                  email={entry.email}
-                />
+              <div className="md:text-right">
+                <button
+                  type="button"
+                  onClick={() => setEditingId(entry.id)}
+                  className="btn-secondary h-7 px-2.5 text-[11px]"
+                  aria-label={`Edit ${entry.name}`}
+                >
+                  <Pencil className="h-3 w-3" /> Edit
+                </button>
               </div>
             </div>
           ))
         )}
       </div>
+
+      {editingUser && (
+        <AdminEditUserDialog
+          user={editingUser}
+          currentUserId={currentUserId}
+          onClose={() => setEditingId(null)}
+        />
+      )}
     </section>
   );
 }
