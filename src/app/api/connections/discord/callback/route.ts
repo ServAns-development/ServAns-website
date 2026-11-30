@@ -88,10 +88,17 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
     if (!tokenResponse.ok) {
+      const detail = await tokenResponse.text().catch(() => "");
+      console.error(
+        "Discord token exchange failed",
+        tokenResponse.status,
+        detail.slice(0, 500),
+      );
       return finish("failed");
     }
     const token = (await tokenResponse.json()) as { access_token?: unknown };
     if (typeof token.access_token !== "string") {
+      console.error("Discord token exchange returned no access_token");
       return finish("failed");
     }
 
@@ -100,6 +107,7 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
     if (!profileResponse.ok) {
+      console.error("Discord profile request failed", profileResponse.status);
       return finish("failed");
     }
     const profile = (await profileResponse.json()) as DiscordProfile;
@@ -120,7 +128,8 @@ export async function GET(request: Request) {
       avatar: typeof profile.avatar === "string" && profile.avatar ? profile.avatar : null,
     });
     return finish("connected");
-  } catch {
+  } catch (error) {
+    console.error("Discord OAuth callback failed", error);
     return finish("failed");
   }
 }
