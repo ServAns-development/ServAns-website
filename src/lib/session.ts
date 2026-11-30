@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "./db";
-import { isOwnerEmail, verifySessionToken } from "./auth";
+import { isOwnerEmail, SESSION_COOKIE_NAME, verifySessionToken } from "./auth";
 
 /** Servers included with the free plan. Premium and staff accounts are not capped. */
 export const PLAN_SERVER_LIMIT = 3;
@@ -149,7 +149,7 @@ export async function isNameTaken(name: string, excludeUserId?: string): Promise
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const store = await cookies();
-  const session = verifySessionToken(store.get("servans_session")?.value);
+  const session = verifySessionToken(store.get(SESSION_COOKIE_NAME)?.value);
   if (!session) {
     return null;
   }

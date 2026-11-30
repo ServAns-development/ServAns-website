@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, isAdmin } from "@/lib/session";
 import { getDb } from "@/lib/db";
-import { hashPassword } from "@/lib/auth";
-import { jsonError, readJson, withSession } from "@/lib/http";
+import { createSessionToken, hashPassword } from "@/lib/auth";
+import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
+import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +48,10 @@ export async function POST(request: Request, { params }: Params) {
   const response = NextResponse.json({ ok: true });
   // Resetting your own password should not immediately sign this browser out.
   if (id === user.id) {
-    return withSession(response, id, changedAt);
+    const token = createSessionToken(id, changedAt);
+    withSessionToken(response, token);
+    const { sessionToken, tokens } = await readAccountCookie();
+    return setAccountsCookie(response, mergeAccountTokens(token, sessionToken, tokens));
   }
   return response;
 }

@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { accessForServer, listAccessibleServers } from "@/lib/servers";
 import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
+import { listSwitchableAccounts, toAccountOptions } from "@/lib/accounts";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { Settings } from "lucide-react";
+import { AccountSwitcher } from "./account-switcher";
 import { AnnouncementBanner } from "./announcement-banner";
 import { Copyright } from "./copyright";
 import { DashboardSidebar, MobileNav } from "./dashboard-sidebar";
 import { Logo } from "./logo";
-import { LogoutButton } from "./logout-button";
 
 export async function DashboardShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const accounts = toAccountOptions(await listSwitchableAccounts(user));
   const allServers = await listAccessibleServers(user);
   const servers = allServers.map((server) => {
     const access = accessForServer(server, user);
@@ -28,12 +30,12 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-black md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <DashboardSidebar user={user} serverCount={count} limit={limit} servers={servers} />
+      <DashboardSidebar user={user} accounts={accounts} serverCount={count} limit={limit} servers={servers} />
       <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3 md:hidden">
           <Logo href="/dashboard" />
           <div className="flex items-center gap-1">
-            <span className="max-w-[150px] truncate text-xs text-ink-400">{user.email}</span>
+            <AccountSwitcher accounts={accounts} compact />
             <Link
               href="/dashboard/settings"
               aria-label="Settings"
@@ -41,7 +43,6 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             >
               <Settings className="h-4 w-4" />
             </Link>
-            <LogoutButton compact />
           </div>
         </div>
         <MobileNav role={user.role} plan={user.plan} servers={servers} />

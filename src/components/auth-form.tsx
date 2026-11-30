@@ -7,7 +7,7 @@ import { useState } from "react";
 import { BrandMark } from "./brand-mark";
 import { Copyright } from "./copyright";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({ mode, adding = false }: { mode: "login" | "register"; adding?: boolean }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -55,12 +55,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <span className="text-xl font-semibold tracking-tight text-white">ServAns</span>
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-white">
-            {isRegister ? "Create your account" : "Sign in to ServAns"}
+            {adding ? "Add another account" : isRegister ? "Create your account" : "Sign in to ServAns"}
           </h1>
           <p className="mt-2 text-sm text-ink-400">
-            {isRegister
-              ? "Connect your Minecraft servers in a couple of minutes."
-              : "Welcome back. Your servers are waiting."}
+            {adding
+              ? "Sign in to a second account without signing out of this one."
+              : isRegister
+                ? "Connect your Minecraft servers in a couple of minutes."
+                : "Welcome back. Your servers are waiting."}
           </p>
         </div>
 
@@ -130,13 +132,24 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </button>
 
           <p className="text-center text-xs text-ink-500">
-            {isRegister ? "Already have an account? " : "New to ServAns? "}
-            <Link
-              href={isRegister ? "/login" : "/register"}
-              className="text-ink-200 underline decoration-white/20 hover:text-white"
-            >
-              {isRegister ? "Sign in" : "Create an account"}
-            </Link>
+            {adding ? (
+              <Link
+                href="/dashboard"
+                className="text-ink-200 underline decoration-white/20 hover:text-white"
+              >
+                Cancel and return to your dashboard
+              </Link>
+            ) : (
+              <>
+                {isRegister ? "Already have an account? " : "New to ServAns? "}
+                <Link
+                  href={isRegister ? "/login" : "/register"}
+                  className="text-ink-200 underline decoration-white/20 hover:text-white"
+                >
+                  {isRegister ? "Sign in" : "Create an account"}
+                </Link>
+              </>
+            )}
           </p>
 
           {isRegister && (

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { isAdminEmail, verifyPassword } from "@/lib/auth";
-import { jsonError, readJson, withSession } from "@/lib/http";
+import { createSessionToken, isAdminEmail, verifyPassword } from "@/lib/auth";
+import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { findUserByLogin } from "@/lib/session";
+import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 
 export const runtime = "nodejs";
 
@@ -44,9 +45,14 @@ export async function POST(request: Request) {
     await db.collection("users").updateOne({ id: user.id }, { $set: { role: "admin" } });
   }
 
+  const { sessionToken, tokens } = await readAccountCookie();
+  const token = createSessionToken(user.id, user.password_changed_at);
+  const nextTokens = mergeAccountTokens(token, sessionToken, tokens);
+
   const response = NextResponse.json({
     ok: true,
     user: { id: user.id, email: user.email, name: user.name, role, plan: user.plan },
   });
-  return withSession(response, user.id, user.password_changed_at);
+  withSessionToken(response, token);
+  return setAccountsCookie(response, nextTokens);
 }

@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-const COOKIE_NAME = "servans_session";
+export const SESSION_COOKIE_NAME = "servans_session";
+export const ACCOUNTS_COOKIE_NAME = "servans_accounts";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 function secret(): string {
@@ -89,7 +90,18 @@ export function cookieSecure(): boolean {
 
 export function sessionCookieOptions() {
   return {
-    name: COOKIE_NAME,
+    name: SESSION_COOKIE_NAME,
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: cookieSecure(),
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  };
+}
+
+export function accountsCookieOptions() {
+  return {
+    name: ACCOUNTS_COOKIE_NAME,
     httpOnly: true,
     sameSite: "lax" as const,
     secure: cookieSecure(),

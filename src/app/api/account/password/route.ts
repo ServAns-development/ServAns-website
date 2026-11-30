@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { findUserByEmail, getCurrentUser } from "@/lib/session";
 import { getDb } from "@/lib/db";
-import { hashPassword, verifyPassword } from "@/lib/auth";
-import { jsonError, readJson, withSession } from "@/lib/http";
+import { createSessionToken, hashPassword, verifyPassword } from "@/lib/auth";
+import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
+import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,5 +59,10 @@ export async function POST(request: Request) {
 
   const response = NextResponse.json({ ok: true });
   // Keep this browser signed in while invalidating every other session.
-  return withSession(response, user.id, changedAt);
+  const token = createSessionToken(user.id, changedAt);
+  withSessionToken(response, token);
+
+  // Refresh the saved list too, replacing this account's now-invalid token.
+  const { sessionToken, tokens } = await readAccountCookie();
+  return setAccountsCookie(response, mergeAccountTokens(token, sessionToken, tokens));
 }

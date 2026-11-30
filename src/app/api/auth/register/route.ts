@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { hashPassword, isAdminEmail } from "@/lib/auth";
-import { jsonError, readJson, withSession } from "@/lib/http";
+import { createSessionToken, hashPassword, isAdminEmail } from "@/lib/auth";
+import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { findUserByEmail, isNameTaken } from "@/lib/session";
+import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 import { newId } from "@/lib/keys";
 
 export const runtime = "nodejs";
@@ -51,9 +52,14 @@ export async function POST(request: Request) {
     created_at: Date.now(),
   });
 
+  const { sessionToken, tokens } = await readAccountCookie();
+  const token = createSessionToken(id);
+  const nextTokens = mergeAccountTokens(token, sessionToken, tokens);
+
   const response = NextResponse.json({
     ok: true,
     user: { id, email, name, role, plan },
   });
-  return withSession(response, id);
+  withSessionToken(response, token);
+  return setAccountsCookie(response, nextTokens);
 }
