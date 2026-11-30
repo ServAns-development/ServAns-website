@@ -8,6 +8,7 @@ import {
   Gauge,
   Layers,
   LayoutGrid,
+  Link2,
   Megaphone,
   Plus,
   Puzzle,
@@ -71,8 +72,9 @@ function visibleServerTabs(server: SidebarServer) {
 const ADMIN_TABS = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
   { href: "/admin/accounts", label: "Accounts", icon: Users },
-  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { href: "/admin/servers", label: "Servers", icon: Server },
+  { href: "/admin/connections", label: "Connections", icon: Link2 },
+  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
 ];
 
 function serverBase(id: string) {

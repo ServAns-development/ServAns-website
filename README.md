@@ -50,8 +50,12 @@ On first start the required collections and indexes are created automatically. T
 - Staff can promote/demote users and grant or revoke Premium from `/admin/accounts`.
 - Staff can also give a **time-limited Premium trial** (1–365 days) from the same Edit dialog.
   When it ends, the account automatically falls back to Free; no scheduled job is needed.
-- Staff can create accounts from `/admin/accounts`, view/copy every account email, and set a new
-  password for any account. Resetting a password signs that account out of its existing sessions.
+- Staff can create accounts from `/admin/accounts`, view/copy every account email, edit names and
+  emails, and set a new password for any account. Resetting a password signs that account out of its
+  existing sessions. Renaming or changing an email also updates any server shares that copied it.
+- Staff can manage any server from `/admin/servers/[id]`: rotate the plugin key, reassign the owner,
+  and inspect the latest raw samples.
+- Staff can see every linked Discord identity on `/admin/connections` and force-unlink one.
 - Staff can publish one site-wide announcement from `/admin/announcements`
   (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.
@@ -221,8 +225,11 @@ docker run -d -p 3000:3000 \
 - `POST /api/ingest` (plugin key required)
 - `POST /api/admin/users` (admin only)
 - `POST /api/admin/users/:id/role` (admin only)
+- `POST /api/admin/users/:id/profile` (admin only; updates name and email)
 - `POST /api/admin/users/:id/plan` (admin only; accepts `{ plan, days? }` for a trial)
 - `POST /api/admin/users/:id/password` (admin only)
+- `POST /api/admin/servers/:id/owner` (admin only; reassigns the server owner)
+- `POST /api/admin/connections/discord/:id/disconnect` (admin only; removes the local link)
 - `GET /api/admin/announcement` (admin only)
 - `PATCH /api/admin/announcement` (admin only)
 

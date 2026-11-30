@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Shield,
   ShieldOff,
+  UserRound,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -77,9 +78,13 @@ export function AdminEditUserDialog({
   const [flash, setFlash] = useState("");
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [trialDays, setTrialDays] = useState("7");
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+  const [savingIdentity, setSavingIdentity] = useState(false);
 
   const isSelf = user.id === currentUserId;
   const trialActive = user.premium_active && user.premium_until > 0;
+  const identityChanged = name.trim() !== user.name || email.trim() !== user.email;
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -184,6 +189,56 @@ export function AdminEditUserDialog({
     void changePlan("premium", days);
   }
 
+  async function saveIdentity(event: FormEvent) {
+    event.preventDefault();
+    if (savingIdentity) {
+      return;
+    }
+    const nextName = name.trim();
+    const nextEmail = email.trim().toLowerCase();
+    if (!nextName) {
+      setError("Enter a name for the account.");
+      return;
+    }
+    const emailChanged = nextEmail !== user.email;
+    if (
+      emailChanged &&
+      !window.confirm(
+        `Change ${user.name}'s email to ${nextEmail}? They will need to sign in with the new address.`,
+      )
+    ) {
+      return;
+    }
+
+    setSavingIdentity(true);
+    setError("");
+    setFlash("");
+    try {
+      const response = await fetch(`/api/admin/users/${user.id}/profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: nextName, email: nextEmail }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        name?: string;
+        email?: string;
+      };
+      if (!response.ok) {
+        setError(data.error ?? "Could not update the account.");
+        return;
+      }
+      if (data.name) setName(data.name);
+      if (data.email) setEmail(data.email);
+      setFlash("Account details updated.");
+      router.refresh();
+    } catch {
+      setError("Could not update the account.");
+    } finally {
+      setSavingIdentity(false);
+    }
+  }
+
   return (
     <div
       role="presentation"
@@ -254,6 +309,68 @@ export function AdminEditUserDialog({
         </div>
 
         <section className="mt-5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
+            <UserRound className="h-3.5 w-3.5" /> Account details
+          </p>
+          <form onSubmit={saveIdentity} className="mt-2.5 space-y-2">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor={`edit-user-name-${user.id}`}>
+                  Name
+                </label>
+                <input
+                  id={`edit-user-name-${user.id}`}
+                  className="input h-9 text-xs"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  maxLength={60}
+                  autoComplete="off"
+                  required
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor={`edit-user-email-${user.id}`}>
+                  Email
+                </label>
+                <input
+                  id={`edit-user-email-${user.id}`}
+                  className="input h-9 text-xs"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  maxLength={254}
+                  autoComplete="off"
+                  required
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] leading-4 text-ink-500">
+                Used for sign-in. Server shares update automatically.
+              </p>
+              <button
+                type="submit"
+                disabled={savingIdentity || !identityChanged}
+                className="btn-secondary h-8 px-2.5 text-[11px]"
+              >
+                {savingIdentity ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Check className="h-3.5 w-3.5" />
+                )}
+                {savingIdentity ? "Saving…" : "Save details"}
+              </button>
+            </div>
+          </form>
+          {user.owner && (
+            <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-amber-300/80">
+              <Lock className="mt-0.5 h-3 w-3 shrink-0" />
+              Owner status is tied to ADMIN_EMAILS. Update that env var when changing this address.
+            </p>
+          )}
+        </section>
+
+        <section className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
             <Shield className="h-3.5 w-3.5" /> Role
           </p>

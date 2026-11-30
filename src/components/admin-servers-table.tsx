@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Settings } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AdminDeleteButton } from "./admin-delete-button";
 import { SearchField } from "./search-field";
@@ -58,7 +58,7 @@ export function AdminServersTable({ servers }: { servers: AdminServerRow[] }) {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="hidden grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr_60px] gap-4 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
+        <div className="hidden grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr_86px] gap-4 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
           <span>Server</span>
           <span>Owner</span>
           <span>Status</span>
@@ -83,7 +83,7 @@ export function AdminServersTable({ servers }: { servers: AdminServerRow[] }) {
           filtered.map((server, index) => (
             <div
               key={server.id}
-              className={`grid gap-2 px-4 py-3 md:grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr_60px] md:items-center md:gap-4 ${
+              className={`grid gap-2 px-4 py-3 md:grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr_86px] md:items-center md:gap-4 ${
                 index > 0 ? "border-t border-white/[0.05]" : ""
               }`}
             >
@@ -103,7 +103,15 @@ export function AdminServersTable({ servers }: { servers: AdminServerRow[] }) {
               <span className="text-xs text-ink-300">{server.online ? "Online" : "Offline"}</span>
               <span className="font-mono text-[11px] text-ink-400">{server.keyPrefix}…</span>
               <span className="text-xs text-ink-500">{server.lastSeen}</span>
-              <div className="md:text-right">
+              <div className="flex items-center justify-end gap-1">
+                <Link
+                  href={`/admin/servers/${server.id}`}
+                  className="grid h-7 w-7 place-items-center rounded-md text-ink-500 transition-colors hover:bg-white/5 hover:text-white"
+                  title={`Manage ${server.name}`}
+                  aria-label={`Manage ${server.name}`}
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                </Link>
                 <AdminDeleteButton serverId={server.id} serverName={server.name} />
               </div>
             </div>

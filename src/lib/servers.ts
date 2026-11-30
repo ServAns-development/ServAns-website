@@ -274,6 +274,28 @@ export async function deleteServer(id: string, user: SessionUser): Promise<boole
   return true;
 }
 
+/** Admin-only: move a server to another account and drop the new owner's share entry. */
+export async function reassignServerOwner(
+  id: string,
+  userId: string,
+): Promise<ServerRecord | null> {
+  const server = await getServer(id);
+  if (!server) {
+    return null;
+  }
+  const db = await getDb();
+  await db.collection("servers").updateOne(
+    { id },
+    {
+      $set: {
+        user_id: userId,
+        shares: server.shares.filter((share) => share.user_id !== userId),
+      },
+    },
+  );
+  return getServer(id);
+}
+
 export async function updateServerSettings(
   id: string,
   user: SessionUser,
@@ -750,6 +772,70 @@ export async function listAllUsers(): Promise<
 export async function countSamples(): Promise<number> {
   const db = await getDb();
   return db.collection("samples").countDocuments();
+}
+
+export type RawSampleRecord = {
+  ts: number;
+  players: number;
+  tps1: number;
+  tps5: number;
+  tps15: number;
+  mspt: number;
+  ram_used: number;
+  ram_max: number;
+  cpu: number;
+  uptime: number;
+  joins: number;
+  leaves: number;
+};
+
+/** Latest raw samples for a server, newest first, for the admin inspector. */
+export async function getRecentSamples(
+  serverId: string,
+  limit = 50,
+): Promise<RawSampleRecord[]> {
+  const db = await getDb();
+  const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 200);
+  const rows = await db
+    .collection("samples")
+    .find(
+      { server_id: serverId },
+      {
+        projection: {
+          _id: 0,
+          ts: 1,
+          players: 1,
+          tps1: 1,
+          tps5: 1,
+          tps15: 1,
+          mspt: 1,
+          ram_used: 1,
+          ram_max: 1,
+          cpu: 1,
+          uptime: 1,
+          joins: 1,
+          leaves: 1,
+        },
+      },
+    )
+    .sort({ ts: -1 })
+    .limit(safeLimit)
+    .toArray();
+
+  return rows.map((row) => ({
+    ts: Number(row.ts) || 0,
+    players: Number(row.players) || 0,
+    tps1: Number(row.tps1) || 0,
+    tps5: Number(row.tps5) || 0,
+    tps15: Number(row.tps15) || 0,
+    mspt: Number(row.mspt) || 0,
+    ram_used: Number(row.ram_used) || 0,
+    ram_max: Number(row.ram_max) || 0,
+    cpu: Number(row.cpu) || 0,
+    uptime: Number(row.uptime) || 0,
+    joins: Number(row.joins) || 0,
+    leaves: Number(row.leaves) || 0,
+  }));
 }
 
 export function isOnline(server: Pick<ServerRecord, "last_seen_at">): boolean {

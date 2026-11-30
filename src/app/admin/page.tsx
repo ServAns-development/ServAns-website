@@ -1,7 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, Crown, Database, Megaphone, Server, Shield, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Crown,
+  Database,
+  Link2,
+  Megaphone,
+  Server,
+  Shield,
+  Users,
+} from "lucide-react";
 import { requireAdmin } from "@/lib/session";
-import { countSamples, isOnline, listAllServers, listAllUsers } from "@/lib/servers";
+import { listAllServers, listAllUsers, countSamples, isOnline } from "@/lib/servers";
+import { listDiscordConnections } from "@/lib/connections";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin" };
@@ -12,6 +22,7 @@ export default async function AdminPage() {
   const servers = await listAllServers();
   const online = servers.filter(isOnline).length;
   const sampleCount = await countSamples();
+  const discordConnections = await listDiscordConnections();
   const now = Date.now();
   const premiumCount = users.filter(
     (entry) =>
@@ -28,22 +39,35 @@ export default async function AdminPage() {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Stat icon={Users} label="Users" value={String(users.length)} />
         <Stat icon={Crown} label="Premium" value={String(premiumCount)} />
         <Stat icon={Shield} label="Staff" value={String(users.filter((entry) => entry.role === "admin").length)} />
         <Stat icon={Server} label="Servers" value={`${servers.length} · ${online} online`} />
         <Stat icon={Database} label="Samples" value={sampleCount.toLocaleString("en-US")} />
+        <Stat icon={Link2} label="Discord" value={String(discordConnections.length)} />
       </div>
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink-200">Manage</h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <AdminCard
             href="/admin/accounts"
             icon={Users}
             title="Accounts"
-            text="Create accounts, reset passwords and copy every email."
+            text="Create accounts, edit names and emails, reset passwords and manage plans."
+          />
+          <AdminCard
+            href="/admin/servers"
+            icon={Server}
+            title="Servers"
+            text="Inspect every server, rotate keys, reassign owners and view samples."
+          />
+          <AdminCard
+            href="/admin/connections"
+            icon={Link2}
+            title="Connections"
+            text="See linked Discord identities and force-unlink an account."
           />
           <AdminCard
             href="/admin/announcements"
@@ -51,18 +75,12 @@ export default async function AdminPage() {
             title="Announcements"
             text="Publish one banner for the landing page, dashboard or both."
           />
-          <AdminCard
-            href="/admin/servers"
-            icon={Server}
-            title="Servers"
-            text="Inspect every server, its owner and its latest activity."
-          />
         </div>
       </section>
 
       <p className="text-xs leading-5 text-ink-500">
-        Staff can create accounts, view every email, reset passwords, manage roles and grant Premium
-        (unlimited servers) from this section. Add or remove addresses in{" "}
+        Staff can create accounts, view every email, edit account details, reset passwords, manage roles
+        and grant Premium or timed trials from this section. Add or remove addresses in{" "}
         <code className="kbd mx-1.5">ADMIN_EMAILS</code> to control automatic staff access on sign in.
       </p>
     </div>

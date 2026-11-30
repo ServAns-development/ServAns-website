@@ -104,3 +104,51 @@ export async function removeDiscordConnection(userId: string): Promise<void> {
     { $unset: { "connections.discord": "" } },
   );
 }
+
+export type AdminDiscordConnection = {
+  userId: string;
+  name: string;
+  email: string;
+  role: string;
+  discord: DiscordConnection;
+};
+
+/** Every account with a linked Discord identity, most recently linked first. */
+export async function listDiscordConnections(): Promise<AdminDiscordConnection[]> {
+  const db = await getDb();
+  const rows = await db
+    .collection("users")
+    .find(
+      { "connections.discord.id": { $exists: true } },
+      {
+        projection: {
+          _id: 0,
+          id: 1,
+          name: 1,
+          email: 1,
+          role: 1,
+          "connections.discord": 1,
+        },
+      },
+    )
+    .sort({ "connections.discord.connected_at": -1 })
+    .toArray();
+
+  const connections: AdminDiscordConnection[] = [];
+  for (const row of rows) {
+    const discord = normalizeDiscord(
+      (row as { connections?: { discord?: DiscordRow } }).connections?.discord ?? null,
+    );
+    if (!discord) {
+      continue;
+    }
+    connections.push({
+      userId: String(row.id),
+      name: String(row.name),
+      email: String(row.email),
+      role: String(row.role),
+      discord,
+    });
+  }
+  return connections;
+}
