@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { accessForServer, listAccessibleServers } from "@/lib/servers";
-import { isAdmin, isPremium, requireUser, serverLimit } from "@/lib/session";
+import { isAdmin, isPremium, premiumStatusForUsers, requireUser, serverLimit } from "@/lib/session";
 import { listSwitchableAccounts, toAccountOptions } from "@/lib/accounts";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { Settings } from "lucide-react";
@@ -14,6 +14,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
   const user = await requireUser();
   const accounts = toAccountOptions(await listSwitchableAccounts(user));
   const allServers = await listAccessibleServers(user);
+  const ownerPremium = await premiumStatusForUsers(allServers.map((server) => server.user_id));
   const servers = allServers.map((server) => {
     const access = accessForServer(server, user);
     return {
@@ -22,6 +23,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
       permissions: access?.permissions ?? [],
       canManage: access?.canManage ?? false,
       shared: access?.shared ?? false,
+      premium: ownerPremium.get(server.user_id) ?? false,
     };
   });
   const count = allServers.filter((server) => server.user_id === user.id).length;

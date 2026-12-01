@@ -38,6 +38,8 @@ type SidebarServer = {
   permissions: ServerSection[];
   canManage: boolean;
   shared: boolean;
+  /** True when the account that owns the server has Premium access. */
+  premium: boolean;
 };
 
 const nav = [
@@ -51,12 +53,19 @@ const SERVER_TABS: Array<{
   icon: typeof LayoutGrid;
   section?: ServerSection;
   manageOnly?: boolean;
+  premiumOnly?: boolean;
 }> = [
   { segment: "", label: "Overview", icon: LayoutGrid, section: "overview" },
   { segment: "history", label: "History", icon: Activity, section: "history" },
   { segment: "worlds", label: "Worlds", icon: Layers, section: "worlds" },
   { segment: "players", label: "Players", icon: Users, section: "players" },
-  { segment: "geolocations", label: "Geolocations", icon: Globe, section: "geolocations" },
+  {
+    segment: "geolocations",
+    label: "Geolocations",
+    icon: Globe,
+    section: "geolocations",
+    premiumOnly: true,
+  },
   { segment: "plugins", label: "Plugins", icon: Puzzle, section: "plugins" },
   { segment: "settings", label: "Settings", icon: Settings, manageOnly: true },
   { segment: "access", label: "Access", icon: Share2, manageOnly: true },
@@ -100,11 +109,13 @@ function SubLink({
   label,
   icon: Icon,
   active,
+  locked = false,
 }: {
   href: string;
   label: string;
   icon: typeof LayoutGrid;
   active: boolean;
+  locked?: boolean;
 }) {
   return (
     <Link
@@ -115,6 +126,14 @@ function SubLink({
     >
       <Icon className="h-3.5 w-3.5" />
       {label}
+      {locked && (
+        <Crown
+          className="ml-auto h-3.5 w-3.5 shrink-0 text-amber-400/90"
+          aria-label="Premium feature"
+        >
+          <title>Premium feature</title>
+        </Crown>
+      )}
     </Link>
   );
 }
@@ -189,6 +208,7 @@ export function DashboardSidebar({
                   label={tab.label}
                   icon={tab.icon}
                   active={isActive}
+                  locked={Boolean(tab.premiumOnly && !selectedServer.premium)}
                 />
               );
             })}
@@ -343,6 +363,11 @@ export function MobileNav({
               >
                 <Icon className="h-3.5 w-3.5" />
                 {tab.label}
+                {tab.premiumOnly && !selectedServer.premium && (
+                  <Crown className="h-3 w-3 text-amber-400/90" aria-label="Premium feature">
+                    <title>Premium feature</title>
+                  </Crown>
+                )}
               </Link>
             );
           })}

@@ -6,7 +6,9 @@ import {
   ArrowRight,
   Clock,
   Cpu,
+  Crown,
   Gauge,
+  Globe,
   HardDrive,
   KeyRound,
   Layers,
@@ -16,7 +18,7 @@ import {
   Users,
   Wifi,
 } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { findUserById, isAdmin, isPremium, requireUser } from "@/lib/session";
 import { getServerForUser, isOnline } from "@/lib/servers";
 import {
   canViewSection,
@@ -53,6 +55,8 @@ export default async function ServerDetailPage({
     redirect(serverSectionPath(server.id, landingSection(access)));
   }
   const canManage = access.canManage;
+  const owner = await findUserById(server.user_id);
+  const premium = isAdmin(owner) || isPremium(owner);
 
   const appUrl = await getAppUrl();
   const onlineNow = isOnline(server);
@@ -209,6 +213,15 @@ export default async function ServerDetailPage({
               text="Who is online, where they are and their ping."
             />
           )}
+          {canViewSection(access, "geolocations") && (
+            <QuickLink
+              href={`${base}/geolocations`}
+              icon={Globe}
+              title="Geolocations"
+              text="A world map and country leaderboard of player origins."
+              locked={!premium}
+            />
+          )}
           {canViewSection(access, "plugins") && (
             <QuickLink
               href={`${base}/plugins`}
@@ -302,11 +315,13 @@ function QuickLink({
   icon: Icon,
   title,
   text,
+  locked = false,
 }: {
   href: string;
   icon: typeof Activity;
   title: string;
   text: string;
+  locked?: boolean;
 }) {
   return (
     <Link href={href} className="card card-hover group flex items-start gap-3 p-4">
@@ -316,6 +331,11 @@ function QuickLink({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <p className="text-sm font-medium text-white">{title}</p>
+          {locked && (
+            <Crown className="h-3.5 w-3.5 text-amber-400/90" aria-label="Premium feature">
+              <title>Premium feature</title>
+            </Crown>
+          )}
           <ArrowRight className="h-3.5 w-3.5 text-ink-600 transition-colors group-hover:text-white" />
         </div>
         <p className="mt-0.5 text-xs leading-5 text-ink-500">{text}</p>

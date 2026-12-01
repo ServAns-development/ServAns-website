@@ -62,6 +62,32 @@ export async function findUserById(id: string): Promise<SessionUser | null> {
   };
 }
 
+/** Whether each account has Premium-level access (Premium plan or staff). */
+export async function premiumStatusForUsers(ids: string[]): Promise<Map<string, boolean>> {
+  const unique = Array.from(new Set(ids.filter(Boolean)));
+  const status = new Map<string, boolean>();
+  if (unique.length === 0) {
+    return status;
+  }
+  const db = await getDb();
+  const rows = await db
+    .collection("users")
+    .find(
+      { id: { $in: unique } },
+      { projection: { _id: 0, id: 1, role: 1, plan: 1, premium_until: 1 } },
+    )
+    .toArray();
+  for (const row of rows) {
+    const account = {
+      role: String(row.role),
+      plan: normalizePlan(row.plan),
+      premium_until: Number(row.premium_until) || 0,
+    };
+    status.set(String(row.id), account.role === "admin" || isPremium(account));
+  }
+  return status;
+}
+
 export async function findUserByEmail(
   email: string,
 ): Promise<(SessionUser & { password_hash: string }) | null> {
