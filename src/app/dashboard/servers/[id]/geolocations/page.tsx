@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Globe, MapPin, Trophy } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { findUserById, isAdmin, isPremium, requireUser } from "@/lib/session";
 import { getServerForUser } from "@/lib/servers";
 import { canViewSection, getServerAccess } from "@/lib/server-access";
 import { getServerGeo } from "@/lib/geo";
@@ -9,6 +9,7 @@ import { DEFAULT_THEME_ACCENT, isHexColor } from "@/lib/theme";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerSectionHeader } from "@/components/server-section-header";
 import { GeoMap } from "@/components/geo-map";
+import { PremiumGate } from "@/components/premium-gate";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Geolocations" };
@@ -38,10 +39,38 @@ export default async function ServerGeolocationsPage({
     notFound();
   }
 
-  const geo = await getServerGeo(id);
+  const owner = await findUserById(server.user_id);
+  const premium = isAdmin(owner) || isPremium(owner);
   const accent = isHexColor(server.settings.theme.accentColor)
     ? server.settings.theme.accentColor
     : DEFAULT_THEME_ACCENT;
+  const backHref = canViewSection(access, "overview") ? undefined : "/dashboard/servers";
+  const backLabel = canViewSection(access, "overview") ? undefined : "Servers";
+
+  if (!premium) {
+    return (
+      <div className="space-y-6">
+        <ServerSectionHeader
+          serverId={server.id}
+          serverName={server.name}
+          title="Geolocations"
+          description="Where the players seen on this server connect from."
+          icon={Globe}
+          theme={server.settings.theme}
+          backHref={backHref}
+          backLabel={backLabel}
+        />
+
+        <PremiumGate
+          accent={accent}
+          isOwner={Boolean(access?.isOwner)}
+          description="Geolocations maps where this server's players connect from and ranks every country. It is available when the account that owns this server is on the Premium plan."
+        />
+      </div>
+    );
+  }
+
+  const geo = await getServerGeo(id);
   const top = geo.countries[0];
   const maxCount = Math.max(1, ...geo.countries.map((country) => country.count));
 
