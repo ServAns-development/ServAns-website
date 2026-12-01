@@ -113,8 +113,8 @@ on its next settings refresh (within five minutes). Available settings:
 - **Retention** — raw sample, minute rollup and hour rollup retention for the plugin's local database.
 - **Maintenance** — how often the plugin rolls up samples and applies retention.
 - **Privacy & diagnostics** — opt-in player IP collection and debug logging. When enabled, the plugin
-  sends the current address of each online player; owners and staff see it on the Players tab, and
-  shared accounts never receive it.
+  sends the current address of each online player; anyone with access to the Players or Geolocations
+  tab can see them, and the last address per player is kept for the country map.
 - **Theme** — title, accent color and logo URL. The settings page previews changes live, and the
   saved theme brands the server's dashboard pages and is delivered to the plugin.
 
@@ -128,8 +128,10 @@ the sections they may see:
 - **Overview** — live players, TPS, memory, CPU and uptime.
 - **History** — charts for TPS, players, memory and MSPT over time.
 - **Worlds** — loaded worlds with chunks, entities and players.
-- **Players** — online player names, worlds and ping. Owners and staff also see current IP addresses
-  when the server has enabled player IP storage.
+- **Players** — online player names, worlds, ping and current IPs when the server collects them.
+- **Geolocations** — a theme-coloured world map and country leaderboard built from stored player IPs.
+  Country lookups use `api.country.is` (country code only) and are cached in MongoDB. Map geometry comes
+  from [`@svg-maps/world`](https://github.com/VictorCazanave/svg-maps) under CC BY 4.0.
 - **Plugins** — installed plugins, versions and metadata.
 
 Shared accounts see the server in their own dashboard with a **Shared** badge. They are view-only:

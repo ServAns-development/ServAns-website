@@ -10,6 +10,7 @@
     "promote": "node scripts/promote.mjs"
   },
   "dependencies": {
+    "@svg-maps/world": "^2.0.0",
     "geist": "^1.9.2",
     "lucide-react": "^1.81.0",
     "mongodb": "^6.22.0",

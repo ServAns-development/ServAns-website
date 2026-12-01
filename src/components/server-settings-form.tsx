@@ -202,7 +202,7 @@ export function ServerSettingsForm({
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle
             label="Store player IPs"
-            hint="Send online player addresses to the dashboard. Owners and staff can see them on the Players tab. Off by default."
+            hint="Send online player addresses to the dashboard. Anyone with access to the Players or Geolocations tab can see them. Off by default."
             checked={settings.privacy.storeIps}
             onChange={(checked) =>
               patch((current) => ({

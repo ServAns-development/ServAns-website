@@ -272,6 +272,7 @@ export async function deleteServer(id: string, user: SessionUser): Promise<boole
     db.collection("world_samples").deleteMany({ server_id: id }),
     db.collection("plugins").deleteMany({ server_id: id }),
     db.collection("online_players").deleteMany({ server_id: id }),
+    db.collection("player_locations").deleteMany({ server_id: id }),
   ]);
   return true;
 }
@@ -577,6 +578,34 @@ export async function recordIngest(
       })),
       { ordered: false },
     );
+  }
+
+  // Remember where each distinct player was last seen so the geolocation tab can
+  // keep a country leaderboard after players disconnect. Disabling IP storage
+  // removes the accumulated addresses with the next sample.
+  if (storeIps) {
+    const located = payload.online.filter((player) => player.ip);
+    if (located.length > 0) {
+      await db.collection("player_locations").bulkWrite(
+        located.map((player) => ({
+          updateOne: {
+            filter: { server_id: serverId, uuid: player.uuid },
+            update: {
+              $set: { name: player.name, ip: player.ip, last_seen: now },
+              $setOnInsert: {
+                server_id: serverId,
+                uuid: player.uuid,
+                first_seen: now,
+              },
+            },
+            upsert: true,
+          },
+        })),
+        { ordered: false },
+      );
+    }
+  } else {
+    await db.collection("player_locations").deleteMany({ server_id: serverId });
   }
 
   // Keep storage bounded without doing a full cleanup on every sample.

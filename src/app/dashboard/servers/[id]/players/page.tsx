@@ -24,12 +24,8 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
   }
 
   const detail = await getServerDetail(id, "24h");
-  const showIp = Boolean(access?.isOwner || access?.isAdmin);
   const ipStorage = server.settings.privacy.storeIps;
-  // Shares never receive IPs, even in the serialized page payload.
-  const players = showIp
-    ? detail.players
-    : detail.players.map((player) => ({ ...player, ip: null }));
+  const players = detail.players;
   const worlds = new Set(players.map((player) => player.world)).size;
   const averagePing = players.length
     ? players.reduce((total, player) => total + player.ping, 0) / players.length
@@ -42,7 +38,7 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
         serverId={server.id}
         serverName={server.name}
         title="Players"
-        description="Everyone currently connected, their reported ping and IP when IP storage is enabled."
+        description="Everyone currently connected, their reported ping and IP when available."
         icon={Users}
         theme={server.settings.theme}
         backHref={canViewSection(access, "overview") ? undefined : "/dashboard/servers"}
@@ -55,7 +51,7 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
         <Summary label="Avg ping" value={averagePing === null ? "—" : `${formatNumber(averagePing, 0)} ms`} />
       </div>
 
-      <PlayersList players={players} showIp={showIp} ipStorage={ipStorage} />
+      <PlayersList players={players} ipStorage={ipStorage} />
     </div>
   );
 }

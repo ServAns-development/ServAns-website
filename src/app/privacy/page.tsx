@@ -90,15 +90,23 @@ export default function PrivacyPage() {
         <li>
           <strong>Online players</strong>: Minecraft username, Minecraft UUID, current world, ping, and
           — only if the server owner turns on <em>Store player IPs</em> — the player&apos;s current IP address.
+          The last address seen for each player is kept to build the country map and leaderboard.
         </li>
       </ul>
       <p>
         Player IPs are <strong>off by default</strong>. When a server owner enables IP storage, the plugin
-        includes each currently online player&apos;s address with the latest sample, and the dashboard keeps
-        only that current snapshot (it is replaced on every sample, not kept as history). Those addresses are
-        visible to the server owner and to site staff on the server&apos;s Players tab; other accounts the
-        server is shared with never receive them. Turning the setting off stops future collection and removes
-        the stored addresses with the next sample.
+        includes each currently online player&apos;s address with the latest sample. The dashboard keeps the
+        current snapshot and also remembers the last address seen for each distinct player so the
+        geolocations view can keep a country leaderboard after players disconnect. Addresses are visible to
+        anyone with access to that server&apos;s Players or Geolocations tab, including accounts the server is
+        shared with. Turning the setting off stops future collection and removes the stored addresses and
+        location history with the next sample.
+      </p>
+      <p>
+        The geolocations view resolves addresses to an approximate country using
+        <strong> api.country.is</strong>. Only the country code is requested and returned; no city, ISP or
+        browsing data is involved. Results are cached in the ServAns database so each address is looked up
+        only occasionally, and private-network addresses are not resolved.
       </p>
 
       <h2>What we do not do</h2>

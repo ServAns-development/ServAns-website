@@ -1,5 +1,12 @@
 /** Server sections that can be shared with other accounts. */
-export const SERVER_SECTIONS = ["overview", "history", "worlds", "players", "plugins"] as const;
+export const SERVER_SECTIONS = [
+  "overview",
+  "history",
+  "worlds",
+  "players",
+  "geolocations",
+  "plugins",
+] as const;
 
 export type ServerSection = (typeof SERVER_SECTIONS)[number];
 
@@ -21,7 +28,11 @@ export const SERVER_SECTION_INFO: Record<
   },
   players: {
     label: "Players",
-    description: "Online player names, worlds, ping and, for owners and staff, IPs.",
+    description: "Online player names, worlds, ping and IPs.",
+  },
+  geolocations: {
+    label: "Geolocations",
+    description: "A world map and country leaderboard of where players connect from.",
   },
   plugins: {
     label: "Plugins",

@@ -35,18 +35,16 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
 
 export function PlayersList({
   players,
-  showIp = false,
   ipStorage = false,
 }: {
   players: OnlinePlayerRecord[];
-  showIp?: boolean;
   ipStorage?: boolean;
 }) {
   if (players.length === 0) {
     return <EmptyRow text="Nobody is online right now." />;
   }
 
-  const anyIp = showIp && players.some((player) => player.ip);
+  const anyIp = players.some((player) => player.ip);
 
   return (
     <div className="space-y-2">
@@ -60,7 +58,7 @@ export function PlayersList({
               <p className="truncate text-sm text-ink-100">{player.name}</p>
               <p className="truncate text-[11px] text-ink-500">
                 {player.world}
-                {showIp && player.ip && (
+                {player.ip && (
                   <>
                     {" · "}
                     <span className="font-mono text-ink-400">{player.ip}</span>
@@ -72,7 +70,7 @@ export function PlayersList({
           </div>
         ))}
       </div>
-      {showIp && !anyIp && (
+      {!anyIp && (
         <p className="px-1 text-[11px] leading-5 text-ink-500">
           {ipStorage
             ? "No IPs reported yet. Addresses appear once the plugin has loaded the updated setting and sends its next sample."
