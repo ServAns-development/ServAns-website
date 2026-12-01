@@ -33,25 +33,52 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
   );
 }
 
-export function PlayersList({ players }: { players: OnlinePlayerRecord[] }) {
+export function PlayersList({
+  players,
+  showIp = false,
+  ipStorage = false,
+}: {
+  players: OnlinePlayerRecord[];
+  showIp?: boolean;
+  ipStorage?: boolean;
+}) {
   if (players.length === 0) {
     return <EmptyRow text="Nobody is online right now." />;
   }
 
+  const anyIp = showIp && players.some((player) => player.ip);
+
   return (
-    <div className="card divide-y divide-white/[0.05] overflow-hidden">
-      {players.map((player) => (
-        <div key={player.uuid || player.name} className="flex items-center gap-3 px-4 py-2.5">
-          <div className="grid h-6 w-6 place-items-center rounded bg-white/[0.07] text-[10px] font-semibold text-ink-200">
-            {player.name.slice(0, 1).toUpperCase()}
+    <div className="space-y-2">
+      <div className="card divide-y divide-white/[0.05] overflow-hidden">
+        {players.map((player) => (
+          <div key={player.uuid || player.name} className="flex items-center gap-3 px-4 py-2.5">
+            <div className="grid h-6 w-6 place-items-center rounded bg-white/[0.07] text-[10px] font-semibold text-ink-200">
+              {player.name.slice(0, 1).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm text-ink-100">{player.name}</p>
+              <p className="truncate text-[11px] text-ink-500">
+                {player.world}
+                {showIp && player.ip && (
+                  <>
+                    {" · "}
+                    <span className="font-mono text-ink-400">{player.ip}</span>
+                  </>
+                )}
+              </p>
+            </div>
+            <span className="font-mono text-[11px] text-ink-400">{player.ping} ms</span>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-ink-100">{player.name}</p>
-            <p className="truncate text-[11px] text-ink-500">{player.world}</p>
-          </div>
-          <span className="font-mono text-[11px] text-ink-400">{player.ping} ms</span>
-        </div>
-      ))}
+        ))}
+      </div>
+      {showIp && !anyIp && (
+        <p className="px-1 text-[11px] leading-5 text-ink-500">
+          {ipStorage
+            ? "No IPs reported yet. Addresses appear once the plugin has loaded the updated setting and sends its next sample."
+            : "IP storage is off. Turn on Store player IPs in this server's settings to collect addresses."}
+        </p>
+      )}
     </div>
   );
 }

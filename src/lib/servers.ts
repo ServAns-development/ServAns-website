@@ -67,6 +67,8 @@ export type OnlinePlayerRecord = {
   name: string;
   world: string;
   ping: number;
+  /** Raw address, only stored when the server enables privacy.storeIps. */
+  ip: string | null;
 };
 
 export type HistoryPoint = {
@@ -486,6 +488,7 @@ export async function recordIngest(
   serverId: string,
   payload: IngestPayload,
   retentionDays = DEFAULT_SERVER_SETTINGS.retention.rawDays,
+  storeIps = false,
 ): Promise<void> {
   const db = await getDb();
   const now = payload.timestamp;
@@ -568,6 +571,8 @@ export async function recordIngest(
         name: player.name,
         world: player.world,
         ping: player.ping,
+        // Only persist an address when the server has opted in to IP storage.
+        ...(storeIps && player.ip ? { ip: player.ip } : {}),
         updated_at: now,
       })),
       { ordered: false },
@@ -648,7 +653,7 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
       .toArray(),
     db
       .collection("online_players")
-      .find({ server_id: serverId }, { projection: { _id: 0, uuid: 1, name: 1, world: 1, ping: 1 } })
+      .find({ server_id: serverId }, { projection: { _id: 0, uuid: 1, name: 1, world: 1, ping: 1, ip: 1 } })
       .sort({ name: 1 })
       .collation({ locale: "en", strength: 2 })
       .toArray(),
@@ -675,6 +680,7 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
       name: String(player.name),
       world: String(player.world),
       ping: Number(player.ping),
+      ip: typeof player.ip === "string" && player.ip ? player.ip : null,
     })) as OnlinePlayerRecord[],
     sampleCount,
   };

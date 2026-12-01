@@ -21,7 +21,7 @@ export const SERVER_SECTION_INFO: Record<
   },
   players: {
     label: "Players",
-    description: "Online player names, worlds and ping.",
+    description: "Online player names, worlds, ping and, for owners and staff, IPs.",
   },
   plugins: {
     label: "Plugins",

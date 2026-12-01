@@ -24,9 +24,15 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
   }
 
   const detail = await getServerDetail(id, "24h");
-  const worlds = new Set(detail.players.map((player) => player.world)).size;
-  const averagePing = detail.players.length
-    ? detail.players.reduce((total, player) => total + player.ping, 0) / detail.players.length
+  const showIp = Boolean(access?.isOwner || access?.isAdmin);
+  const ipStorage = server.settings.privacy.storeIps;
+  // Shares never receive IPs, even in the serialized page payload.
+  const players = showIp
+    ? detail.players
+    : detail.players.map((player) => ({ ...player, ip: null }));
+  const worlds = new Set(players.map((player) => player.world)).size;
+  const averagePing = players.length
+    ? players.reduce((total, player) => total + player.ping, 0) / players.length
     : null;
 
   return (
@@ -36,7 +42,7 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
         serverId={server.id}
         serverName={server.name}
         title="Players"
-        description="Everyone currently connected and their reported ping."
+        description="Everyone currently connected, their reported ping and IP when IP storage is enabled."
         icon={Users}
         theme={server.settings.theme}
         backHref={canViewSection(access, "overview") ? undefined : "/dashboard/servers"}
@@ -44,12 +50,12 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Summary label="Online" value={formatInt(detail.players.length)} />
+        <Summary label="Online" value={formatInt(players.length)} />
         <Summary label="Worlds" value={formatInt(worlds)} />
         <Summary label="Avg ping" value={averagePing === null ? "—" : `${formatNumber(averagePing, 0)} ms`} />
       </div>
 
-      <PlayersList players={detail.players} />
+      <PlayersList players={players} showIp={showIp} ipStorage={ipStorage} />
     </div>
   );
 }

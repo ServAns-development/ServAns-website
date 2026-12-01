@@ -202,7 +202,7 @@ export function ServerSettingsForm({
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle
             label="Store player IPs"
-            hint="Reserved for a future release. No IPs are stored today."
+            hint="Send online player addresses to the dashboard. Owners and staff can see them on the Players tab. Off by default."
             checked={settings.privacy.storeIps}
             onChange={(checked) =>
               patch((current) => ({

@@ -88,13 +88,17 @@ export default function PrivacyPage() {
           plugins.
         </li>
         <li>
-          <strong>Online players</strong>: Minecraft username, Minecraft UUID, current world and ping.
+          <strong>Online players</strong>: Minecraft username, Minecraft UUID, current world, ping, and
+          — only if the server owner turns on <em>Store player IPs</em> — the player&apos;s current IP address.
         </li>
       </ul>
       <p>
-        The dashboard does <strong>not</strong> receive or store player IP addresses. The plugin has a
-        privacy setting for storing player IPs, but that setting is only stored on the dashboard and synced to
-        your plugin; any IP storage it controls happens on your own Minecraft server, not here.
+        Player IPs are <strong>off by default</strong>. When a server owner enables IP storage, the plugin
+        includes each currently online player&apos;s address with the latest sample, and the dashboard keeps
+        only that current snapshot (it is replaced on every sample, not kept as history). Those addresses are
+        visible to the server owner and to site staff on the server&apos;s Players tab; other accounts the
+        server is shared with never receive them. Turning the setting off stops future collection and removes
+        the stored addresses with the next sample.
       </p>
 
       <h2>What we do not do</h2>

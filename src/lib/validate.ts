@@ -1,4 +1,5 @@
 import type { IngestPayload, OnlinePlayerRecord, PluginRecord, WorldRecord } from "./servers";
+import { isIP } from "node:net";
 
 type UnknownObject = Record<string, unknown>;
 
@@ -71,7 +72,21 @@ function parseOnline(value: unknown): OnlinePlayerRecord {
     name: shortText(item.name, 32) || "unknown",
     world: shortText(item.world, 128) || "world",
     ping: integer(item.ping, 0, 0, 1_000_000),
+    ip: parseIp(item.ip),
   };
+}
+
+/** Accepts a bare IPv4/IPv6 address; rejects ports, hostnames and garbage. */
+function parseIp(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const text = value.trim();
+  if (!text || text.length > 45) {
+    return null;
+  }
+  const family = isIP(text);
+  return family === 4 || family === 6 ? text : null;
 }
 
 function isObject(value: unknown): value is UnknownObject {

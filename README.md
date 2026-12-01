@@ -112,7 +112,9 @@ on its next settings refresh (within five minutes). Available settings:
 - **Collection** — sample interval, world stats, online players, plugin inventory and plugin scan interval.
 - **Retention** — raw sample, minute rollup and hour rollup retention for the plugin's local database.
 - **Maintenance** — how often the plugin rolls up samples and applies retention.
-- **Privacy & diagnostics** — player IP storage flag and debug logging.
+- **Privacy & diagnostics** — opt-in player IP collection and debug logging. When enabled, the plugin
+  sends the current address of each online player; owners and staff see it on the Players tab, and
+  shared accounts never receive it.
 - **Theme** — title, accent color and logo URL. The settings page previews changes live, and the
   saved theme brands the server's dashboard pages and is delivered to the plugin.
 
@@ -126,7 +128,8 @@ the sections they may see:
 - **Overview** — live players, TPS, memory, CPU and uptime.
 - **History** — charts for TPS, players, memory and MSPT over time.
 - **Worlds** — loaded worlds with chunks, entities and players.
-- **Players** — online player names, worlds and ping.
+- **Players** — online player names, worlds and ping. Owners and staff also see current IP addresses
+  when the server has enabled player IP storage.
 - **Plugins** — installed plugins, versions and metadata.
 
 Shared accounts see the server in their own dashboard with a **Shared** badge. They are view-only:
