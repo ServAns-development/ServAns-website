@@ -11,8 +11,8 @@ import { countryName } from "./countries";
  */
 const SUCCESS_TTL = 30 * 24 * 60 * 60 * 1000;
 const FAILURE_TTL = 24 * 60 * 60 * 1000;
-const MAX_LOOKUPS_PER_PAGE = 40;
-const LOOKUP_TIMEOUT_MS = 4_000;
+const MAX_LOOKUPS_PER_PAGE = 25;
+const LOOKUP_TIMEOUT_MS = 3_000;
 const LOOKUP_CONCURRENCY = 5;
 
 export type IpCountry = {

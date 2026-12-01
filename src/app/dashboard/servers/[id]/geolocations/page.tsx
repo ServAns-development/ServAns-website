@@ -92,9 +92,10 @@ export default async function ServerGeolocationsPage({
           </p>
         )}
         <p className="mt-3 text-[11px] leading-5 text-ink-500">
-          Locations are approximate and resolved by country only from stored player IPs. Players connected
-          from private networks or addresses the lookup service cannot resolve are counted as unresolved.
-          Map geometry from <span className="text-ink-400">@svg-maps/world</span> (CC BY 4.0).
+          Locations are approximate and resolved by country only from stored player IPs. New addresses are
+          looked up a few at a time and cached, so remaining ones fill in on later refreshes. Players
+          connected from private networks or addresses the lookup service cannot resolve count as
+          unresolved. Map geometry from <span className="text-ink-400">@svg-maps/world</span> (CC BY 4.0).
         </p>
       </section>
 
