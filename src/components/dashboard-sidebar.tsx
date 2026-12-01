@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Fragment, useState } from "react";
 import {
   Activity,
+  ChevronDown,
   Crown,
   Gauge,
   Globe,
@@ -13,11 +15,14 @@ import {
   Megaphone,
   Plus,
   Puzzle,
+  Repeat,
   Server,
   Settings,
   Share2,
   Shield,
   Sparkles,
+  TrendingUp,
+  UserPlus,
   Users,
 } from "lucide-react";
 import type { ServerSection } from "@/lib/server-access";
@@ -71,6 +76,17 @@ const SERVER_TABS: Array<{
   { segment: "access", label: "Access", icon: Share2, manageOnly: true },
 ];
 
+const PLAYER_SUBTABS: Array<{
+  segment: string;
+  label: string;
+  premiumOnly?: boolean;
+}> = [
+  { segment: "", label: "Online" },
+  { segment: "growth", label: "Growth" },
+  { segment: "retention", label: "Retention" },
+  { segment: "alts", label: "Alt accounts", premiumOnly: true },
+];
+
 function visibleServerTabs(server: SidebarServer) {
   return SERVER_TABS.filter((tab) => {
     if (tab.manageOnly) {
@@ -110,31 +126,51 @@ function SubLink({
   icon: Icon,
   active,
   locked = false,
+  expandable = false,
+  expanded = false,
+  onToggle,
 }: {
   href: string;
   label: string;
   icon: typeof LayoutGrid;
   active: boolean;
   locked?: boolean;
+  expandable?: boolean;
+  expanded?: boolean;
+  onToggle?: () => void;
 }) {
   return (
-    <Link
-      href={href}
-      className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors ${
+    <div
+      className={`flex items-center rounded-md transition-colors ${
         active ? "bg-white/[0.07] text-white" : "text-ink-400 hover:bg-white/[0.04] hover:text-white"
       }`}
     >
-      <Icon className="h-3.5 w-3.5" />
-      {label}
-      {locked && (
-        <Crown
-          className="ml-auto h-3.5 w-3.5 shrink-0 text-amber-400/90"
-          aria-label="Premium feature"
+      <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-[13px]">
+        <Icon className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">{label}</span>
+        {locked && (
+          <Crown
+            className="ml-auto h-3.5 w-3.5 shrink-0 text-amber-400/90"
+            aria-label="Premium feature"
+          >
+            <title>Premium feature</title>
+          </Crown>
+        )}
+      </Link>
+      {expandable && (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={expanded ? "Collapse player views" : "Expand player views"}
+          aria-expanded={expanded}
+          className="mr-1 grid h-6 w-6 shrink-0 place-items-center rounded text-ink-500 hover:bg-white/10 hover:text-white"
         >
-          <title>Premium feature</title>
-        </Crown>
+          <ChevronDown
+            className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`}
+          />
+        </button>
       )}
-    </Link>
+    </div>
   );
 }
 
@@ -158,6 +194,12 @@ export function DashboardSidebar({
   const unlimited = isAdmin || isPremium;
   const selectedServer = findSelectedServer(servers, pathname);
   const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
+  const [playersOpen, setPlayersOpen] = useState<boolean | null>(null);
+  const playersBase = selectedServer ? serverTabHref(selectedServer.id, "players") : "";
+  const onPlayersRoute = Boolean(
+    selectedServer && (pathname === playersBase || pathname.startsWith(`${playersBase}/`)),
+  );
+  const playersExpanded = playersOpen ?? onPlayersRoute;
 
   function active(href: string) {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -201,15 +243,49 @@ export function DashboardSidebar({
             {visibleServerTabs(selectedServer).map((tab) => {
               const href = serverTabHref(selectedServer.id, tab.segment);
               const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
+              const isPlayers = tab.segment === "players";
               return (
-                <SubLink
-                  key={tab.segment || "overview"}
-                  href={href}
-                  label={tab.label}
-                  icon={tab.icon}
-                  active={isActive}
-                  locked={Boolean(tab.premiumOnly && !selectedServer.premium)}
-                />
+                <Fragment key={tab.segment || "overview"}>
+                  <SubLink
+                    href={href}
+                    label={tab.label}
+                    icon={tab.icon}
+                    active={isActive}
+                    locked={Boolean(tab.premiumOnly && !selectedServer.premium)}
+                    expandable={isPlayers}
+                    expanded={isPlayers && playersExpanded}
+                    onToggle={() => setPlayersOpen(!playersExpanded)}
+                  />
+                  {isPlayers && playersExpanded && (
+                    <div className="ml-3 space-y-0.5 border-l border-white/[0.06] pl-2">
+                      {PLAYER_SUBTABS.map((sub) => {
+                        const subHref = sub.segment ? `${href}/${sub.segment}` : href;
+                        const subActive =
+                          sub.segment === ""
+                            ? pathname === subHref
+                            : pathname.startsWith(subHref);
+                        const SubIcon =
+                          sub.segment === ""
+                            ? Users
+                            : sub.segment === "growth"
+                              ? TrendingUp
+                              : sub.segment === "retention"
+                                ? Repeat
+                                : UserPlus;
+                        return (
+                          <SubLink
+                            key={sub.segment || "online"}
+                            href={subHref}
+                            label={sub.label}
+                            icon={SubIcon}
+                            active={subActive}
+                            locked={Boolean(sub.premiumOnly && !selectedServer.premium)}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </Fragment>
               );
             })}
           </div>
@@ -373,6 +449,35 @@ export function MobileNav({
           })}
         </nav>
       )}
+
+      {selectedServer &&
+        (pathname === serverTabHref(selectedServer.id, "players") ||
+          pathname.startsWith(`${serverTabHref(selectedServer.id, "players")}/`)) && (
+          <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2 pl-6">
+            {PLAYER_SUBTABS.map((sub) => {
+              const base = serverTabHref(selectedServer.id, "players");
+              const href = sub.segment ? `${base}/${sub.segment}` : base;
+              const isActive =
+                sub.segment === "" ? pathname === href : pathname.startsWith(href);
+              return (
+                <Link
+                  key={sub.segment || "online"}
+                  href={href}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] ${
+                    isActive ? "bg-white/[0.08] text-white" : "text-ink-400"
+                  }`}
+                >
+                  {sub.label}
+                  {sub.premiumOnly && !selectedServer.premium && (
+                    <Crown className="h-3 w-3 text-amber-400/90" aria-label="Premium feature">
+                      <title>Premium feature</title>
+                    </Crown>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
       {adminActive && (
         <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">

@@ -90,17 +90,25 @@ export default function PrivacyPage() {
         <li>
           <strong>Online players</strong>: Minecraft username, Minecraft UUID, current world, ping, and
           — only if the server owner turns on <em>Store player IPs</em> — the player&apos;s current IP address.
-          The last address seen for each player is kept to build the country map and leaderboard.
+          The last address seen for each player is kept to build the country map, leaderboard and alt-account
+          view.
+        </li>
+        <li>
+          <strong>Player history</strong>: the first and last time each player was seen on the server, plus
+          which days they were online. This powers new-versus-returning and retention statistics and works
+          whether or not IP storage is enabled.
         </li>
       </ul>
       <p>
         Player IPs are <strong>off by default</strong>. When a server owner enables IP storage, the plugin
         includes each currently online player&apos;s address with the latest sample. The dashboard keeps the
         current snapshot and also remembers the last address seen for each distinct player so the
-        geolocations view can keep a country leaderboard after players disconnect. Addresses are visible to
-        anyone with access to that server&apos;s Players or Geolocations tab, including accounts the server is
-        shared with. Turning the setting off stops future collection and removes the stored addresses and
-        location history with the next sample.
+        geolocations view can keep a country leaderboard after players disconnect, and so premium servers can
+        group players who share an address in the alt-accounts view. Addresses are visible to anyone with
+        access to that server&apos;s Players or Geolocations tab, including accounts the server is shared
+        with. Turning the setting off stops future collection and removes the stored addresses and location
+        history with the next sample. Player identity and daily presence history is kept until the server is
+        deleted.
       </p>
       <p>
         The geolocations view resolves addresses to an approximate country using

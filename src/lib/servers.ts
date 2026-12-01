@@ -1,4 +1,5 @@
 import { getDb } from "./db";
+import { dayKey } from "./player-insights";
 import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
 import {
   findUserById,
@@ -273,6 +274,8 @@ export async function deleteServer(id: string, user: SessionUser): Promise<boole
     db.collection("plugins").deleteMany({ server_id: id }),
     db.collection("online_players").deleteMany({ server_id: id }),
     db.collection("player_locations").deleteMany({ server_id: id }),
+    db.collection("players").deleteMany({ server_id: id }),
+    db.collection("player_days").deleteMany({ server_id: id }),
   ]);
   return true;
 }
@@ -563,8 +566,7 @@ export async function recordIngest(
     }
   }
 
-  await db.collection("online_players").deleteMany({ server_id: serverId });
-  if (payload.online.length > 0) {
+  await db.collection("online_players").deleteMany({ server_id: serverId });  if (payload.online.length > 0) {
     await db.collection("online_players").insertMany(
       payload.online.map((player) => ({
         server_id: serverId,
@@ -575,6 +577,43 @@ export async function recordIngest(
         // Only persist an address when the server has opted in to IP storage.
         ...(storeIps && player.ip ? { ip: player.ip } : {}),
         updated_at: now,
+      })),
+      { ordered: false },
+    );
+  }
+
+  // Track player identity and daily presence even when IP storage is off. This
+  // powers the new-vs-returning and retention views without extra plugin data.
+  if (payload.online.length > 0) {
+    const today = dayKey(now);
+    await db.collection("players").bulkWrite(
+      payload.online.map((player) => ({
+        updateOne: {
+          filter: { server_id: serverId, uuid: player.uuid },
+          update: {
+            $set: { name: player.name, last_seen: now },
+            $setOnInsert: {
+              server_id: serverId,
+              uuid: player.uuid,
+              first_seen: now,
+              first_day: today,
+            },
+          },
+          upsert: true,
+        },
+      })),
+      { ordered: false },
+    );
+    await db.collection("player_days").bulkWrite(
+      payload.online.map((player) => ({
+        updateOne: {
+          filter: { server_id: serverId, uuid: player.uuid, day: today },
+          update: {
+            $set: { name: player.name, last_seen: now },
+            $setOnInsert: { server_id: serverId, uuid: player.uuid, day: today },
+          },
+          upsert: true,
+        },
       })),
       { ordered: false },
     );
