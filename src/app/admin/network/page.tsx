@@ -3,6 +3,8 @@ import { ArrowUpRight, Globe2, MapPin, Network, Server, Users } from "lucide-rea
 import { requireAdmin } from "@/lib/session";
 import { getNetworkOrigins } from "@/lib/network-insights";
 import { formatDateTime, formatInt, timeAgo } from "@/lib/format";
+import { DEFAULT_THEME_ACCENT } from "@/lib/theme";
+import { AdminNetworkMap } from "@/components/admin-network-map";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Network origins" };
@@ -85,6 +87,36 @@ export default async function AdminNetworkPage() {
         </div>
       ) : (
         <>
+          <section className="card p-4 sm:p-5">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="flex items-center gap-1.5 text-sm font-medium text-white">
+                <Globe2 className="h-3.5 w-3.5" /> Server origins map
+              </h2>
+              <p className="text-[11px] text-ink-500">
+                Hover a country · scroll to zoom · drag to pan
+              </p>
+            </div>
+            <AdminNetworkMap
+              aggregate={network.countries.map((country) => ({
+                code: country.code,
+                name: country.name,
+                players: country.players,
+              }))}
+              servers={network.servers.map((server) => ({
+                id: server.id,
+                name: server.name,
+                online: server.online,
+                countries: server.countries.map((country) => ({
+                  code: country.code,
+                  name: country.name,
+                  players: country.players,
+                })),
+              }))}
+              accent={DEFAULT_THEME_ACCENT}
+              totalPlayers={network.totals.players}
+            />
+          </section>
+
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <section className="card overflow-hidden">
               <div className="border-b border-white/[0.06] px-5 py-4">

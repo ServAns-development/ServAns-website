@@ -366,7 +366,7 @@ export async function getServerOrigins(serverId: string): Promise<ServerOrigins>
     .slice(0, 10);
 
   return {
-    countries: countries.slice(0, 10),
+    countries,
     ips,
     locatedPlayers: globalPlayers.size,
     distinctIps: globalIps.size,

@@ -1,6 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import worldMap from "@svg-maps/world";
 import { accentRgba, isHexColor, DEFAULT_THEME_ACCENT } from "@/lib/theme";
 
@@ -20,6 +28,26 @@ type Hover = {
   y: number;
 };
 
+type ViewBox = { x: number; y: number; w: number; h: number };
+
+function parseViewBox(value: string): ViewBox {
+  const [x, y, w, h] = value.split(/[\s,]+/).map(Number);
+  return { x, y, w, h };
+}
+
+const BASE = parseViewBox(worldMap.viewBox);
+const MAX_ZOOM = 12;
+
+/** Keeps the visible box inside the map and preserves its aspect ratio. */
+function clampView(view: ViewBox): ViewBox {
+  const ratio = BASE.h / BASE.w;
+  const w = Math.min(BASE.w, Math.max(BASE.w / MAX_ZOOM, view.w));
+  const h = w * ratio;
+  const x = Math.min(BASE.x + BASE.w - w, Math.max(BASE.x, view.x));
+  const y = Math.min(BASE.y + BASE.h - h, Math.max(BASE.y, view.y));
+  return { x, y, w, h };
+}
+
 export function GeoMap({
   countries,
   accent,
@@ -30,7 +58,11 @@ export function GeoMap({
   total: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragRef = useRef<{ px: number; py: number; view: ViewBox } | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
+  const [view, setView] = useState<ViewBox>(BASE);
+  const [dragging, setDragging] = useState(false);
   const color = isHexColor(accent) ? accent : DEFAULT_THEME_ACCENT;
 
   const byCode = useMemo(
@@ -38,12 +70,53 @@ export function GeoMap({
     [countries],
   );
   const max = Math.max(1, ...countries.map((country) => country.count));
+  const zoomed = view.w < BASE.w - 0.001;
 
-  function show(
-    event: MouseEvent<SVGPathElement>,
-    id: string,
-    fallbackName: string,
-  ) {
+  // Zoom around the pointer. Registered natively so preventDefault works and
+  // the page does not scroll while the map is under the cursor.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) {
+      return;
+    }
+    function onWheel(event: WheelEvent) {
+      event.preventDefault();
+      const rect = svg!.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return;
+      }
+      const px = (event.clientX - rect.left) / rect.width;
+      const py = (event.clientY - rect.top) / rect.height;
+      const factor = event.deltaY < 0 ? 0.82 : 1 / 0.82;
+      setView((previous) => {
+        const w = previous.w * factor;
+        const h = previous.h * factor;
+        return clampView({
+          x: previous.x + px * (previous.w - w),
+          y: previous.y + py * (previous.h - h),
+          w,
+          h,
+        });
+      });
+    }
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const zoomBy = useCallback((factor: number) => {
+    setView((previous) => {
+      const w = previous.w * factor;
+      const h = previous.h * factor;
+      const cx = previous.x + previous.w / 2;
+      const cy = previous.y + previous.h / 2;
+      return clampView({ x: cx - w / 2, y: cy - h / 2, w, h });
+    });
+  }, []);
+
+  function show(event: MouseEvent<SVGPathElement>, id: string, fallbackName: string) {
+    if (dragRef.current) {
+      return;
+    }
     const container = containerRef.current;
     if (!container) {
       return;
@@ -62,13 +135,55 @@ export function GeoMap({
     });
   }
 
+  function startDrag(event: ReactPointerEvent<SVGSVGElement>) {
+    if (event.button !== 0) {
+      return;
+    }
+    dragRef.current = { px: event.clientX, py: event.clientY, view };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setHover(null);
+    setDragging(true);
+  }
+
+  function moveDrag(event: ReactPointerEvent<SVGSVGElement>) {
+    const drag = dragRef.current;
+    const svg = svgRef.current;
+    if (!drag || !svg) {
+      return;
+    }
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      return;
+    }
+    const dx = ((event.clientX - drag.px) * drag.view.w) / rect.width;
+    const dy = ((event.clientY - drag.py) * drag.view.h) / rect.height;
+    setView(clampView({ ...drag.view, x: drag.view.x - dx, y: drag.view.y - dy }));
+  }
+
+  function endDrag(event: ReactPointerEvent<SVGSVGElement>) {
+    if (!dragRef.current) {
+      return;
+    }
+    dragRef.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
   return (
     <div ref={containerRef} className="relative">
       <svg
-        viewBox={worldMap.viewBox}
+        ref={svgRef}
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
         role="img"
         aria-label="World map of player locations"
-        className="h-auto w-full"
+        className={`h-auto w-full select-none ${dragging ? "cursor-grabbing" : zoomed ? "cursor-grab" : "cursor-default"}`}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
       >
         {worldMap.locations.map((location) => {
           const country = byCode.get(location.id);
@@ -79,7 +194,7 @@ export function GeoMap({
             <path
               key={location.id}
               d={location.path}
-              className="cursor-pointer transition-[fill,stroke] duration-150"
+              className="transition-[fill,stroke] duration-150"
               style={{
                 fill: active ? accentRgba(color, intensity) : "rgba(255,255,255,0.045)",
                 stroke: hovered
@@ -88,6 +203,7 @@ export function GeoMap({
                     ? accentRgba(color, 0.8)
                     : "rgba(255,255,255,0.08)",
                 strokeWidth: hovered ? 1.2 : 0.5,
+                cursor: dragRef.current ? "grabbing" : "pointer",
               }}
               onMouseEnter={(event) => show(event, location.id, location.name)}
               onMouseMove={(event) => show(event, location.id, location.name)}
@@ -100,6 +216,38 @@ export function GeoMap({
           );
         })}
       </svg>
+
+      <div className="absolute right-2 top-2 z-10 flex flex-col overflow-hidden rounded-md border border-white/10 bg-ink-900/85 shadow-lg backdrop-blur">
+        <button
+          type="button"
+          aria-label="Zoom in"
+          className="grid h-7 w-7 place-items-center text-sm text-ink-300 transition-colors hover:bg-white/10 hover:text-white"
+          onClick={() => zoomBy(0.75)}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          className="grid h-7 w-7 place-items-center border-t border-white/[0.07] text-sm text-ink-300 transition-colors hover:bg-white/10 hover:text-white"
+          onClick={() => zoomBy(1 / 0.75)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Reset zoom"
+          className="grid h-7 w-7 place-items-center border-t border-white/[0.07] text-[10px] text-ink-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+          onClick={() => setView(BASE)}
+          disabled={!zoomed}
+        >
+          ⟲
+        </button>
+      </div>
+
+      <p className="pointer-events-none absolute bottom-1.5 left-2 z-10 rounded bg-ink-900/70 px-1.5 py-0.5 text-[10px] text-ink-500 backdrop-blur">
+        Scroll to zoom · drag to pan
+      </p>
 
       {hover && (
         <div

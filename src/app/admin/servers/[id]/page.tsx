@@ -6,7 +6,9 @@ import { getRecentSamples, getServer, isOnline, listAllUsers } from "@/lib/serve
 import { getServerOrigins } from "@/lib/network-insights";
 import { formatBytes, formatDateTime, formatInt, formatNumber, timeAgo } from "@/lib/format";
 import { getAppUrl } from "@/lib/url";
+import { DEFAULT_THEME_ACCENT } from "@/lib/theme";
 import { AdminServerManage } from "@/components/admin-server-manage";
+import { GeoMap } from "@/components/geo-map";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Server management" };
@@ -114,31 +116,45 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
                 <strong className="text-ink-300">Store player IPs</strong>.
               </p>
             ) : (
-              <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
-                {origins.countries.slice(0, 5).map((country) => (
-                  <div key={country.code} className="flex items-center gap-3">
-                    <span className="w-5 shrink-0 font-mono text-[10px] text-ink-600">
-                      {country.code}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate text-xs text-ink-200">{country.name}</p>
-                        <p className="font-mono text-[11px] text-ink-300">
-                          {formatInt(country.players)}
-                        </p>
-                      </div>
-                      <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/[0.05]">
-                        <div
-                          className="h-full rounded-full bg-accent/70"
-                          style={{
-                            width: `${Math.max(4, (country.players / maxOrigin) * 100)}%`,
-                          }}
-                        />
+              <>
+                <div className="mt-4 rounded-lg border border-white/[0.06] bg-[#0b0f14]/60 p-1 sm:p-2">
+                  <GeoMap
+                    countries={origins.countries.map((country) => ({
+                      code: country.code,
+                      name: country.name,
+                      count: country.players,
+                      players: [],
+                    }))}
+                    accent={DEFAULT_THEME_ACCENT}
+                    total={origins.locatedPlayers}
+                  />
+                </div>
+                <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
+                  {origins.countries.slice(0, 5).map((country) => (
+                    <div key={country.code} className="flex items-center gap-3">
+                      <span className="w-5 shrink-0 font-mono text-[10px] text-ink-600">
+                        {country.code}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="truncate text-xs text-ink-200">{country.name}</p>
+                          <p className="font-mono text-[11px] text-ink-300">
+                            {formatInt(country.players)}
+                          </p>
+                        </div>
+                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/[0.05]">
+                          <div
+                            className="h-full rounded-full bg-accent/70"
+                            style={{
+                              width: `${Math.max(4, (country.players / maxOrigin) * 100)}%`,
+                            }}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
 
