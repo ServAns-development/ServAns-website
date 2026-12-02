@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KeyPanel } from "./key-panel";
+import { InstallPluginCard } from "./install-plugin-card";
 
 type CreatedServer = {
   id: string;
@@ -57,10 +58,16 @@ export function CreateServerForm({ appUrl, limit }: { appUrl: string; limit: num
             Server created
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-white">{created.name}</h1>
-          <p className="mt-1 text-sm text-ink-400">Connect the plugin with the key below.</p>
+          <p className="mt-1 text-sm text-ink-400">
+            Download the plugin, then connect it with the key below.
+          </p>
         </div>
 
+        <InstallPluginCard />
+
         <div className="card p-5 sm:p-6">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-500">Step 2</p>
+          <h2 className="mt-0.5 mb-4 text-base font-semibold text-white">Connect it with your key</h2>
           <KeyPanel apiKey={apiKey} appUrl={appUrl} />
         </div>
 

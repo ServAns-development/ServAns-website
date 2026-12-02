@@ -90,8 +90,11 @@ npm run promote -- you@example.com
 ## Connecting a Minecraft server
 
 1. Sign in and open **Add server**.
-2. Copy the generated key and config block.
-3. Put it in `plugins/ServAns/config.yml`:
+2. Download the latest plugin from
+   [GitHub releases](https://github.com/ServAns-development/ServAns/releases) and put the jar in the
+   server's `plugins` folder.
+3. Copy the generated key and config block.
+4. Put it in `plugins/ServAns/config.yml`:
 
 ```yaml
 cloud:
@@ -101,8 +104,8 @@ cloud:
   timeout-seconds: 10
 ```
 
-4. Restart the Minecraft server.
-5. Samples appear within about a minute.
+5. Restart the Minecraft server.
+6. Samples appear within about a minute.
 
 The plugin sends samples to `POST /api/ingest` with `Authorization: Bearer <key>`.
 It fetches settings from `GET /api/plugin/settings` with the same header, at startup and
