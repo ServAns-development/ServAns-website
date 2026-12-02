@@ -1,13 +1,19 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
+import { safeNextPath } from "@/lib/next-path";
 import { AuthForm } from "@/components/auth-form";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Create account" };
 
-export default async function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const params = await searchParams;
   if (await getCurrentUser()) {
-    redirect("/dashboard");
+    redirect(safeNextPath(params.next) ?? "/dashboard");
   }
-  return <AuthForm mode="register" />;
+  return <AuthForm mode="register" next={params.next} />;
 }

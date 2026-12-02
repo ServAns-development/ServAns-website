@@ -124,6 +124,13 @@ export default function PrivacyPage() {
         server setting, is only used while the owning account is on Premium, and can be removed at any time.
       </p>
 
+      <p>
+        Server owners can share a server through an <strong>invite link</strong>. We store the sections the
+        link grants, who created it, its creation and expiry time, and which account accepted it. Only a
+        hashed form of the link token is kept, so the link itself cannot be recovered later. Links are
+        single-use and expire automatically after one day.
+      </p>
+
       <h2>What we do not do</h2>
       <ul>
         <li>No analytics, trackers, advertising or profiling.</li>

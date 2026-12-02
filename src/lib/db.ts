@@ -92,5 +92,8 @@ async function createIndexes(db: Db): Promise<void> {
       { unique: true },
     ),
     db.collection("server_events").createIndex({ server_id: 1, type: 1, at: -1 }),
+    db.collection("server_invites").createIndex({ token_hash: 1 }, { unique: true }),
+    db.collection("server_invites").createIndex({ server_id: 1, created_at: -1 }),
+    db.collection("server_invites").createIndex({ expires_at: 1 }),
   ]);
 }

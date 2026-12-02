@@ -6,9 +6,20 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BrandMark } from "./brand-mark";
 import { Copyright } from "./copyright";
+import { safeNextPath } from "@/lib/next-path";
 
-export function AuthForm({ mode, adding = false }: { mode: "login" | "register"; adding?: boolean }) {
+export function AuthForm({
+  mode,
+  adding = false,
+  next,
+}: {
+  mode: "login" | "register";
+  adding?: boolean;
+  /** Where to go after signing in, such as an invite link. */
+  next?: string;
+}) {
   const router = useRouter();
+  const target = safeNextPath(next) ?? "/dashboard";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,6 +27,13 @@ export function AuthForm({ mode, adding = false }: { mode: "login" | "register";
   const [loading, setLoading] = useState(false);
 
   const isRegister = mode === "register";
+
+  function withNext(href: string): string {
+    if (!next) {
+      return href;
+    }
+    return `${href}${href.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}`;
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -34,7 +52,7 @@ export function AuthForm({ mode, adding = false }: { mode: "login" | "register";
         setError(data.error ?? "Something went wrong");
         return;
       }
-      router.push("/dashboard");
+      router.push(target);
       router.refresh();
     } catch {
       setError("Could not reach the dashboard. Try again.");
@@ -143,7 +161,7 @@ export function AuthForm({ mode, adding = false }: { mode: "login" | "register";
               <>
                 {isRegister ? "Already have an account? " : "New to ServAns? "}
                 <Link
-                  href={isRegister ? "/login" : "/register"}
+                  href={withNext(isRegister ? "/login" : "/register")}
                   className="text-ink-200 underline decoration-white/20 hover:text-white"
                 >
                   {isRegister ? "Sign in" : "Create an account"}

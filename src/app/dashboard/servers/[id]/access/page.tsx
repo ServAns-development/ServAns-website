@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Share2 } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getManagedServer, inviteLimitForServer } from "@/lib/servers";
+import { listServerInvites } from "@/lib/server-invites";
 import { ServerAccessManager } from "@/components/server-access-manager";
 import { ServerSectionHeader } from "@/components/server-section-header";
 
@@ -20,6 +21,7 @@ export default async function ServerAccessPage({
     notFound();
   }
   const inviteLimit = await inviteLimitForServer(server);
+  const invites = await listServerInvites(server.id);
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -27,7 +29,7 @@ export default async function ServerAccessPage({
         serverId={server.id}
         serverName={server.name}
         title="Access"
-        description="Share this server with other ServAns accounts and choose exactly which sections they can see."
+        description="Share this server with other ServAns accounts, by email or with a single-use link that lasts one day."
         icon={Share2}
         theme={server.settings.theme}
       />
@@ -35,6 +37,7 @@ export default async function ServerAccessPage({
       <ServerAccessManager
         serverId={server.id}
         initialShares={server.shares}
+        initialInvites={invites}
         inviteLimit={inviteLimit}
       />
     </div>
