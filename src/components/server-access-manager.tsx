@@ -17,6 +17,7 @@ import {
 import { useState, useEffect } from "react";
 import {
   DEFAULT_SERVER_SHARE_SECTIONS,
+  MAX_ACTIVE_INVITES,
   SERVER_SECTIONS,
   SERVER_SECTION_INFO,
   type ServerSection,
@@ -112,6 +113,7 @@ function InviteLinkCard({
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const atInviteLimit = invites.length >= MAX_ACTIVE_INVITES;
 
   useEffect(() => setMounted(true), []);
 
@@ -203,7 +205,7 @@ function InviteLinkCard({
       </div>
       <p className="mt-1 text-xs text-ink-500">
         Choose what they can see, then share the link. Each link is single-use and expires one day
-        after it is created.
+        after it is created. A server can have up to {MAX_ACTIVE_INVITES} active links at once.
       </p>
 
       {atLimit ? (
@@ -217,6 +219,15 @@ function InviteLinkCard({
           <Link href="/upgrade" className="btn-secondary mt-3 h-8 px-3 text-xs">
             <Crown className="h-3.5 w-3.5" /> Upgrade to Premium
           </Link>
+        </div>
+      ) : atInviteLimit ? (
+        <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3">
+          <p className="text-sm text-ink-200">
+            {MAX_ACTIVE_INVITES} of {MAX_ACTIVE_INVITES} active invite links
+          </p>
+          <p className="mt-1 text-xs text-ink-400">
+            Revoke an active link below or wait for one to expire before creating another.
+          </p>
         </div>
       ) : (
         <form onSubmit={create} className="mt-4">
@@ -271,7 +282,12 @@ function InviteLinkCard({
 
       {invites.length > 0 && (
         <div className="mt-5 border-t border-white/[0.06] pt-4">
-          <p className="text-xs font-medium text-ink-200">Active links</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-ink-200">Active links</p>
+            <p className="text-[11px] text-ink-500">
+              {invites.length} of {MAX_ACTIVE_INVITES}
+            </p>
+          </div>
           <div className="mt-2.5 space-y-2">
             {invites.map((invite) => {
               const url = urls[invite.id];

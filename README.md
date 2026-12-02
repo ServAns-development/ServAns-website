@@ -157,8 +157,9 @@ Shares are stored on the server document in `shares` and checked on every page a
 
 Owners can also create **invite links** from the Access page. Pick the sections first, then share the
 generated URL. Each link is single-use, valid for **24 hours**, and can be revoked before it is used.
-Only a SHA-256 hash of the token is stored; the URL itself is shown once when it is created. Opening a
-link shows the server name and the sections it grants, then adds the signed-in account as a share.
+A server can have at most **4 active links** at a time. Only a SHA-256 hash of the token is stored; the
+URL itself is shown once when it is created. Opening a link shows the server name and the sections it
+grants, then adds the signed-in account as a share.
 
 The Free plan can invite **2 people per server**. Premium accounts and staff have **unlimited
 invites** per server. The limit is enforced by the API and shown on the Access page.

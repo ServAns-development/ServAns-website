@@ -42,6 +42,9 @@ export const SERVER_SECTION_INFO: Record<
 
 export const DEFAULT_SERVER_SHARE_SECTIONS: ServerSection[] = [...SERVER_SECTIONS];
 
+/** Maximum number of active (unused, unexpired) invite links per server. */
+export const MAX_ACTIVE_INVITES = 4;
+
 export type ServerShare = {
   user_id: string;
   email: string;

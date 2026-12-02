@@ -3,6 +3,7 @@ import { getDb } from "./db";
 import { findUserById } from "./session";
 import {
   normalizeServerSections,
+  MAX_ACTIVE_INVITES,
   type ServerSection,
   type ServerShare,
 } from "./server-access";
@@ -95,6 +96,21 @@ export async function createServerInvite(
     };
   }
 
+  await pruneExpiredInvites(server.id);
+  const db = await getDb();
+  const activeInvites = await db.collection("server_invites").countDocuments({
+    server_id: server.id,
+    used_at: null,
+    expires_at: { $gt: Date.now() },
+  });
+  if (activeInvites >= MAX_ACTIVE_INVITES) {
+    return {
+      ok: false,
+      error: `This server already has ${MAX_ACTIVE_INVITES} active invite links. Revoke one or wait for it to expire.`,
+      status: 409,
+    };
+  }
+
   const now = Date.now();
   const token = generateInviteToken();
   const invite: ServerInvite = {
@@ -104,7 +120,6 @@ export async function createServerInvite(
     created_at: now,
     expires_at: now + SERVER_INVITE_TTL_MS,
   };
-  const db = await getDb();
   await db.collection("server_invites").insertOne({
     ...invite,
     token_hash: hashInviteToken(token),
