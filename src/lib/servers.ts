@@ -1,5 +1,6 @@
 import { getDb } from "./db";
 import { dayKey } from "./player-insights";
+import { processSampleAlerts } from "./alerts";
 import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
 import {
   findUserById,
@@ -45,6 +46,8 @@ export type ServerRecord = {
   last_ram_max: number | null;
   last_cpu: number | null;
   last_uptime: number | null;
+  last_disk_used: number | null;
+  last_disk_total: number | null;
   settings: ServerSettings;
 };
 
@@ -79,6 +82,8 @@ export type HistoryPoint = {
   mspt: number;
   ramUsed: number;
   cpu: number;
+  diskUsed: number;
+  diskTotal: number;
 };
 
 export type RangeKey = "1h" | "24h" | "7d";
@@ -276,6 +281,9 @@ export async function deleteServer(id: string, user: SessionUser): Promise<boole
     db.collection("player_locations").deleteMany({ server_id: id }),
     db.collection("players").deleteMany({ server_id: id }),
     db.collection("player_days").deleteMany({ server_id: id }),
+    db.collection("player_sessions").deleteMany({ server_id: id }),
+    db.collection("server_alerts").deleteMany({ server_id: id }),
+    db.collection("server_events").deleteMany({ server_id: id }),
   ]);
   return true;
 }
@@ -474,6 +482,8 @@ export type IngestPayload = {
   ramMax: number;
   cpu: number;
   uptime: number;
+  diskUsed: number;
+  diskTotal: number;
   joins: number;
   leaves: number;
   server: {
@@ -488,14 +498,15 @@ export type IngestPayload = {
   online: OnlinePlayerRecord[];
 };
 
-export async function recordIngest(
-  serverId: string,
-  payload: IngestPayload,
-  retentionDays = DEFAULT_SERVER_SETTINGS.retention.rawDays,
-  storeIps = false,
-): Promise<void> {
+export async function recordIngest(server: ServerRecord, payload: IngestPayload): Promise<void> {
   const db = await getDb();
   const now = payload.timestamp;
+  const retentionDays = server.settings.retention.rawDays;
+  const storeIps = server.settings.privacy.storeIps;
+  const sessionGap = Math.max(
+    5 * 60 * 1000,
+    server.settings.collection.intervalSeconds * 3 * 1000,
+  );
 
   const serverUpdate: Record<string, unknown> = {
     last_seen_at: now,
@@ -509,15 +520,20 @@ export async function recordIngest(
     last_cpu: payload.cpu,
     last_uptime: payload.uptime,
   };
+  // A plugin that predates disk metrics sends zeroes; keep the last real value.
+  if (payload.diskTotal > 0) {
+    serverUpdate.last_disk_used = payload.diskUsed;
+    serverUpdate.last_disk_total = payload.diskTotal;
+  }
   // Absent optional metadata must not overwrite values stored by an earlier sample.
   if (payload.server.software) serverUpdate.software = payload.server.software;
   if (payload.server.version) serverUpdate.version = payload.server.version;
   if (payload.server.maxPlayers) serverUpdate.max_players = payload.server.maxPlayers;
 
-  await db.collection("servers").updateOne({ id: serverId }, { $set: serverUpdate });
+  await db.collection("servers").updateOne({ id: server.id }, { $set: serverUpdate });
 
   await db.collection("samples").insertOne({
-    server_id: serverId,
+    server_id: server.id,
     ts: now,
     players: payload.players,
     tps1: payload.tps1,
@@ -528,16 +544,18 @@ export async function recordIngest(
     ram_max: payload.ramMax,
     cpu: payload.cpu,
     uptime: payload.uptime,
+    disk_used: payload.diskUsed,
+    disk_total: payload.diskTotal,
     joins: payload.joins,
     leaves: payload.leaves,
     created_at: Date.now(),
   });
 
-  await db.collection("world_samples").deleteMany({ server_id: serverId });
+  await db.collection("world_samples").deleteMany({ server_id: server.id });
   if (payload.worlds.length > 0) {
     await db.collection("world_samples").insertMany(
       payload.worlds.map((world) => ({
-        server_id: serverId,
+        server_id: server.id,
         world: world.world,
         chunks: world.chunks,
         entities: world.entities,
@@ -549,11 +567,11 @@ export async function recordIngest(
   }
 
   if (payload.plugins) {
-    await db.collection("plugins").deleteMany({ server_id: serverId });
+    await db.collection("plugins").deleteMany({ server_id: server.id });
     if (payload.plugins.length > 0) {
       await db.collection("plugins").insertMany(
         payload.plugins.map((plugin) => ({
-          server_id: serverId,
+          server_id: server.id,
           name: plugin.name,
           version: plugin.version,
           website: plugin.website,
@@ -566,10 +584,11 @@ export async function recordIngest(
     }
   }
 
-  await db.collection("online_players").deleteMany({ server_id: serverId });  if (payload.online.length > 0) {
+  await db.collection("online_players").deleteMany({ server_id: server.id });
+  if (payload.online.length > 0) {
     await db.collection("online_players").insertMany(
       payload.online.map((player) => ({
-        server_id: serverId,
+        server_id: server.id,
         uuid: player.uuid,
         name: player.name,
         world: player.world,
@@ -586,31 +605,76 @@ export async function recordIngest(
   // powers the new-vs-returning and retention views without extra plugin data.
   if (payload.online.length > 0) {
     const today = dayKey(now);
+    const uuids = payload.online.map((player) => player.uuid).filter(Boolean);
+    const previous = uuids.length
+      ? await db
+          .collection("players")
+          .find(
+            { server_id: server.id, uuid: { $in: uuids } },
+            { projection: { _id: 0, uuid: 1, last_seen: 1, session_start: 1 } },
+          )
+          .toArray()
+      : [];
+    const previousByUuid = new Map(previous.map((row) => [String(row.uuid), row]));
+
     await db.collection("players").bulkWrite(
-      payload.online.map((player) => ({
-        updateOne: {
-          filter: { server_id: serverId, uuid: player.uuid },
-          update: {
-            $set: { name: player.name, last_seen: now },
-            $setOnInsert: {
-              server_id: serverId,
-              uuid: player.uuid,
-              first_seen: now,
-              first_day: today,
+      payload.online.map((player) => {
+        const before = previousByUuid.get(player.uuid);
+        const continuing =
+          before &&
+          Number(before.last_seen) > 0 &&
+          now - Number(before.last_seen) <= sessionGap &&
+          Number(before.session_start) > 0;
+        const sessionStart = continuing ? Number(before.session_start) : now;
+        return {
+          updateOne: {
+            filter: { server_id: server.id, uuid: player.uuid },
+            update: {
+              $set: { name: player.name, last_seen: now, session_start: sessionStart },
+              $setOnInsert: {
+                server_id: server.id,
+                uuid: player.uuid,
+                first_seen: now,
+                first_day: today,
+              },
             },
+            upsert: true,
+          },
+        };
+      }),
+      { ordered: false },
+    );
+
+    // One row per play session, extended while the player keeps appearing in
+    // consecutive samples. Gaps longer than the session window start a new one.
+    const sessions = payload.online.map((player) => {
+      const before = previousByUuid.get(player.uuid);
+      const continuing =
+        before &&
+        Number(before.last_seen) > 0 &&
+        now - Number(before.last_seen) <= sessionGap &&
+        Number(before.session_start) > 0;
+      const start = continuing ? Number(before.session_start) : now;
+      return {
+        updateOne: {
+          filter: { server_id: server.id, uuid: player.uuid, start },
+          update: {
+            $set: { name: player.name, end: now, last_seen: now },
+            $setOnInsert: { server_id: server.id, uuid: player.uuid, start },
           },
           upsert: true,
         },
-      })),
-      { ordered: false },
-    );
+      };
+    });
+    await db.collection("player_sessions").bulkWrite(sessions, { ordered: false });
+
     await db.collection("player_days").bulkWrite(
       payload.online.map((player) => ({
         updateOne: {
-          filter: { server_id: serverId, uuid: player.uuid, day: today },
+          filter: { server_id: server.id, uuid: player.uuid, day: today },
           update: {
             $set: { name: player.name, last_seen: now },
-            $setOnInsert: { server_id: serverId, uuid: player.uuid, day: today },
+            $setOnInsert: { server_id: server.id, uuid: player.uuid, day: today },
           },
           upsert: true,
         },
@@ -628,11 +692,11 @@ export async function recordIngest(
       await db.collection("player_locations").bulkWrite(
         located.map((player) => ({
           updateOne: {
-            filter: { server_id: serverId, uuid: player.uuid },
+            filter: { server_id: server.id, uuid: player.uuid },
             update: {
               $set: { name: player.name, ip: player.ip, last_seen: now },
               $setOnInsert: {
-                server_id: serverId,
+                server_id: server.id,
                 uuid: player.uuid,
                 first_seen: now,
               },
@@ -644,12 +708,14 @@ export async function recordIngest(
       );
     }
   } else {
-    await db.collection("player_locations").deleteMany({ server_id: serverId });
+    await db.collection("player_locations").deleteMany({ server_id: server.id });
   }
+
+  await processSampleAlerts(server, payload);
 
   // Keep storage bounded without doing a full cleanup on every sample.
   if (Math.random() < 0.02) {
-    await pruneSamples(serverId, retentionDays);
+    await pruneSamples(server.id, retentionDays);
   }
 }
 
@@ -663,6 +729,19 @@ export async function pruneSamples(serverId?: string, days = 14): Promise<number
       ...(serverId ? { server_id: serverId } : {}),
       ts: { $lt: cutoff },
     });
+  // Session rows are small but unbounded; keep a year of play history.
+  await db.collection("player_sessions").deleteMany({
+    ...(serverId ? { server_id: serverId } : {}),
+    end: { $lt: Date.now() - 365 * 24 * 60 * 60 * 1000 },
+  });
+  await db.collection("player_days").deleteMany({
+    ...(serverId ? { server_id: serverId } : {}),
+    day: { $lt: dayKey(Date.now() - 730 * 24 * 60 * 60 * 1000) },
+  });
+  await db.collection("server_events").deleteMany({
+    ...(serverId ? { server_id: serverId } : {}),
+    at: { $lt: Date.now() - 180 * 24 * 60 * 60 * 1000 },
+  });
   return result.deletedCount ?? 0;
 }
 
@@ -683,6 +762,8 @@ export async function getHistory(serverId: string, range: RangeKey): Promise<His
           mspt: { $avg: "$mspt" },
           ramUsed: { $avg: "$ram_used" },
           cpu: { $avg: "$cpu" },
+          diskUsed: { $avg: "$disk_used" },
+          diskTotal: { $max: "$disk_total" },
         },
       },
       { $sort: { _id: 1 } },
@@ -695,6 +776,8 @@ export async function getHistory(serverId: string, range: RangeKey): Promise<His
           mspt: { $round: ["$mspt", 2] },
           ramUsed: { $round: ["$ramUsed", 0] },
           cpu: { $round: ["$cpu", 1] },
+          diskUsed: { $round: ["$diskUsed", 0] },
+          diskTotal: { $round: ["$diskTotal", 0] },
         },
       },
     ])
@@ -859,6 +942,8 @@ export type RawSampleRecord = {
   ram_max: number;
   cpu: number;
   uptime: number;
+  disk_used: number;
+  disk_total: number;
   joins: number;
   leaves: number;
 };
@@ -887,6 +972,8 @@ export async function getRecentSamples(
           ram_max: 1,
           cpu: 1,
           uptime: 1,
+          disk_used: 1,
+          disk_total: 1,
           joins: 1,
           leaves: 1,
         },
@@ -907,6 +994,8 @@ export async function getRecentSamples(
     ram_max: Number(row.ram_max) || 0,
     cpu: Number(row.cpu) || 0,
     uptime: Number(row.uptime) || 0,
+    disk_used: Number(row.disk_used) || 0,
+    disk_total: Number(row.disk_total) || 0,
     joins: Number(row.joins) || 0,
     leaves: Number(row.leaves) || 0,
   }));

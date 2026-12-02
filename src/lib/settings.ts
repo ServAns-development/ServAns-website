@@ -24,6 +24,19 @@ export type LoggingSettings = {
   debug: boolean;
 };
 
+export type AlertSettings = {
+  enabled: boolean;
+  /** Discord webhook URL; empty disables Discord delivery. */
+  discordWebhook: string;
+  /** TPS at or below this value raises a performance alert. */
+  tpsThreshold: number;
+  /** Minutes without a sample before the server is considered offline. */
+  offlineMinutes: number;
+  /** Disk usage in GB above which a storage alert fires. 0 disables it. */
+  storageLimitGb: number;
+  restartAlerts: boolean;
+};
+
 export type ThemeSettings = {
   title: string;
   accentColor: string;
@@ -36,6 +49,7 @@ export type ServerSettings = {
   maintenance: MaintenanceSettings;
   privacy: PrivacySettings;
   logging: LoggingSettings;
+  alerts: AlertSettings;
   theme: ThemeSettings;
 };
 
@@ -61,6 +75,14 @@ export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
   logging: {
     debug: false,
   },
+  alerts: {
+    enabled: true,
+    discordWebhook: "",
+    tpsThreshold: 19,
+    offlineMinutes: 5,
+    storageLimitGb: 0,
+    restartAlerts: true,
+  },
   theme: {
     title: "ServAns",
     accentColor: "#ededed",
@@ -78,6 +100,7 @@ export function normalizeServerSettings(
   const maintenance = object(root.maintenance);
   const privacy = object(root.privacy);
   const logging = object(root.logging);
+  const alerts = object(root.alerts);
   const theme = object(root.theme);
 
   return {
@@ -111,6 +134,14 @@ export function normalizeServerSettings(
     },
     logging: {
       debug: boolean(logging.debug, base.logging.debug),
+    },
+    alerts: {
+      enabled: boolean(alerts.enabled, base.alerts.enabled),
+      discordWebhook: httpUrl(alerts.discordWebhook, base.alerts.discordWebhook),
+      tpsThreshold: integer(alerts.tpsThreshold, base.alerts.tpsThreshold, 1, 20),
+      offlineMinutes: integer(alerts.offlineMinutes, base.alerts.offlineMinutes, 1, 1440),
+      storageLimitGb: integer(alerts.storageLimitGb, base.alerts.storageLimitGb, 0, 1_000_000),
+      restartAlerts: boolean(alerts.restartAlerts, base.alerts.restartAlerts),
     },
     theme: {
       title: text(theme.title, base.theme.title, 60) || base.theme.title || "ServAns",

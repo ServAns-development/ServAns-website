@@ -31,7 +31,7 @@ export async function POST(request: Request) {
 
   try {
     const payload = parseIngestPayload(body);
-    await recordIngest(server.id, payload, server.settings.retention.rawDays, server.settings.privacy.storeIps);
+    await recordIngest(server, payload);
     return NextResponse.json({
       ok: true,
       server: { id: server.id, name: server.name },

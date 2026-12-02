@@ -23,6 +23,7 @@ import {
   Sparkles,
   TrendingUp,
   UserPlus,
+  UserRound,
   Users,
 } from "lucide-react";
 import type { ServerSection } from "@/lib/server-access";
@@ -82,6 +83,7 @@ const PLAYER_SUBTABS: Array<{
   premiumOnly?: boolean;
 }> = [
   { segment: "", label: "Online" },
+  { segment: "directory", label: "All players" },
   { segment: "growth", label: "Growth" },
   { segment: "retention", label: "Retention" },
   { segment: "alts", label: "Alt accounts", premiumOnly: true },
@@ -267,11 +269,13 @@ export function DashboardSidebar({
                         const SubIcon =
                           sub.segment === ""
                             ? Users
-                            : sub.segment === "growth"
-                              ? TrendingUp
-                              : sub.segment === "retention"
-                                ? Repeat
-                                : UserPlus;
+                            : sub.segment === "directory"
+                              ? UserRound
+                              : sub.segment === "growth"
+                                ? TrendingUp
+                                : sub.segment === "retention"
+                                  ? Repeat
+                                  : UserPlus;
                         return (
                           <SubLink
                             key={sub.segment || "online"}

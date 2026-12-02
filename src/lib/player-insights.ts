@@ -188,6 +188,275 @@ export async function getPlayerRetention(serverId: string, days = 14): Promise<P
   };
 }
 
+export type PlayerSessionRow = {
+  start: number;
+  end: number;
+  duration: number;
+};
+
+export type PlayerDirectoryRow = {
+  uuid: string;
+  name: string;
+  firstSeen: number;
+  lastSeen: number;
+  firstDay: string;
+  daysActive: number;
+  sessionCount: number;
+  playMs: number;
+};
+
+/**
+ * Every player the server has tracked, newest activity first. Used by the
+ * player directory and to link into individual profiles.
+ */
+export async function getPlayerDirectory(
+  serverId: string,
+  limit = 200,
+): Promise<PlayerDirectoryRow[]> {
+  const db = await getDb();
+  const players = await db
+    .collection("players")
+    .find({ server_id: serverId })
+    .sort({ last_seen: -1 })
+    .limit(Math.min(Math.max(1, limit), 500))
+    .toArray();
+  if (players.length === 0) {
+    return [];
+  }
+
+  const uuids = players.map((player) => String(player.uuid));
+  const [dayRows, sessionRows] = await Promise.all([
+    db
+      .collection("player_days")
+      .aggregate([
+        { $match: { server_id: serverId, uuid: { $in: uuids } } },
+        { $group: { _id: "$uuid", days: { $sum: 1 } } },
+      ])
+      .toArray(),
+    db
+      .collection("player_sessions")
+      .aggregate([
+        { $match: { server_id: serverId, uuid: { $in: uuids } } },
+        {
+          $group: {
+            _id: "$uuid",
+            sessions: { $sum: 1 },
+            playMs: {
+              $sum: {
+                $subtract: [{ $ifNull: ["$end", "$start"] }, "$start"],
+              },
+            },
+          },
+        },
+      ])
+      .toArray(),
+  ]);
+
+  const days = new Map(dayRows.map((row) => [String(row._id), Number(row.days) || 0]));
+  const sessions = new Map(
+    sessionRows.map((row) => [
+      String(row._id),
+      { sessions: Number(row.sessions) || 0, playMs: Number(row.playMs) || 0 },
+    ]),
+  );
+
+  return players.map((player) => {
+    const uuid = String(player.uuid);
+    const session = sessions.get(uuid);
+    return {
+      uuid,
+      name: String(player.name ?? "").trim() || "Unknown",
+      firstSeen: Number(player.first_seen) || 0,
+      lastSeen: Number(player.last_seen) || 0,
+      firstDay: String(player.first_day ?? ""),
+      daysActive: days.get(uuid) ?? 0,
+      sessionCount: session?.sessions ?? 0,
+      playMs: session?.playMs ?? 0,
+    };
+  });
+}
+
+export type PlayerProfile = {
+  uuid: string;
+  name: string;
+  firstSeen: number;
+  lastSeen: number;
+  firstDay: string;
+  daysActive: number;
+  sessionCount: number;
+  playMs: number;
+  averageSessionMs: number | null;
+  longestSessionMs: number | null;
+  recentSessions: PlayerSessionRow[];
+  countries: Array<{ code: string; name: string }>;
+  /** IP groups this player shares with other names, when IP storage is on. */
+  shared: AltGroup[];
+  online: boolean;
+};
+
+/** Everything the profile page shows for one player. */
+export async function getPlayerProfile(
+  serverId: string,
+  uuid: string,
+): Promise<PlayerProfile | null> {
+  const db = await getDb();
+  const player = await db
+    .collection("players")
+    .findOne({ server_id: serverId, uuid });
+  if (!player) {
+    return null;
+  }
+
+  const [daysActive, sessionAgg, sessionRows, onlineRow, shared] = await Promise.all([
+    db.collection("player_days").countDocuments({ server_id: serverId, uuid }),
+    db
+      .collection("player_sessions")
+      .aggregate([
+        { $match: { server_id: serverId, uuid } },
+        {
+          $group: {
+            _id: null,
+            sessions: { $sum: 1 },
+            playMs: {
+              $sum: {
+                $subtract: [{ $ifNull: ["$end", "$start"] }, "$start"],
+              },
+            },
+            longest: {
+              $max: { $subtract: [{ $ifNull: ["$end", "$start"] }, "$start"] },
+            },
+          },
+        },
+      ])
+      .toArray(),
+    db
+      .collection("player_sessions")
+      .find(
+        { server_id: serverId, uuid },
+        { projection: { _id: 0, start: 1, end: 1 }, sort: { start: -1 }, limit: 12 },
+      )
+      .toArray(),
+    db.collection("online_players").findOne(
+      { server_id: serverId, uuid },
+      { projection: { _id: 1 } },
+    ),
+    getAltAccounts(serverId),
+  ]);
+
+  const aggregate = sessionAgg[0];
+  const sessionCount = Number(aggregate?.sessions) || 0;
+  const playMs = Number(aggregate?.playMs) || 0;
+  const longestSessionMs = Number(aggregate?.longest) || 0;
+
+  const { resolveCountries } = await import("./geo");
+  const locations = await db
+    .collection("player_locations")
+    .find(
+      { server_id: serverId, uuid },
+      { projection: { _id: 0, ip: 1 } },
+    )
+    .toArray();
+  const resolved = await resolveCountries(locations.map((row) => String(row.ip ?? "")));
+  const countries = Array.from(
+    new Map(
+      Array.from(resolved.values()).map((country) => [country.code, country]),
+    ).values(),
+  );
+
+  return {
+    uuid,
+    name: String(player.name ?? "").trim() || "Unknown",
+    firstSeen: Number(player.first_seen) || 0,
+    lastSeen: Number(player.last_seen) || 0,
+    firstDay: String(player.first_day ?? ""),
+    daysActive,
+    sessionCount,
+    playMs,
+    averageSessionMs: sessionCount > 0 ? playMs / sessionCount : null,
+    longestSessionMs: longestSessionMs > 0 ? longestSessionMs : null,
+    recentSessions: sessionRows
+      .map((row) => {
+        const start = Number(row.start) || 0;
+        const end = Number(row.end) || start;
+        return { start, end, duration: Math.max(0, end - start) };
+      })
+      .filter((session) => session.start > 0)
+      .sort((a, b) => b.start - a.start),
+    countries,
+    shared: shared.filter((group) => group.players.some((member) => member.uuid === uuid)),
+    online: Boolean(onlineRow),
+  };
+}
+
+export type SessionStat = {
+  uuid: string;
+  name: string;
+  sessions: number;
+  playMs: number;
+};
+
+export type SessionStats = {
+  sessions: number;
+  averageMs: number | null;
+  longestMs: number | null;
+  totalMs: number;
+  players: SessionStat[];
+};
+
+/** Session-length summary over a window, used for the growth page. */
+export async function getSessionStats(serverId: string, days = 30): Promise<SessionStats> {
+  const db = await getDb();
+  const since = Date.now() - days * 24 * 60 * 60 * 1000;
+  const rows = await db
+    .collection("player_sessions")
+    .aggregate([
+      { $match: { server_id: serverId, start: { $gte: since } } },
+      {
+        $group: {
+          _id: "$uuid",
+          name: { $last: "$name" },
+          sessions: { $sum: 1 },
+          playMs: {
+            $sum: {
+              $subtract: [{ $ifNull: ["$end", "$start"] }, "$start"],
+            },
+          },
+          longest: {
+            $max: { $subtract: [{ $ifNull: ["$end", "$start"] }, "$start"] },
+          },
+        },
+      },
+    ])
+    .toArray();
+
+  let sessions = 0;
+  let totalMs = 0;
+  let longestMs = 0;
+  for (const row of rows) {
+    sessions += Number(row.sessions) || 0;
+    totalMs += Number(row.playMs) || 0;
+    longestMs = Math.max(longestMs, Number(row.longest) || 0);
+  }
+
+  const players: SessionStat[] = rows
+    .map((row) => ({
+      uuid: String(row._id),
+      name: String(row.name ?? "").trim() || "Unknown",
+      sessions: Number(row.sessions) || 0,
+      playMs: Number(row.playMs) || 0,
+    }))
+    .sort((a, b) => b.playMs - a.playMs)
+    .slice(0, 8);
+
+  return {
+    sessions,
+    averageMs: sessions > 0 ? totalMs / sessions : null,
+    longestMs: longestMs > 0 ? longestMs : null,
+    totalMs,
+    players,
+  };
+}
+
 function countRetained(cohort: Set<string>, present: Set<string> | undefined): number {
   if (!present) {
     return 0;

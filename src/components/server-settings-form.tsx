@@ -37,6 +37,10 @@ export function ServerSettingsForm({
       setError("Logo URL must start with http:// or https://.");
       return;
     }
+    if (settings.alerts.discordWebhook.trim() && !safeLogoUrl(settings.alerts.discordWebhook)) {
+      setError("Discord webhook must start with https://.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -222,6 +226,92 @@ export function ServerSettingsForm({
               }))
             }
           />
+        </div>
+      </Section>
+
+      <Section
+        title="Alerts & storage"
+        description="Thresholds for the alerts shown on the overview. Discord delivery is optional."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Toggle
+            label="Alerts"
+            hint="Show TPS, offline, restart and storage warnings on the overview."
+            checked={settings.alerts.enabled}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, enabled: checked },
+              }))
+            }
+          />
+          <Toggle
+            label="Restart alerts"
+            hint="Record restarts and notify when uptime resets."
+            checked={settings.alerts.restartAlerts}
+            onChange={(checked) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, restartAlerts: checked },
+              }))
+            }
+          />
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <NumberField
+            label="Low TPS threshold"
+            value={settings.alerts.tpsThreshold}
+            min={1}
+            max={20}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, tpsThreshold: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Offline after (minutes)"
+            value={settings.alerts.offlineMinutes}
+            min={1}
+            max={1440}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, offlineMinutes: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Storage limit (GB, 0 = off)"
+            value={settings.alerts.storageLimitGb}
+            min={0}
+            max={1000000}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, storageLimitGb: value },
+              }))
+            }
+          />
+        </div>
+        <div className="mt-4">
+          <TextField
+            label="Discord webhook URL"
+            value={settings.alerts.discordWebhook}
+            placeholder="https://discord.com/api/webhooks/…"
+            maxLength={500}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, discordWebhook: value },
+              }))
+            }
+          />
+          <p className="mt-1.5 text-[11px] text-ink-500">
+            Alerts also resolve and notify on recovery. An offline server can only be announced once it
+            sends a sample again, because nothing is collected while it is down.
+          </p>
         </div>
       </Section>
 

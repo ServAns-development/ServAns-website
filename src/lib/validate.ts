@@ -29,6 +29,8 @@ export function parseIngestPayload(value: unknown): IngestPayload {
     ramMax: integer(value.ramMax, 0, 0, Number.MAX_SAFE_INTEGER),
     cpu: number(value.cpu, 0, 0, 100),
     uptime: integer(value.uptime, 0, 0, Number.MAX_SAFE_INTEGER),
+    diskUsed: integer(value.diskUsed, 0, 0, Number.MAX_SAFE_INTEGER),
+    diskTotal: integer(value.diskTotal, 0, 0, Number.MAX_SAFE_INTEGER),
     joins: integer(value.joins, 0, 0, 1_000_000),
     leaves: integer(value.leaves, 0, 0, 1_000_000),
     server: {

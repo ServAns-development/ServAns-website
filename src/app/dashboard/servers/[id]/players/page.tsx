@@ -51,7 +51,11 @@ export default async function ServerPlayersPage({ params }: { params: Promise<{ 
         <Summary label="Avg ping" value={averagePing === null ? "—" : `${formatNumber(averagePing, 0)} ms`} />
       </div>
 
-      <PlayersList players={players} ipStorage={ipStorage} />
+      <PlayersList
+        players={players}
+        ipStorage={ipStorage}
+        profileBase={`/dashboard/servers/${server.id}/players`}
+      />
     </div>
   );
 }

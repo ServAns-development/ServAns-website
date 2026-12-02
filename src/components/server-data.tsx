@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatInt } from "@/lib/format";
 import type { OnlinePlayerRecord, WorldRecord } from "@/lib/servers";
 
@@ -36,9 +37,12 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
 export function PlayersList({
   players,
   ipStorage = false,
+  profileBase,
 }: {
   players: OnlinePlayerRecord[];
   ipStorage?: boolean;
+  /** When set, each player name links to `${profileBase}/${uuid}`. */
+  profileBase?: string;
 }) {
   if (players.length === 0) {
     return <EmptyRow text="Nobody is online right now." />;
@@ -55,7 +59,16 @@ export function PlayersList({
               {player.name.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-ink-100">{player.name}</p>
+              {profileBase && player.uuid ? (
+                <Link
+                  href={`${profileBase}/${player.uuid}`}
+                  className="block truncate text-sm text-ink-100 hover:text-white hover:underline"
+                >
+                  {player.name}
+                </Link>
+              ) : (
+                <p className="truncate text-sm text-ink-100">{player.name}</p>
+              )}
               <p className="truncate text-[11px] text-ink-500">
                 {player.world}
                 {player.ip && (

@@ -12,7 +12,7 @@ import {
 import type { HistoryPoint, RangeKey } from "@/lib/servers";
 import { formatBytes, formatDateTime, formatNumber, formatTime } from "@/lib/format";
 
-type Metric = "players" | "tps" | "mspt" | "ram" | "cpu";
+type Metric = "players" | "tps" | "mspt" | "ram" | "cpu" | "disk";
 
 const METRICS: Record<
   Metric,
@@ -56,6 +56,12 @@ const METRICS: Record<
     color: "#c084fc",
     format: (value) => `${formatNumber(value, 0)}%`,
     domain: [0, 100],
+  },
+  disk: {
+    key: "diskUsed",
+    label: "Disk",
+    color: "#f472b6",
+    format: (value) => formatBytes(value),
   },
 };
 

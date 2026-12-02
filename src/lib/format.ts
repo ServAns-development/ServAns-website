@@ -42,6 +42,22 @@ export function formatUptime(ms: number | null | undefined): string {
   return `${minutes}m`;
 }
 
+export function formatDuration(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms <= 0) {
+    return "—";
+  }
+  const totalMinutes = Math.floor(ms / 60000);
+  if (totalMinutes < 1) {
+    return "<1m";
+  }
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  if (days > 0) return `${days}d ${hours}h`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
+}
+
 export function timeAgo(timestamp: number | null | undefined): string {
   if (!timestamp) {
     return "Never";

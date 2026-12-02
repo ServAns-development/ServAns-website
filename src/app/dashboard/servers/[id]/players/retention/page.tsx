@@ -7,9 +7,17 @@ import { getPlayerRetention } from "@/lib/player-insights";
 import { formatInt } from "@/lib/format";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { ServerSectionHeader } from "@/components/server-section-header";
+import { PlayerRangeTabs } from "@/components/player-range-tabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Player retention" };
+
+const RANGE_OPTIONS = [14, 30, 90];
+
+function parseRange(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  return RANGE_OPTIONS.includes(parsed) ? parsed : fallback;
+}
 
 function dayLabel(day: string): string {
   const date = new Date(`${day}T00:00:00Z`);
@@ -29,11 +37,15 @@ function percent(value: number | null): string {
 
 export default async function PlayerRetentionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ range?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
+  const query = await searchParams;
+  const days = parseRange(query.range, 14);
   const server = await getServerForUser(id, user);
   if (!server) {
     notFound();
@@ -43,7 +55,7 @@ export default async function PlayerRetentionPage({
     notFound();
   }
 
-  const retention = await getPlayerRetention(id, 14);
+  const retention = await getPlayerRetention(id, days);
   const rows = [...retention.rows].reverse();
   const totalCohort = retention.rows.reduce((total, row) => total + row.cohort, 0);
 
@@ -61,10 +73,16 @@ export default async function PlayerRetentionPage({
         backLabel={canViewSection(access, "overview") ? undefined : "Servers"}
       />
 
+      <PlayerRangeTabs
+        basePath={`/dashboard/servers/${server.id}/players/retention`}
+        current={days}
+        options={RANGE_OPTIONS}
+      />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Summary label="Day 1 return" value={percent(retention.d1Rate)} />
         <Summary label="Day 7 return" value={percent(retention.d7Rate)} />
-        <Summary label="New in 14 days" value={formatInt(totalCohort)} />
+        <Summary label={`New in ${days} days`} value={formatInt(totalCohort)} />
         <Summary label="Cohorts measured" value={formatInt(retention.measuredCohorts)} />
       </div>
 

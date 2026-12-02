@@ -75,6 +75,8 @@ export default async function ServerHistoryPage({
         <HistoryChart data={detail.history} metric="tps" range={range} />
         <HistoryChart data={detail.history} metric="mspt" range={range} />
         <HistoryChart data={detail.history} metric="ram" range={range} />
+        <HistoryChart data={detail.history} metric="cpu" range={range} />
+        <HistoryChart data={detail.history} metric="disk" range={range} />
       </div>
     </div>
   );

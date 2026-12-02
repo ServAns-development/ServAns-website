@@ -7,6 +7,7 @@ import {
   Clock,
   Cpu,
   Crown,
+  Database,
   Gauge,
   Globe,
   HardDrive,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { findUserById, isAdmin, isPremium, requireUser } from "@/lib/session";
 import { getServerForUser, isOnline } from "@/lib/servers";
+import { getServerAlertView } from "@/lib/alerts";
 import {
   canViewSection,
   getServerAccess,
@@ -65,6 +67,10 @@ export default async function ServerDetailPage({
     server.last_ram_used && server.last_ram_max
       ? Math.min(100, (server.last_ram_used / server.last_ram_max) * 100)
       : null;
+  const diskUsed = Number(server.last_disk_used) || 0;
+  const diskTotal = Number(server.last_disk_total) || 0;
+  const diskPercent = diskTotal > 0 ? Math.min(100, (diskUsed / diskTotal) * 100) : null;
+  const alerts = await getServerAlertView(server);
   const base = `/dashboard/servers/${server.id}`;
   const theme = server.settings.theme;
   const accent = isHexColor(theme.accentColor) ? theme.accentColor.trim() : DEFAULT_THEME_ACCENT;
@@ -155,7 +161,7 @@ export default async function ServerDetailPage({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">
           <Metric
             icon={Users}
             label="Players"
@@ -167,7 +173,7 @@ export default async function ServerDetailPage({
             label="TPS"
             value={formatNumber(server.last_tps1, 2)}
             hint={`${formatNumber(server.last_tps5, 2)} / ${formatNumber(server.last_tps15, 2)}`}
-            warn={(server.last_tps1 ?? 20) < 19}
+            warn={(server.last_tps1 ?? 20) < server.settings.alerts.tpsThreshold}
           />
           <Metric icon={Activity} label="MSPT" value={formatNumber(server.last_mspt, 1)} hint="avg tick" />
           <Metric
@@ -182,8 +188,75 @@ export default async function ServerDetailPage({
             value={server.last_cpu === null ? "—" : `${formatNumber(server.last_cpu, 0)}%`}
             hint="process load"
           />
+          <Metric
+            icon={Database}
+            label="Disk"
+            value={diskPercent === null ? "—" : `${formatNumber(diskPercent, 0)}%`}
+            hint={
+              diskTotal > 0 ? `${formatBytes(diskUsed)} / ${formatBytes(diskTotal)}` : "awaiting plugin"
+            }
+            warn={Boolean(
+              server.settings.alerts.storageLimitGb > 0 &&
+                diskUsed >= server.settings.alerts.storageLimitGb * 1024 * 1024 * 1024,
+            )}
+          />
           <Metric icon={Clock} label="Uptime" value={formatUptime(server.last_uptime)} hint="since last boot" />
         </div>
+      )}
+
+      {hasData && alerts.enabled && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-medium text-ink-200">Health &amp; alerts</h2>
+            <p className="text-[11px] text-ink-500">
+              {alerts.discordConfigured
+                ? "Discord delivery is on · transitions are announced"
+                : "Add a Discord webhook in settings to get notified"}
+            </p>
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-3">
+            {alerts.alerts.map((alert) => (
+              <div key={alert.kind} className="card flex items-start gap-3 p-4">
+                <span
+                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                    alert.active
+                      ? "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]"
+                      : "bg-emerald-400"
+                  }`}
+                />
+                <div className="min-w-0">
+                  <p className={`text-sm font-medium ${alert.active ? "text-amber-200" : "text-ink-100"}`}>
+                    {alert.label}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-5 text-ink-500">{alert.detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Stat
+              label="TPS below threshold"
+              value={`${Math.round(alerts.tpsHealth.percentBelow * 100)}%`}
+              hint={`${formatInt(alerts.tpsHealth.below)} of ${formatInt(alerts.tpsHealth.samples)} samples in 24h`}
+            />
+            <Stat
+              label="Worst TPS (24h)"
+              value={formatNumber(alerts.tpsHealth.worst, 2)}
+              hint={`Average ${formatNumber(alerts.tpsHealth.average, 2)}`}
+            />
+            <Stat
+              label="Restarts (7d)"
+              value={formatInt(alerts.restarts.count)}
+              hint={
+                alerts.restarts.lastAt
+                  ? `Last ${timeAgo(alerts.restarts.lastAt)}`
+                  : "None recorded"
+              }
+            />
+          </div>
+        </section>
       )}
 
       <section className="space-y-3">
@@ -194,7 +267,7 @@ export default async function ServerDetailPage({
               href={`${base}/history`}
               icon={Activity}
               title="History"
-              text="TPS, players, memory and MSPT over time."
+              text="TPS, players, memory, disk and MSPT over time."
             />
           )}
           {canViewSection(access, "worlds") && (
@@ -305,6 +378,24 @@ function Metric({
         {label}
       </div>
       <p className={`metric-value mt-2.5 ${warn ? "text-amber-300" : ""}`}>{value}</p>
+      <p className="mt-0.5 truncate text-[11px] text-ink-500">{hint}</p>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+}) {
+  return (
+    <div className="card p-4">
+      <p className="text-[10px] uppercase tracking-wider text-ink-500">{label}</p>
+      <p className="metric-value mt-1.5 text-xl">{value}</p>
       <p className="mt-0.5 truncate text-[11px] text-ink-500">{hint}</p>
     </div>
   );

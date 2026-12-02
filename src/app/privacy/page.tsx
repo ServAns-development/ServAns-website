@@ -64,9 +64,9 @@ export default function PrivacyPage() {
           prefix. The full key is shown once when it is created or rotated and is not stored afterwards.
         </li>
         <li>
-          <strong>Per-server settings</strong>: collection interval, retention, maintenance, privacy and
-          logging options, plus the plugin theme (title, accent colour and logo URL) that you configure. These
-          are stored on the dashboard and sent to your plugin.
+          <strong>Per-server settings</strong>: collection interval, retention, maintenance, privacy, logging
+          and alert options, plus the plugin theme (title, accent colour and logo URL) that you configure.
+          These are stored on the dashboard and sent to your plugin; alert settings stay on the dashboard.
         </li>
       </ul>
 
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Performance samples</strong>: timestamp, player count, TPS (1, 5 and 15 minute averages),
-          MSPT, RAM used and maximum, CPU load, uptime, and join/leave counts.
+          MSPT, RAM used and maximum, CPU load, disk used and total, uptime, and join/leave counts.
         </li>
         <li>
           <strong>World snapshots</strong>: world name, chunk count, entity count and player count.
@@ -94,9 +94,10 @@ export default function PrivacyPage() {
           view.
         </li>
         <li>
-          <strong>Player history</strong>: the first and last time each player was seen on the server, plus
-          which days they were online. This powers new-versus-returning and retention statistics and works
-          whether or not IP storage is enabled.
+          <strong>Player history</strong>: the first and last time each player was seen on the server, which
+          days they were online, and approximate play sessions inferred from consecutive samples. This powers
+          new-versus-returning, retention, playtime and profile statistics and works whether or not IP storage
+          is enabled.
         </li>
       </ul>
       <p>
@@ -115,6 +116,12 @@ export default function PrivacyPage() {
         <strong> api.country.is</strong>. Only the country code is requested and returned; no city, ISP or
         browsing data is involved. Results are cached in the ServAns database so each address is looked up
         only occasionally, and private-network addresses are not resolved.
+      </p>
+      <p>
+        If a server owner adds a Discord webhook for alerts, the dashboard posts short messages to it when
+        thresholds are crossed or resolved: the server name, the alert title and the metric involved. Players,
+        addresses and account details are not included. The webhook URL is stored as a server setting and can
+        be removed at any time.
       </p>
 
       <h2>What we do not do</h2>

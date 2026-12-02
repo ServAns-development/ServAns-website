@@ -71,5 +71,26 @@ async function createIndexes(db: Db): Promise<void> {
     db.collection("world_samples").createIndex({ server_id: 1, world: 1 }, { unique: true }),
     db.collection("plugins").createIndex({ server_id: 1, name: 1 }, { unique: true }),
     db.collection("online_players").createIndex({ server_id: 1, uuid: 1 }, { unique: true }),
+    db.collection("player_locations").createIndex(
+      { server_id: 1, uuid: 1 },
+      { unique: true },
+    ),
+    db.collection("players").createIndex({ server_id: 1, uuid: 1 }, { unique: true }),
+    db.collection("players").createIndex({ server_id: 1, last_seen: -1 }),
+    db.collection("player_days").createIndex(
+      { server_id: 1, uuid: 1, day: 1 },
+      { unique: true },
+    ),
+    db.collection("player_days").createIndex({ server_id: 1, day: 1 }),
+    db.collection("player_sessions").createIndex(
+      { server_id: 1, uuid: 1, start: 1 },
+      { unique: true },
+    ),
+    db.collection("player_sessions").createIndex({ server_id: 1, start: -1 }),
+    db.collection("server_alerts").createIndex(
+      { server_id: 1, kind: 1 },
+      { unique: true },
+    ),
+    db.collection("server_events").createIndex({ server_id: 1, type: 1, at: -1 }),
   ]);
 }

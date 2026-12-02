@@ -16,11 +16,11 @@ export const SERVER_SECTION_INFO: Record<
 > = {
   overview: {
     label: "Overview",
-    description: "Live players, TPS, memory, CPU and uptime.",
+    description: "Live players, TPS, memory, CPU, disk, uptime and alert status.",
   },
   history: {
     label: "History",
-    description: "Charts for TPS, players, memory and MSPT over time.",
+    description: "Charts for TPS, players, memory, CPU, disk and MSPT over time.",
   },
   worlds: {
     label: "Worlds",
@@ -28,7 +28,7 @@ export const SERVER_SECTION_INFO: Record<
   },
   players: {
     label: "Players",
-    description: "Online player names, worlds, ping and IPs.",
+    description: "Online players, profiles, playtime, growth, retention and IPs.",
   },
   geolocations: {
     label: "Geolocations",

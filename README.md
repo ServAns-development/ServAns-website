@@ -115,7 +115,10 @@ on its next settings refresh (within five minutes). Available settings:
 - **Privacy & diagnostics** — opt-in player IP collection and debug logging. When enabled, the plugin
   sends the current address of each online player; anyone with access to the Players or Geolocations
   tab can see them, the last address per player is kept for the country map and alt-account grouping,
-  and player first/last seen plus daily presence is stored for growth and retention charts.
+  and player first/last seen plus daily presence is stored for growth, retention and profile charts.
+- **Alerts & storage** — thresholds for low TPS, offline detection, restart notices and a disk limit,
+  plus an optional Discord webhook. Alerts appear on the overview and are delivered on state changes.
+  The plugin also reports disk used and total, which is charted in History.
 - **Theme** — title, accent color and logo URL. The settings page previews changes live, and the
   saved theme brands the server's dashboard pages and is delivered to the plugin.
 
@@ -126,11 +129,12 @@ The dashboard also prunes its own raw samples per server using the server's `raw
 Open a server and click **Access**. Enter the email address of an existing ServAns account and tick
 the sections they may see:
 
-- **Overview** — live players, TPS, memory, CPU and uptime.
-- **History** — charts for TPS, players, memory and MSPT over time.
+- **Overview** — live players, TPS, memory, CPU, disk and uptime, plus health and alert status.
+- **History** — charts for TPS, players, memory, CPU, disk and MSPT over time.
 - **Worlds** — loaded worlds with chunks, entities and players.
 - **Players** — online player names, worlds, ping and current IPs when the server collects them, with
-  sub-views for new-vs-returning growth, daily-cohort retention and (Premium, with IP storage on)
+  sub-views for a player directory and profiles (first/last seen, days active, session length,
+  playtime), new-vs-returning growth, daily-cohort retention and (Premium, with IP storage on)
   suspected alt accounts that share an address.
 - **Geolocations** — a theme-coloured world map and country leaderboard built from stored player IPs.
   Country lookups use `api.country.is` (country code only) and are cached in MongoDB. Map geometry comes
