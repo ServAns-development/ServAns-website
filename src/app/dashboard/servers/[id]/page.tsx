@@ -208,10 +208,16 @@ export default async function ServerDetailPage({
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-ink-200">Health &amp; alerts</h2>
-            <p className="text-[11px] text-ink-500">
-              {alerts.discordConfigured
-                ? "Discord delivery is on · transitions are announced"
-                : "Add a Discord webhook in settings to get notified"}
+            <p className="flex items-center gap-1.5 text-[11px] text-ink-500">
+              {alerts.discordConfigured ? (
+                "Discord delivery is on · transitions are announced"
+              ) : premium ? (
+                "Add a Discord webhook in settings to get notified"
+              ) : (
+                <>
+                  <Crown className="h-3 w-3 text-amber-400/90" /> Discord alerts are a Premium feature
+                </>
+              )}
             </p>
           </div>
 

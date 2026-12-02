@@ -89,8 +89,35 @@ export async function processSampleAlerts(
   }
 
   if (events.length > 0 && settings.discordWebhook) {
-    await sendDiscord(settings.discordWebhook, server.name, events);
+    const webhook = (await ownerHasWebhookAccess(server.user_id))
+      ? settings.discordWebhook
+      : "";
+    if (webhook) {
+      await sendDiscord(webhook, server.name, events);
+    }
   }
+}
+
+/** Webhook delivery is Premium-only, judged by the plan of the server owner. */
+async function ownerHasWebhookAccess(ownerId: string): Promise<boolean> {
+  const db = await getDb();
+  const owner = await db
+    .collection("users")
+    .findOne(
+      { id: ownerId },
+      { projection: { _id: 0, role: 1, plan: 1, premium_until: 1 } },
+    );
+  if (!owner) {
+    return false;
+  }
+  if (String(owner.role) === "admin") {
+    return true;
+  }
+  if (owner.plan !== "premium") {
+    return false;
+  }
+  const until = Number(owner.premium_until) || 0;
+  return until === 0 || until > Date.now();
 }
 
 async function transition(
@@ -177,28 +204,30 @@ export async function getServerAlertView(server: ServerRecord): Promise<ServerAl
   const now = Date.now();
   const since = now - 24 * 60 * 60 * 1000;
 
-  const [samples, restartCount, lastRestart, tpsAlert, storageAlert] = await Promise.all([
-    db
-      .collection("samples")
-      .find(
-        { server_id: server.id, ts: { $gte: since } },
-        { projection: { _id: 0, tps1: 1 } },
-      )
-      .toArray(),
-    db.collection("server_events").countDocuments({
-      server_id: server.id,
-      type: "restart",
-      at: { $gte: now - 7 * 24 * 60 * 60 * 1000 },
-    }),
-    db
-      .collection("server_events")
-      .findOne(
-        { server_id: server.id, type: "restart" },
-        { sort: { at: -1 }, projection: { _id: 0, at: 1 } },
-      ),
-    db.collection("server_alerts").findOne({ server_id: server.id, kind: "tps" }),
-    db.collection("server_alerts").findOne({ server_id: server.id, kind: "storage" }),
-  ]);
+  const [samples, restartCount, lastRestart, tpsAlert, storageAlert, webhookAccess] =
+    await Promise.all([
+      db
+        .collection("samples")
+        .find(
+          { server_id: server.id, ts: { $gte: since } },
+          { projection: { _id: 0, tps1: 1 } },
+        )
+        .toArray(),
+      db.collection("server_events").countDocuments({
+        server_id: server.id,
+        type: "restart",
+        at: { $gte: now - 7 * 24 * 60 * 60 * 1000 },
+      }),
+      db
+        .collection("server_events")
+        .findOne(
+          { server_id: server.id, type: "restart" },
+          { sort: { at: -1 }, projection: { _id: 0, at: 1 } },
+        ),
+      db.collection("server_alerts").findOne({ server_id: server.id, kind: "tps" }),
+      db.collection("server_alerts").findOne({ server_id: server.id, kind: "storage" }),
+      ownerHasWebhookAccess(server.user_id),
+    ]);
 
   const tpsValues = samples
     .map((row) => Number(row.tps1))
@@ -254,7 +283,7 @@ export async function getServerAlertView(server: ServerRecord): Promise<ServerAl
 
   return {
     enabled: settings.enabled,
-    discordConfigured: Boolean(settings.discordWebhook),
+    discordConfigured: Boolean(settings.discordWebhook) && webhookAccess,
     alerts,
     tpsHealth: {
       samples: tpsValues.length,

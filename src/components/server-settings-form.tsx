@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Loader2, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { Check, Crown, Loader2, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import type { ServerSettings } from "@/lib/settings";
 import { isHexColor, safeLogoUrl } from "@/lib/theme";
@@ -12,10 +13,13 @@ export function ServerSettingsForm({
   serverId,
   serverName,
   initialSettings,
+  premium,
 }: {
   serverId: string;
   serverName: string;
   initialSettings: ServerSettings;
+  /** Whether the account that owns the server has Premium access. */
+  premium: boolean;
 }) {
   const [settings, setSettings] = useState<ServerSettings>(initialSettings);
   const [saving, setSaving] = useState(false);
@@ -37,7 +41,11 @@ export function ServerSettingsForm({
       setError("Logo URL must start with http:// or https://.");
       return;
     }
-    if (settings.alerts.discordWebhook.trim() && !safeLogoUrl(settings.alerts.discordWebhook)) {
+    if (
+      premium &&
+      settings.alerts.discordWebhook.trim() &&
+      !safeLogoUrl(settings.alerts.discordWebhook)
+    ) {
       setError("Discord webhook must start with https://.");
       return;
     }
@@ -231,7 +239,7 @@ export function ServerSettingsForm({
 
       <Section
         title="Alerts & storage"
-        description="Thresholds for the alerts shown on the overview. Discord delivery is optional."
+        description="Thresholds for the alerts shown on the overview. Discord webhook delivery is Premium-only."
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle
@@ -296,22 +304,47 @@ export function ServerSettingsForm({
           />
         </div>
         <div className="mt-4">
-          <TextField
-            label="Discord webhook URL"
-            value={settings.alerts.discordWebhook}
-            placeholder="https://discord.com/api/webhooks/…"
-            maxLength={500}
-            onChange={(value) =>
-              patch((current) => ({
-                ...current,
-                alerts: { ...current.alerts, discordWebhook: value },
-              }))
-            }
-          />
-          <p className="mt-1.5 text-[11px] text-ink-500">
-            Alerts also resolve and notify on recovery. An offline server can only be announced once it
-            sends a sample again, because nothing is collected while it is down.
-          </p>
+          {premium ? (
+            <>
+              <TextField
+                label="Discord webhook URL"
+                value={settings.alerts.discordWebhook}
+                placeholder="https://discord.com/api/webhooks/…"
+                maxLength={500}
+                onChange={(value) =>
+                  patch((current) => ({
+                    ...current,
+                    alerts: { ...current.alerts, discordWebhook: value },
+                  }))
+                }
+              />
+              <p className="mt-1.5 text-[11px] text-ink-500">
+                Alerts also resolve and notify on recovery. An offline server can only be announced once it
+                sends a sample again, because nothing is collected while it is down.
+              </p>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-400/20 bg-amber-400/[0.06] p-3.5">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-amber-400/25 bg-amber-400/10">
+                <Crown className="h-4 w-4 text-amber-300" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-ink-100">
+                  Discord webhook alerts are a Premium feature
+                </p>
+                <p className="mt-0.5 text-[11px] leading-4 text-ink-500">
+                  Webhook delivery is available when the account that owns this server is on Premium.
+                  Alerts still appear on the overview without it.
+                  {settings.alerts.discordWebhook
+                    ? " Your saved webhook is paused until this server is on Premium."
+                    : ""}
+                </p>
+              </div>
+              <Link href="/upgrade" className="btn-secondary h-8 text-xs">
+                Upgrade
+              </Link>
+            </div>
+          )}
         </div>
       </Section>
 

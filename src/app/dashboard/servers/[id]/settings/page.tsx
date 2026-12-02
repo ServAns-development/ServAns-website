@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
-import { requireUser } from "@/lib/session";
+import { findUserById, isAdmin, isPremium, requireUser } from "@/lib/session";
 import { getManagedServer } from "@/lib/servers";
 import { ServerSectionHeader } from "@/components/server-section-header";
 import { ServerSettingsForm } from "@/components/server-settings-form";
@@ -19,6 +19,8 @@ export default async function ServerSettingsPage({
   if (!server) {
     notFound();
   }
+  const owner = await findUserById(server.user_id);
+  const premium = isAdmin(owner) || isPremium(owner);
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -35,6 +37,7 @@ export default async function ServerSettingsPage({
         serverId={server.id}
         serverName={server.name}
         initialSettings={server.settings}
+        premium={premium}
       />
     </div>
   );

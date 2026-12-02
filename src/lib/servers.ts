@@ -320,6 +320,11 @@ export async function updateServerSettings(
     return null;
   }
   const settings = normalizeServerSettings(patch, server.settings);
+  // Webhook delivery is a Premium feature of the account that owns the server.
+  const owner = await findUserById(server.user_id);
+  if (!isAdmin(owner) && !isPremium(owner)) {
+    settings.alerts.discordWebhook = "";
+  }
   const db = await getDb();
   await db.collection("servers").updateOne({ id }, { $set: { settings } });
   return getServer(id);

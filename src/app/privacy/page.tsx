@@ -118,10 +118,10 @@ export default function PrivacyPage() {
         only occasionally, and private-network addresses are not resolved.
       </p>
       <p>
-        If a server owner adds a Discord webhook for alerts, the dashboard posts short messages to it when
-        thresholds are crossed or resolved: the server name, the alert title and the metric involved. Players,
-        addresses and account details are not included. The webhook URL is stored as a server setting and can
-        be removed at any time.
+        If a server owner on Premium adds a Discord webhook for alerts, the dashboard posts short messages
+        to it when thresholds are crossed or resolved: the server name, the alert title and the metric
+        involved. Players, addresses and account details are not included. The webhook URL is stored as a
+        server setting, is only used while the owning account is on Premium, and can be removed at any time.
       </p>
 
       <h2>What we do not do</h2>
