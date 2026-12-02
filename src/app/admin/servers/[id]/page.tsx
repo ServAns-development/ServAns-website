@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Database, Server } from "lucide-react";
+import { ArrowLeft, Database, Globe2, Server } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
 import { getRecentSamples, getServer, isOnline, listAllUsers } from "@/lib/servers";
+import { getServerOrigins } from "@/lib/network-insights";
 import { formatBytes, formatDateTime, formatInt, formatNumber, timeAgo } from "@/lib/format";
 import { getAppUrl } from "@/lib/url";
 import { AdminServerManage } from "@/components/admin-server-manage";
@@ -18,13 +19,15 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
     notFound();
   }
 
-  const [samples, users, appUrl] = await Promise.all([
+  const [samples, users, appUrl, origins] = await Promise.all([
     getRecentSamples(id, 50),
     listAllUsers(),
     getAppUrl(),
+    getServerOrigins(id),
   ]);
   const owner = users.find((entry) => entry.id === server.user_id);
   const online = isOnline(server);
+  const maxOrigin = Math.max(1, ...origins.countries.map((country) => country.players));
 
   return (
     <div className="space-y-8">
@@ -75,10 +78,68 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
               <Detail label="TPS (1m)" value={formatNumber(server.last_tps1, 2)} />
               <Detail label="MSPT" value={formatNumber(server.last_mspt, 1)} />
               <Detail label="RAM" value={`${formatBytes(server.last_ram_used)} / ${formatBytes(server.last_ram_max)}`} />
+              <Detail label="Disk" value={`${formatBytes(server.last_disk_used)} / ${formatBytes(server.last_disk_total)}`} />
               <Detail label="CPU" value={server.last_cpu === null ? "—" : `${formatNumber(server.last_cpu, 0)}%`} />
               <Detail label="Created" value={formatDateTime(server.created_at)} />
               <Detail label="Last seen" value={timeAgo(server.last_seen_at)} />
             </dl>
+          </div>
+
+          <div className="card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-1.5 text-sm font-medium text-white">
+                <Globe2 className="h-3.5 w-3.5" /> Player origins
+              </h2>
+              <Link href="/admin/network" className="text-[11px] text-accent hover:text-white">
+                Network overview →
+              </Link>
+            </div>
+
+            <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+              <Detail label="Located players" value={formatInt(origins.locatedPlayers)} />
+              <Detail label="Unique IPs" value={formatInt(origins.distinctIps)} />
+              <Detail
+                label="Unresolved IPs"
+                value={`${formatInt(origins.unresolvedIps)} of ${formatInt(origins.distinctIps)}`}
+              />
+              <Detail
+                label="Last location"
+                value={origins.lastSeen ? timeAgo(origins.lastSeen) : "Never"}
+              />
+            </dl>
+
+            {origins.countries.length === 0 ? (
+              <p className="mt-4 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-500">
+                No player addresses are stored. Origins appear here when the owner enables{" "}
+                <strong className="text-ink-300">Store player IPs</strong>.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
+                {origins.countries.slice(0, 5).map((country) => (
+                  <div key={country.code} className="flex items-center gap-3">
+                    <span className="w-5 shrink-0 font-mono text-[10px] text-ink-600">
+                      {country.code}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="truncate text-xs text-ink-200">{country.name}</p>
+                        <p className="font-mono text-[11px] text-ink-300">
+                          {formatInt(country.players)}
+                        </p>
+                      </div>
+                      <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/[0.05]">
+                        <div
+                          className="h-full rounded-full bg-accent/70"
+                          style={{
+                            width: `${Math.max(4, (country.players / maxOrigin) * 100)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <section className="space-y-3">

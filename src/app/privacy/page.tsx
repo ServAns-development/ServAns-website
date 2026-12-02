@@ -107,9 +107,9 @@ export default function PrivacyPage() {
         geolocations view can keep a country leaderboard after players disconnect, and so premium servers can
         group players who share an address in the alt-accounts view. Addresses are visible to anyone with
         access to that server&apos;s Players or Geolocations tab, including accounts the server is shared
-        with. Turning the setting off stops future collection and removes the stored addresses and location
-        history with the next sample. Player identity and daily presence history is kept until the server is
-        deleted.
+        with, and to staff accounts through the admin network overview. Turning the setting off stops future
+        collection and removes the stored addresses and location history with the next sample. Player
+        identity and daily presence history is kept until the server is deleted.
       </p>
       <p>
         The geolocations view resolves addresses to an approximate country using

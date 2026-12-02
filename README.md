@@ -57,6 +57,10 @@ On first start the required collections and indexes are created automatically. T
   and inspect the latest raw samples.
 - Staff can see every linked Discord identity on `/admin/connections` and force-unlink one.
 - Staff can open `/admin/usage` for sample volume, growth, stale servers and MongoDB storage stats.
+- Staff can open `/admin/network` for a cross-server view of player origins: resolved countries and
+  regions, unique IPs with player/server counts, live online countries, and per-server breakdowns
+  (owner, plan, software, tracked players, top region). It only covers servers whose owners enabled
+  IP storage, and raw addresses are admin-only.
 - Staff can publish one site-wide announcement from `/admin/announcements`
   (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.

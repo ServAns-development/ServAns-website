@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Crown,
   Database,
+  Globe2,
   Link2,
   Megaphone,
   Server,
@@ -51,7 +52,7 @@ export default async function AdminPage() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink-200">Manage</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <AdminCard
             href="/admin/accounts"
             icon={Users}
@@ -63,6 +64,12 @@ export default async function AdminPage() {
             icon={Server}
             title="Servers"
             text="Inspect every server, rotate keys, reassign owners and view samples."
+          />
+          <AdminCard
+            href="/admin/network"
+            icon={Globe2}
+            title="Network origins"
+            text="Countries, IPs and per-server player origins across the instance."
           />
           <AdminCard
             href="/admin/connections"
