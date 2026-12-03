@@ -210,15 +210,15 @@ export default async function HomePage() {
                     {"\n  "}
                     <span className="text-ink-400">enabled:</span> <span className="text-accent">true</span>
                     {"\n  "}
-                    <span className="text-ink-400">url:</span> <span className="text-emerald-300">&apos;https://your-dashboard.example&apos;</span>
+                    <span className="text-ink-400">url:</span> <span className="text-emerald-300">&apos;https://servans.matumaka.com&apos;</span>
                     {"\n  "}
                     <span className="text-ink-400">key:</span> <span className="text-emerald-300">&apos;svk_…&apos;</span>
                     {"\n  "}
                     <span className="text-ink-400">timeout-seconds:</span> <span className="text-accent">10</span>
                     {"\n\n"}
-                    <span className="text-ink-500">collection:</span>
+                    <span className="text-ink-500">database:</span>
                     {"\n  "}
-                    <span className="text-ink-400">interval-seconds:</span> <span className="text-accent">60</span>
+                    <span className="text-ink-400">type:</span> <span className="text-accent">sqlite</span>
                   </pre>
                 </div>
                 <div className="mt-3 flex items-center gap-2 text-[11px] text-ink-500">
