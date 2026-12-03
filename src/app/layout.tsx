@@ -51,7 +51,9 @@ export const metadata: Metadata = {
     title: "ServAns — Minecraft analytics for your server",
     description:
       "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from one fast dashboard.",
-    image: "/assets/png/banner_background.png",
+    images: [
+      "/assets/png/banner_background.png"
+    ],
   },
 };
 
