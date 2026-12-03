@@ -37,12 +37,21 @@ export const metadata: Metadata = {
     description:
       "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from one fast dashboard.",
     url: appUrl,
+    images: [
+      {
+        url: "/assets/png/banner_background.png",
+        width: 1200,
+        height: 630,
+        alt: "ServAns — Minecraft analytics for your server",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "ServAns — Minecraft analytics for your server",
     description:
       "Connect your Minecraft server with a key and watch TPS, players, memory and plugin health from one fast dashboard.",
+    image: "/assets/png/banner_background.png",
   },
 };
 
