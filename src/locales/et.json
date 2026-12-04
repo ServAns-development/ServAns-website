@@ -55,9 +55,8 @@
     }
   },
   "preferences": {
-    "eyebrow": "Eelistused",
     "title": "Välimus ja keel",
-    "description": "Vali, kuidas ServAns välja näeb ja mis keeles liides on. Sinu valik salvestatakse sellesse brauserisse.",
+    "description": "Vali, kuidas ServAns välja näeb ja mis keeles liides on.",
     "appearance": "Välimus",
     "appearanceHint": "Vali töölauale ja admin-paneelile teema.",
     "dark": "Tume",
@@ -65,11 +64,7 @@
     "light": "Hele",
     "lightHint": "Heledam ja suurema kontrastiga vaade.",
     "language": "Keel",
-    "languageHint": "Tõlked laaditakse muudetavatest JSON-failidest.",
-    "interfaceLanguage": "Liidese keel",
-    "saved": "Salvestatud sellesse brauserisse.",
-    "default": "Vaikimisi",
-    "translationNote": "Uue keele lisamiseks kopeeri JSON-fail kausta src/locales ja registreeri see failis src/lib/i18n.ts."
+    "interfaceLanguage": "Liidese keel"
   },
   "admin": {
     "settings": {
@@ -77,7 +72,7 @@
       "title": "Seaded",
       "subtitle": "Halda, kuidas admin-paneel välja näeb ja mis keeles see on.",
       "sectionTitle": "Admini eelistused",
-      "sectionText": "Need eelistused salvestatakse sinu brauserisse ja kehtivad kogu saidil."
+      "sectionText": "Vali kogu ServAnsis kasutatav teema ja keel."
     },
     "overview": {
       "eyebrow": "Instants",

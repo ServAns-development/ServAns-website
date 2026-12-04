@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Languages, Moon, Sun } from "lucide-react";
+import { Languages, Moon, Sun } from "lucide-react";
 import { useSitePreferences } from "./site-preferences";
 import type { Theme } from "@/lib/preferences";
 
@@ -35,7 +35,6 @@ function ThemeOption({
         {label}
       </span>
       <span className="mt-1 block text-[11px] leading-5 text-ink-500">{hint}</span>
-      {active && <Check className="absolute right-2.5 top-2.5 h-3.5 w-3.5 text-emerald-400" />}
     </button>
   );
 }
@@ -85,13 +84,9 @@ export function AppearanceSettings({ className = "" }: { className?: string }) {
         </div>
 
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-ink-400">
-              {t("preferences.language")}
-            </h3>
-            <span className="badge">{languages.length} JSON</span>
-          </div>
-          <p className="mt-1 text-[11px] leading-5 text-ink-500">{t("preferences.languageHint")}</p>
+          <h3 className="text-xs font-medium uppercase tracking-wider text-ink-400">
+            {t("preferences.language")}
+          </h3>
           <label className="label mt-3" htmlFor="interface-language">
             {t("preferences.interfaceLanguage")}
           </label>
@@ -107,16 +102,8 @@ export function AppearanceSettings({ className = "" }: { className?: string }) {
               </option>
             ))}
           </select>
-          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-300">
-            <Check className="h-3.5 w-3.5" />
-            {t("preferences.saved")}
-          </p>
         </div>
       </div>
-
-      <p className="mt-4 border-t border-line/[0.06] pt-3 text-[11px] leading-5 text-ink-500">
-        {t("preferences.translationNote")}
-      </p>
     </section>
   );
 }

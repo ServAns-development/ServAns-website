@@ -55,9 +55,8 @@
     }
   },
   "preferences": {
-    "eyebrow": "Einstellungen",
     "title": "Darstellung & Sprache",
-    "description": "Wähle aus, wie ServAns aussieht und welche Sprache die Oberfläche verwendet. Deine Auswahl wird in diesem Browser gespeichert.",
+    "description": "Wähle aus, wie ServAns aussieht und welche Sprache die Oberfläche verwendet.",
     "appearance": "Darstellung",
     "appearanceHint": "Wähle ein Design für Dashboard und Admin-Bereich.",
     "dark": "Dunkel",
@@ -65,11 +64,7 @@
     "light": "Hell",
     "lightHint": "Eine hellere Ansicht mit hohem Kontrast.",
     "language": "Sprache",
-    "languageHint": "Übersetzungen werden aus bearbeitbaren JSON-Dateien geladen.",
-    "interfaceLanguage": "Sprache der Oberfläche",
-    "saved": "In diesem Browser gespeichert.",
-    "default": "Standard",
-    "translationNote": "Neue Sprache hinzufügen: Kopiere eine JSON-Datei in src/locales und registriere sie in src/lib/i18n.ts."
+    "interfaceLanguage": "Sprache der Oberfläche"
   },
   "admin": {
     "settings": {
@@ -77,7 +72,7 @@
       "title": "Einstellungen",
       "subtitle": "Verwalte das Aussehen des Admin-Bereichs und die verwendete Sprache.",
       "sectionTitle": "Admin-Einstellungen",
-      "sectionText": "Diese Einstellungen werden in deinem Browser gespeichert und gelten für die gesamte Website."
+      "sectionText": "Wähle das Design und die Sprache für ganz ServAns."
     },
     "overview": {
       "eyebrow": "Instanz",
