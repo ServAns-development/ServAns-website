@@ -55,13 +55,13 @@ export default async function ServerHistoryPage({
       />
 
       <div className="flex justify-end">
-        <div className="flex rounded-md border border-white/10 bg-ink-900 p-0.5">
+        <div className="flex rounded-md border border-line/10 bg-ink-900 p-0.5">
           {RANGES.map((option) => (
             <Link
               key={option.key}
               href={`/dashboard/servers/${server.id}/history?range=${option.key}`}
               className={`rounded px-2.5 py-1 text-xs transition-colors ${
-                option.key === range ? "bg-white text-black" : "text-ink-400 hover:text-white"
+                option.key === range ? "bg-fg text-canvas" : "text-ink-400 hover:text-fg"
               }`}
             >
               {option.label}

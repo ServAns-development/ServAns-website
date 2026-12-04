@@ -30,6 +30,7 @@ import {
 import type { ServerSection } from "@/lib/server-access";
 import { AccountSwitcher, type AccountOption } from "./account-switcher";
 import { Logo } from "./logo";
+import { useSitePreferences } from "./site-preferences";
 
 type SidebarUser = {
   name: string;
@@ -50,44 +51,49 @@ type SidebarServer = {
 };
 
 const nav = [
-  { href: "/dashboard", label: "Overview", icon: LayoutGrid },
-  { href: "/dashboard/servers", label: "Servers", icon: Server },
+  { href: "/dashboard", labelKey: "nav.overview", icon: LayoutGrid },
+  { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
 ];
 
 const SERVER_TABS: Array<{
   segment: string;
-  label: string;
+  labelKey: string;
   icon: typeof LayoutGrid;
   section?: ServerSection;
   manageOnly?: boolean;
   premiumOnly?: boolean;
 }> = [
-  { segment: "", label: "Overview", icon: LayoutGrid, section: "overview" },
-  { segment: "history", label: "History", icon: Activity, section: "history" },
-  { segment: "worlds", label: "Worlds", icon: Layers, section: "worlds" },
-  { segment: "players", label: "Players", icon: Users, section: "players" },
+  { segment: "", labelKey: "nav.serverTabs.overview", icon: LayoutGrid, section: "overview" },
+  { segment: "history", labelKey: "nav.serverTabs.history", icon: Activity, section: "history" },
+  { segment: "worlds", labelKey: "nav.serverTabs.worlds", icon: Layers, section: "worlds" },
+  { segment: "players", labelKey: "nav.serverTabs.players", icon: Users, section: "players" },
   {
     segment: "geolocations",
-    label: "Geolocations",
+    labelKey: "nav.serverTabs.geolocations",
     icon: Globe,
     section: "geolocations",
     premiumOnly: true,
   },
-  { segment: "plugins", label: "Plugins", icon: Puzzle, section: "plugins" },
-  { segment: "settings", label: "Settings", icon: Settings, manageOnly: true },
-  { segment: "access", label: "Access", icon: Share2, manageOnly: true },
+  { segment: "plugins", labelKey: "nav.serverTabs.plugins", icon: Puzzle, section: "plugins" },
+  {
+    segment: "settings",
+    labelKey: "nav.serverTabs.settings",
+    icon: Settings,
+    manageOnly: true,
+  },
+  { segment: "access", labelKey: "nav.serverTabs.access", icon: Share2, manageOnly: true },
 ];
 
 const PLAYER_SUBTABS: Array<{
   segment: string;
-  label: string;
+  labelKey: string;
   premiumOnly?: boolean;
 }> = [
-  { segment: "", label: "Online" },
-  { segment: "directory", label: "All players" },
-  { segment: "growth", label: "Growth" },
-  { segment: "retention", label: "Retention" },
-  { segment: "alts", label: "Alt accounts", premiumOnly: true },
+  { segment: "", labelKey: "nav.playerTabs.online" },
+  { segment: "directory", labelKey: "nav.playerTabs.directory" },
+  { segment: "growth", labelKey: "nav.playerTabs.growth" },
+  { segment: "retention", labelKey: "nav.playerTabs.retention" },
+  { segment: "alts", labelKey: "nav.playerTabs.alts", premiumOnly: true },
 ];
 
 function visibleServerTabs(server: SidebarServer) {
@@ -100,13 +106,14 @@ function visibleServerTabs(server: SidebarServer) {
 }
 
 const ADMIN_TABS = [
-  { href: "/admin", label: "Overview", icon: LayoutGrid },
-  { href: "/admin/accounts", label: "Accounts", icon: Users },
-  { href: "/admin/servers", label: "Servers", icon: Server },
-  { href: "/admin/network", label: "Network", icon: Network },
-  { href: "/admin/connections", label: "Connections", icon: Link2 },
-  { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
-  { href: "/admin/usage", label: "Usage & health", icon: Activity },
+  { href: "/admin", labelKey: "nav.adminTabs.overview", icon: LayoutGrid },
+  { href: "/admin/accounts", labelKey: "nav.adminTabs.accounts", icon: Users },
+  { href: "/admin/servers", labelKey: "nav.adminTabs.servers", icon: Server },
+  { href: "/admin/network", labelKey: "nav.adminTabs.network", icon: Network },
+  { href: "/admin/connections", labelKey: "nav.adminTabs.connections", icon: Link2 },
+  { href: "/admin/announcements", labelKey: "nav.adminTabs.announcements", icon: Megaphone },
+  { href: "/admin/usage", labelKey: "nav.adminTabs.usage", icon: Activity },
+  { href: "/admin/settings", labelKey: "nav.adminTabs.settings", icon: Settings },
 ];
 
 function serverBase(id: string) {
@@ -143,10 +150,11 @@ function SubLink({
   expanded?: boolean;
   onToggle?: () => void;
 }) {
+  const { t } = useSitePreferences();
   return (
     <div
       className={`flex items-center rounded-md transition-colors ${
-        active ? "bg-white/[0.07] text-white" : "text-ink-400 hover:bg-white/[0.04] hover:text-white"
+        active ? "bg-overlay/[0.07] text-fg" : "text-ink-400 hover:bg-overlay/[0.04] hover:text-fg"
       }`}
     >
       <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-[13px]">
@@ -155,9 +163,9 @@ function SubLink({
         {locked && (
           <Crown
             className="ml-auto h-3.5 w-3.5 shrink-0 text-amber-400/90"
-            aria-label="Premium feature"
+            aria-label={t("nav.premiumFeature")}
           >
-            <title>Premium feature</title>
+            <title>{t("nav.premiumFeature")}</title>
           </Crown>
         )}
       </Link>
@@ -165,9 +173,9 @@ function SubLink({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={expanded ? "Collapse player views" : "Expand player views"}
+          aria-label={expanded ? t("nav.collapsePlayers") : t("nav.expandPlayers")}
           aria-expanded={expanded}
-          className="mr-1 grid h-6 w-6 shrink-0 place-items-center rounded text-ink-500 hover:bg-white/10 hover:text-white"
+          className="mr-1 grid h-6 w-6 shrink-0 place-items-center rounded text-ink-500 hover:bg-overlay/10 hover:text-fg"
         >
           <ChevronDown
             className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -192,6 +200,7 @@ export function DashboardSidebar({
   servers: SidebarServer[];
 }) {
   const pathname = usePathname();
+  const { t } = useSitePreferences();
   const isOwner = user.owner;
   const isAdmin = user.role === "admin";
   const isPremium = user.plan === "premium";
@@ -211,7 +220,7 @@ export function DashboardSidebar({
   }
 
   return (
-    <aside className="sticky top-0 hidden h-screen flex-col border-r border-white/[0.07] bg-ink-950 px-3 py-4 md:flex">
+    <aside className="sticky top-0 hidden h-screen flex-col border-r border-line/[0.07] bg-ink-950 px-3 py-4 md:flex">
       <div className="px-2 pb-5">
         <Logo href="/dashboard" />
       </div>
@@ -225,24 +234,26 @@ export function DashboardSidebar({
               href={item.href}
               className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
                 active(item.href)
-                  ? "bg-white/[0.07] text-white"
-                  : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
+                  ? "bg-overlay/[0.07] text-fg"
+                  : "text-ink-300 hover:bg-overlay/[0.04] hover:text-fg"
               }`}
             >
               <Icon className="h-4 w-4" />
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           );
         })}
 
         {selectedServer && (
-          <div className="ml-4 mt-1 space-y-0.5 border-l border-white/[0.07] pl-2">
+          <div className="ml-4 mt-1 space-y-0.5 border-l border-line/[0.07] pl-2">
             <p
               className="truncate px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-ink-500"
               title={selectedServer.name}
             >
               {selectedServer.name}
-              {selectedServer.shared ? <span className="text-ink-600"> · Shared</span> : null}
+              {selectedServer.shared ? (
+                <span className="text-ink-600"> · {t("nav.shared")}</span>
+              ) : null}
             </p>
             {visibleServerTabs(selectedServer).map((tab) => {
               const href = serverTabHref(selectedServer.id, tab.segment);
@@ -252,7 +263,7 @@ export function DashboardSidebar({
                 <Fragment key={tab.segment || "overview"}>
                   <SubLink
                     href={href}
-                    label={tab.label}
+                    label={t(tab.labelKey)}
                     icon={tab.icon}
                     active={isActive}
                     locked={Boolean(tab.premiumOnly && !selectedServer.premium)}
@@ -261,7 +272,7 @@ export function DashboardSidebar({
                     onToggle={() => setPlayersOpen(!playersExpanded)}
                   />
                   {isPlayers && playersExpanded && (
-                    <div className="ml-3 space-y-0.5 border-l border-white/[0.06] pl-2">
+                    <div className="ml-3 space-y-0.5 border-l border-line/[0.06] pl-2">
                       {PLAYER_SUBTABS.map((sub) => {
                         const subHref = sub.segment ? `${href}/${sub.segment}` : href;
                         const subActive =
@@ -282,7 +293,7 @@ export function DashboardSidebar({
                           <SubLink
                             key={sub.segment || "online"}
                             href={subHref}
-                            label={sub.label}
+                            label={t(sub.labelKey)}
                             icon={SubIcon}
                             active={subActive}
                             locked={Boolean(sub.premiumOnly && !selectedServer.premium)}
@@ -303,22 +314,22 @@ export function DashboardSidebar({
               href="/admin"
               className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
                 adminActive
-                  ? "bg-white/[0.07] text-white"
-                  : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
+                  ? "bg-overlay/[0.07] text-fg"
+                  : "text-ink-300 hover:bg-overlay/[0.04] hover:text-fg"
               }`}
             >
               <Shield className="h-4 w-4" />
-              Admin
+              {t("nav.admin")}
             </Link>
             {adminActive && (
-              <div className="ml-4 mt-1 space-y-0.5 border-l border-white/[0.07] pl-2">
+              <div className="ml-4 mt-1 space-y-0.5 border-l border-line/[0.07] pl-2">
                 {ADMIN_TABS.map((tab) => {
                   const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
                   return (
                     <SubLink
                       key={tab.href}
                       href={tab.href}
-                      label={tab.label}
+                      label={t(tab.labelKey)}
                       icon={tab.icon}
                       active={isActive}
                     />
@@ -331,10 +342,10 @@ export function DashboardSidebar({
 
         <Link
           href="/dashboard/servers/new"
-          className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-300 transition-colors hover:bg-white/[0.04] hover:text-white"
+          className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-300 transition-colors hover:bg-overlay/[0.04] hover:text-fg"
         >
           <Plus className="h-4 w-4" />
-          Add server
+          {t("nav.addServer")}
         </Link>
       </nav>
 
@@ -343,39 +354,47 @@ export function DashboardSidebar({
           href="/dashboard/settings"
           className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
             pathname === "/dashboard/settings"
-              ? "bg-white/[0.07] text-white"
-              : "text-ink-300 hover:bg-white/[0.04] hover:text-white"
+              ? "bg-overlay/[0.07] text-fg"
+              : "text-ink-300 hover:bg-overlay/[0.04] hover:text-fg"
           }`}
         >
           <Settings className="h-4 w-4" />
-          Settings
+          {t("nav.settings")}
         </Link>
 
-        <div className="rounded-lg border border-white/[0.07] bg-white/[0.025] p-3">
+        <div className="rounded-lg border border-line/[0.07] bg-overlay/[0.025] p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-400">
             <Sparkles className="h-3.5 w-3.5" />
-            {isOwner ? "Owner access" : isAdmin ? "Staff access" : isPremium ? "Premium plan" : "Free plan"}
+            {isOwner
+              ? t("nav.plan.owner")
+              : isAdmin
+                ? t("nav.plan.staff")
+                : isPremium
+                  ? t("nav.plan.premium")
+                  : t("nav.plan.free")}
           </div>
           <p className="mt-2 text-sm text-ink-200">
-            {unlimited ? "No server cap" : `${serverCount} of ${limit ?? 3} servers used`}
+            {unlimited
+              ? t("nav.plan.noCap")
+              : t("nav.plan.serversUsed", { count: serverCount, limit: limit ?? 3 })}
           </p>
           {!unlimited && (
             <>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-overlay/10">
                 <div
-                  className="h-full rounded-full bg-white"
+                  className="h-full rounded-full bg-fg"
                   style={{ width: `${Math.min(100, (serverCount / (limit ?? 3)) * 100)}%` }}
                 />
               </div>
-              <Link href="/upgrade" className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:text-white">
-                <Crown className="h-3 w-3" /> Upgrade to Premium
+              <Link href="/upgrade" className="mt-2 inline-flex items-center gap-1 text-[11px] text-accent hover:text-fg">
+                <Crown className="h-3 w-3" /> {t("nav.plan.upgrade")}
               </Link>
             </>
           )}
           {isAdmin ? (
-            <p className="mt-1 text-xs text-ink-400">Full access to every server.</p>
+            <p className="mt-1 text-xs text-ink-400">{t("nav.plan.fullAccess")}</p>
           ) : isPremium ? (
-            <p className="mt-1 text-xs text-ink-400">Unlimited servers.</p>
+            <p className="mt-1 text-xs text-ink-400">{t("nav.plan.unlimited")}</p>
           ) : null}
         </div>
 
@@ -395,21 +414,22 @@ export function MobileNav({
   servers: SidebarServer[];
 }) {
   const pathname = usePathname();
+  const { t } = useSitePreferences();
   const selectedServer = findSelectedServer(servers, pathname);
   const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
   const links = [
-    { href: "/dashboard", label: "Overview", icon: Gauge },
-    { href: "/dashboard/servers", label: "Servers", icon: Server },
-    ...(role === "admin" ? [{ href: "/admin", label: "Admin", icon: Shield }] : []),
+    { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
+    { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
+    ...(role === "admin" ? [{ href: "/admin", labelKey: "nav.admin", icon: Shield }] : []),
     ...(role !== "admin" && plan !== "premium"
-      ? [{ href: "/upgrade", label: "Upgrade", icon: Crown }]
+      ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]
       : []),
-    { href: "/dashboard/servers/new", label: "Add", icon: Plus },
+    { href: "/dashboard/servers/new", labelKey: "nav.add", icon: Plus },
   ];
 
   return (
     <div className="md:hidden">
-      <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
+      <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
         {links.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -419,18 +439,18 @@ export function MobileNav({
               key={item.href}
               href={item.href}
               className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
-                isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
+                isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           );
         })}
       </nav>
 
       {selectedServer && (
-        <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
+        <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
           {visibleServerTabs(selectedServer).map((tab) => {
             const href = serverTabHref(selectedServer.id, tab.segment);
             const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
@@ -440,14 +460,17 @@ export function MobileNav({
                 key={tab.segment || "overview"}
                 href={href}
                 className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
-                  isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
+                  isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
-                {tab.label}
+                {t(tab.labelKey)}
                 {tab.premiumOnly && !selectedServer.premium && (
-                  <Crown className="h-3 w-3 text-amber-400/90" aria-label="Premium feature">
-                    <title>Premium feature</title>
+                  <Crown
+                    className="h-3 w-3 text-amber-400/90"
+                    aria-label={t("nav.premiumFeature")}
+                  >
+                    <title>{t("nav.premiumFeature")}</title>
                   </Crown>
                 )}
               </Link>
@@ -459,7 +482,7 @@ export function MobileNav({
       {selectedServer &&
         (pathname === serverTabHref(selectedServer.id, "players") ||
           pathname.startsWith(`${serverTabHref(selectedServer.id, "players")}/`)) && (
-          <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2 pl-6">
+          <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2 pl-6">
             {PLAYER_SUBTABS.map((sub) => {
               const base = serverTabHref(selectedServer.id, "players");
               const href = sub.segment ? `${base}/${sub.segment}` : base;
@@ -470,13 +493,16 @@ export function MobileNav({
                   key={sub.segment || "online"}
                   href={href}
                   className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] ${
-                    isActive ? "bg-white/[0.08] text-white" : "text-ink-400"
+                    isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-400"
                   }`}
                 >
-                  {sub.label}
+                  {t(sub.labelKey)}
                   {sub.premiumOnly && !selectedServer.premium && (
-                    <Crown className="h-3 w-3 text-amber-400/90" aria-label="Premium feature">
-                      <title>Premium feature</title>
+                    <Crown
+                      className="h-3 w-3 text-amber-400/90"
+                      aria-label={t("nav.premiumFeature")}
+                    >
+                      <title>{t("nav.premiumFeature")}</title>
                     </Crown>
                   )}
                 </Link>
@@ -486,7 +512,7 @@ export function MobileNav({
         )}
 
       {adminActive && (
-        <nav className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.07] px-3 py-2">
+        <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
           {ADMIN_TABS.map((tab) => {
             const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
             const Icon = tab.icon;
@@ -495,11 +521,11 @@ export function MobileNav({
                 key={tab.href}
                 href={tab.href}
                 className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
-                  isActive ? "bg-white/[0.08] text-white" : "text-ink-300"
+                  isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
-                {tab.label}
+                {t(tab.labelKey)}
               </Link>
             );
           })}

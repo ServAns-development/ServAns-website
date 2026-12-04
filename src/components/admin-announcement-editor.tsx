@@ -92,7 +92,7 @@ export function AdminAnnouncementEditor({ initial }: { initial: Announcement | n
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-md border border-white/10 bg-ink-900 p-0.5">
+        <div className="flex rounded-md border border-line/10 bg-ink-900 p-0.5">
           {PRESETS.map((preset) => (
             <button
               key={preset.value}
@@ -100,8 +100,8 @@ export function AdminAnnouncementEditor({ initial }: { initial: Announcement | n
               onClick={() => setDraft((current) => ({ ...current, preset: preset.value }))}
               className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-[11px] font-medium transition-colors ${
                 draft.preset === preset.value
-                  ? "bg-white/10 text-white"
-                  : "text-ink-400 hover:text-white"
+                  ? "bg-overlay/10 text-fg"
+                  : "text-ink-400 hover:text-fg"
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${preset.dot}`} />
@@ -110,7 +110,7 @@ export function AdminAnnouncementEditor({ initial }: { initial: Announcement | n
           ))}
         </div>
 
-        <div className="flex rounded-md border border-white/10 bg-ink-900 p-0.5">
+        <div className="flex rounded-md border border-line/10 bg-ink-900 p-0.5">
           {PLACEMENTS.map((placement) => (
             <button
               key={placement.value}
@@ -118,8 +118,8 @@ export function AdminAnnouncementEditor({ initial }: { initial: Announcement | n
               onClick={() => setDraft((current) => ({ ...current, placement: placement.value }))}
               className={`h-7 rounded px-2.5 text-[11px] font-medium transition-colors ${
                 draft.placement === placement.value
-                  ? "bg-white/10 text-white"
-                  : "text-ink-400 hover:text-white"
+                  ? "bg-overlay/10 text-fg"
+                  : "text-ink-400 hover:text-fg"
               }`}
             >
               {placement.label}
@@ -134,7 +134,7 @@ export function AdminAnnouncementEditor({ initial }: { initial: Announcement | n
         placeholder="Announcement text…"
         maxLength={500}
         rows={3}
-        className="mt-3 w-full resize-y rounded-md border border-white/10 bg-ink-900 px-3 py-2 text-sm text-white placeholder:text-ink-500 transition-colors focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/20"
+        className="mt-3 w-full resize-y rounded-md border border-line/10 bg-ink-900 px-3 py-2 text-sm text-fg placeholder:text-ink-500 transition-colors focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20"
       />
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

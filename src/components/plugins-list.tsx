@@ -43,7 +43,7 @@ export function PluginsList({ plugins }: { plugins: PluginRecord[] }) {
         />
       </div>
 
-      <div className="card divide-y divide-white/[0.05] overflow-hidden">
+      <div className="card divide-y divide-line/[0.05] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="grid min-h-[110px] place-items-center px-4 py-8 text-center">
             <div>
@@ -51,7 +51,7 @@ export function PluginsList({ plugins }: { plugins: PluginRecord[] }) {
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="mt-2 text-xs text-accent hover:text-white hover:underline"
+                className="mt-2 text-xs text-accent hover:text-fg hover:underline"
               >
                 Clear search
               </button>
@@ -62,13 +62,13 @@ export function PluginsList({ plugins }: { plugins: PluginRecord[] }) {
             const website = safeWebsite(plugin.website);
             return (
               <div key={plugin.name} className="flex items-start gap-3 px-4 py-3.5">
-                <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04]">
+                <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.04]">
                   <Puzzle className="h-3.5 w-3.5 text-ink-300" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-medium text-ink-100">{plugin.name}</p>
-                    <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-ink-400">
+                    <span className="rounded border border-line/10 bg-overlay/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-ink-400">
                       v{plugin.version}
                     </span>
                   </div>
@@ -83,7 +83,7 @@ export function PluginsList({ plugins }: { plugins: PluginRecord[] }) {
                       href={website}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[11px] text-accent hover:text-white hover:underline"
+                      className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[11px] text-accent hover:text-fg hover:underline"
                     >
                       <ExternalLink className="h-3 w-3 shrink-0" />
                       <span className="truncate">{plugin.website}</span>

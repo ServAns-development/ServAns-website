@@ -11,7 +11,7 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
 
   return (
     <div className="card overflow-hidden">
-      <div className="grid grid-cols-[1.5fr_0.6fr_0.7fr_0.7fr] gap-3 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+      <div className="grid grid-cols-[1.5fr_0.6fr_0.7fr_0.7fr] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
         <span>World</span>
         <span>Players</span>
         <span>Chunks</span>
@@ -21,7 +21,7 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
         <div
           key={world.world}
           className={`grid grid-cols-[1.5fr_0.6fr_0.7fr_0.7fr] items-center gap-3 px-4 py-2.5 text-sm ${
-            index > 0 ? "border-t border-white/[0.05]" : ""
+            index > 0 ? "border-t border-line/[0.05]" : ""
           }`}
         >
           <span className="truncate text-ink-100">{world.world}</span>
@@ -52,17 +52,17 @@ export function PlayersList({
 
   return (
     <div className="space-y-2">
-      <div className="card divide-y divide-white/[0.05] overflow-hidden">
+      <div className="card divide-y divide-line/[0.05] overflow-hidden">
         {players.map((player) => (
           <div key={player.uuid || player.name} className="flex items-center gap-3 px-4 py-2.5">
-            <div className="grid h-6 w-6 place-items-center rounded bg-white/[0.07] text-[10px] font-semibold text-ink-200">
+            <div className="grid h-6 w-6 place-items-center rounded bg-overlay/[0.07] text-[10px] font-semibold text-ink-200">
               {player.name.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
               {profileBase && player.uuid ? (
                 <Link
                   href={`${profileBase}/${player.uuid}`}
-                  className="block truncate text-sm text-ink-100 hover:text-white hover:underline"
+                  className="block truncate text-sm text-ink-100 hover:text-fg hover:underline"
                 >
                   {player.name}
                 </Link>

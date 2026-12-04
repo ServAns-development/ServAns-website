@@ -64,7 +64,7 @@ export function ThemePreview({
             >
               {title.trim() || "ServAns"}
             </p>
-            <p className="truncate text-sm font-semibold text-white">{serverName || "Your server"}</p>
+            <p className="truncate text-sm font-semibold text-fg">{serverName || "Your server"}</p>
           </div>
           <span
             className="badge"
@@ -86,14 +86,14 @@ export function ThemePreview({
         </div>
 
         <div className="px-4 pb-4">
-          <div className="rounded-lg border border-white/[0.07] bg-black/25 px-3 py-2.5">
+          <div className="rounded-lg border border-line/[0.07] bg-canvas/25 px-3 py-2.5">
             <div className="flex items-center justify-between text-[10px]">
               <span className="text-ink-400">Players · last 24h</span>
               <span className="font-mono" style={{ color: accent }}>
                 37 / 100
               </span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-overlay/10">
               <div
                 className="h-full rounded-full"
                 style={{ width: "62%", background: accent }}
@@ -122,9 +122,9 @@ function PreviewMetric({
   accent: string;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.07] bg-black/25 p-2.5">
+    <div className="rounded-lg border border-line/[0.07] bg-canvas/25 p-2.5">
       <p className="text-[10px] uppercase tracking-wider text-ink-500">{label}</p>
-      <p className="mt-1 font-mono text-sm text-white">{value}</p>
+      <p className="mt-1 font-mono text-sm text-fg">{value}</p>
       <p className="text-[10px]" style={{ color: accent }}>
         {hint}
       </p>

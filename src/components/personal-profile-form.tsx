@@ -47,11 +47,11 @@ export function PersonalProfileForm({ name, email }: { name: string; email: stri
   return (
     <section className="card p-5">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04]">
+        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.04]">
           <UserRound className="h-4 w-4 text-ink-300" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-medium text-white">Profile</h2>
+          <h2 className="text-sm font-medium text-fg">Profile</h2>
           <p className="mt-1 text-xs leading-5 text-ink-500">
             Your name is shown in the dashboard and on the accounts page. You can sign in with it
             instead of your email.

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { SitePreferencesProvider } from "@/components/site-preferences";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n";
+import { DEFAULT_THEME, THEME_COOKIE, normalizeTheme } from "@/lib/preferences";
 import "./globals.css";
 
 function resolveAppUrl(): string {
@@ -57,10 +61,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const store = await cookies();
+  const locale = normalizeLocale(store.get(LOCALE_COOKIE)?.value ?? DEFAULT_LOCALE);
+  const theme = normalizeTheme(store.get(THEME_COOKIE)?.value ?? DEFAULT_THEME);
+
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="font-sans">{children}</body>
+    <html
+      lang={locale}
+      data-theme={theme}
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <body className="font-sans">
+        <SitePreferencesProvider initialTheme={theme} initialLocale={locale}>
+          {children}
+        </SitePreferencesProvider>
+      </body>
     </html>
   );
 }

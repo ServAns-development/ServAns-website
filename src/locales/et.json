@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "name": "Estonian",
+    "nativeName": "Eesti"
+  },
+  "nav": {
+    "overview": "Ülevaade",
+    "servers": "Serverid",
+    "addServer": "Lisa server",
+    "add": "Lisa",
+    "settings": "Seaded",
+    "admin": "Admin",
+    "upgrade": "Uuenda",
+    "shared": "Jagatud",
+    "premiumFeature": "Premium funktsioon",
+    "collapsePlayers": "Ahenda mängijate vaated",
+    "expandPlayers": "Laienda mängijate vaated",
+    "serverTabs": {
+      "overview": "Ülevaade",
+      "history": "Ajalugu",
+      "worlds": "Maailmad",
+      "players": "Mängijad",
+      "geolocations": "Asukohad",
+      "plugins": "Pluginad",
+      "settings": "Seaded",
+      "access": "Juurdepääs"
+    },
+    "playerTabs": {
+      "online": "Võrgus",
+      "directory": "Kõik mängijad",
+      "growth": "Kasv",
+      "retention": "Püsimine",
+      "alts": "Alternatiivkontod"
+    },
+    "adminTabs": {
+      "overview": "Ülevaade",
+      "accounts": "Kontod",
+      "servers": "Serverid",
+      "network": "Võrk",
+      "connections": "Ühendused",
+      "announcements": "Teadaanded",
+      "usage": "Kasutus ja tervis",
+      "settings": "Seaded"
+    },
+    "plan": {
+      "owner": "Omaniku juurdepääs",
+      "staff": "Personali juurdepääs",
+      "premium": "Premium plaan",
+      "free": "Tasuta plaan",
+      "noCap": "Serverite piirang puudub",
+      "serversUsed": "{count} / {limit} serverit kasutusel",
+      "fullAccess": "Täielik juurdepääs kõigile serveritele.",
+      "unlimited": "Piiramatu arv servereid.",
+      "upgrade": "Uuenda Premiumile"
+    }
+  },
+  "preferences": {
+    "eyebrow": "Eelistused",
+    "title": "Välimus ja keel",
+    "description": "Vali, kuidas ServAns välja näeb ja mis keeles liides on. Sinu valik salvestatakse sellesse brauserisse.",
+    "appearance": "Välimus",
+    "appearanceHint": "Vali töölauale ja admin-paneelile teema.",
+    "dark": "Tume",
+    "darkHint": "ServAnsi vaikimisi välimus.",
+    "light": "Hele",
+    "lightHint": "Heledam ja suurema kontrastiga vaade.",
+    "language": "Keel",
+    "languageHint": "Tõlked laaditakse muudetavatest JSON-failidest.",
+    "interfaceLanguage": "Liidese keel",
+    "saved": "Salvestatud sellesse brauserisse.",
+    "default": "Vaikimisi",
+    "translationNote": "Uue keele lisamiseks kopeeri JSON-fail kausta src/locales ja registreeri see failis src/lib/i18n.ts."
+  },
+  "admin": {
+    "settings": {
+      "eyebrow": "Admin",
+      "title": "Seaded",
+      "subtitle": "Halda, kuidas admin-paneel välja näeb ja mis keeles see on.",
+      "sectionTitle": "Admini eelistused",
+      "sectionText": "Need eelistused salvestatakse sinu brauserisse ja kehtivad kogu saidil."
+    },
+    "overview": {
+      "eyebrow": "Instants",
+      "title": "Admin",
+      "subtitle": "Kõik kontod ja serverid selles ServAnsi instantsis.",
+      "users": "Kasutajad",
+      "premium": "Premium",
+      "staff": "Personal",
+      "servers": "Serverid",
+      "serversValue": "{total} · {online} võrgus",
+      "samples": "Mõõtmised",
+      "discord": "Discord",
+      "manage": "Halda",
+      "accountsTitle": "Kontod",
+      "accountsText": "Loo kontosid, muuda nimesid ja e-posti aadresse, lähtesta paroole ja halda plaane.",
+      "serversTitle": "Serverid",
+      "serversText": "Vaata kõiki servereid, pööra võtmeid, määra omanikke ja vaata mõõtmisi.",
+      "networkTitle": "Võrgu päritolu",
+      "networkText": "Riigid, IP-aadressid ja serverite mängijate päritolu kogu instantsis.",
+      "connectionsTitle": "Ühendused",
+      "connectionsText": "Vaata seotud Discordi identiteete ja eemalda konto side.",
+      "announcementsTitle": "Teadaanded",
+      "announcementsText": "Avalda üks bänner avalehel, töölaual või mõlemas.",
+      "usageTitle": "Kasutus ja tervis",
+      "usageText": "Mõõtmiste maht, kasv, aegunud serverid ja andmebaasi maht.",
+      "settingsTitle": "Seaded",
+      "settingsText": "Vali admin-paneeli teema ja liidese keel."
+    }
+  },
+  "dashboard": {
+    "settings": {
+      "eyebrow": "Konto",
+      "title": "Seaded",
+      "subtitle": "Halda oma profiili, ühendusi ja sisselogimise andmeid."
+    }
+  }
+}

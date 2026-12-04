@@ -127,7 +127,7 @@ export function AdminCreateUserForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
-                  className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded text-ink-400 hover:bg-white/5 hover:text-white"
+                  className="absolute right-1 top-1 grid h-8 w-8 place-items-center rounded text-ink-400 hover:bg-overlay/5 hover:text-fg"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

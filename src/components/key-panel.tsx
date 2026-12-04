@@ -33,7 +33,7 @@ export function KeyPanel({ apiKey, appUrl }: { apiKey: string; appUrl: string })
       <div>
         <p className="label">Server key</p>
         <div className="flex items-stretch gap-2">
-          <code className="min-w-0 flex-1 overflow-x-auto rounded-md border border-white/10 bg-[#050506] px-3 py-2.5 font-mono text-sm text-white">
+          <code className="min-w-0 flex-1 overflow-x-auto rounded-md border border-line/10 bg-ink-950 px-3 py-2.5 font-mono text-sm text-fg">
             {apiKey}
           </code>
           <button

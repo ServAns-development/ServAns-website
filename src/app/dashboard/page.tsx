@@ -40,7 +40,7 @@ export default async function DashboardPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Dashboard</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Overview</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">Overview</h1>
           <p className="mt-1 text-sm text-ink-400">
             {scope === "mine"
               ? "Live health for the servers you own."
@@ -94,10 +94,10 @@ export default async function DashboardPage({
         <div className="card relative overflow-hidden p-8 sm:p-12">
           <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" />
           <div className="relative max-w-lg">
-            <div className="mb-5 grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/[0.04]">
-              <Server className="h-5 w-5 text-white" />
+            <div className="mb-5 grid h-11 w-11 place-items-center rounded-lg border border-line/10 bg-overlay/[0.04]">
+              <Server className="h-5 w-5 text-fg" />
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-white">Connect your first server</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-fg">Connect your first server</h2>
             <p className="mt-2 text-sm leading-6 text-ink-400">
               Create a server here, copy its key into the plugin config, and metrics will start appearing
               within a minute. No ports to open on your Minecraft machine.
@@ -121,7 +121,7 @@ export default async function DashboardPage({
             </h2>
             <Link
               href={scope === "mine" ? "/dashboard/servers" : "/dashboard/servers?scope=all"}
-              className="text-xs text-ink-400 hover:text-white"
+              className="text-xs text-ink-400 hover:text-fg"
             >
               View all
             </Link>
@@ -144,14 +144,14 @@ export default async function DashboardPage({
                         }`}
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-white">{server.name}</p>
+                        <p className="truncate font-medium text-fg">{server.name}</p>
                         <p className="mt-0.5 truncate text-xs text-ink-500">
                           {server.software ?? "Waiting for data"}
                           {server.version ? ` ${server.version}` : ""}
                         </p>
                       </div>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-600 transition-colors group-hover:text-white" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-600 transition-colors group-hover:text-fg" />
                   </div>
 
                   <div className="mt-5 grid grid-cols-3 gap-3">
@@ -160,7 +160,7 @@ export default async function DashboardPage({
                     <MiniStat icon={Cpu} label="CPU" value={server.last_cpu === null ? "—" : `${formatNumber(server.last_cpu, 0)}%`} />
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-[11px] text-ink-500">
+                  <div className="mt-4 flex items-center justify-between border-t border-line/[0.06] pt-3 text-[11px] text-ink-500">
                     <span className="font-mono">{access?.shared ? <span className="badge">Shared</span> : `${server.key_prefix}…`}</span>
                     <span>{onlineNow ? `Up ${formatUptime(server.last_uptime)}` : `Seen ${timeAgo(server.last_seen_at)}`}</span>
                   </div>

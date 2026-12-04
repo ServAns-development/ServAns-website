@@ -15,13 +15,13 @@ export function PlayerRangeTabs({
 }) {
   return (
     <div className="flex justify-end">
-      <div className="flex rounded-md border border-white/10 bg-ink-900 p-0.5">
+      <div className="flex rounded-md border border-line/10 bg-ink-900 p-0.5">
         {options.map((option) => (
           <Link
             key={option}
             href={`${basePath}?range=${option}`}
             className={`rounded px-2.5 py-1 text-xs transition-colors ${
-              option === current ? "bg-white text-black" : "text-ink-400 hover:text-white"
+              option === current ? "bg-fg text-canvas" : "text-ink-400 hover:text-fg"
             }`}
           >
             {option}d

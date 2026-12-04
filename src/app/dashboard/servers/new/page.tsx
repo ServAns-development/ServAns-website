@@ -16,14 +16,14 @@ export default async function NewServerPage() {
   if (limit !== null && count >= limit) {
     return (
       <div className="max-w-xl">
-        <Link href="/dashboard" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-white">
+        <Link href="/dashboard" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg">
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <div className="card p-6">
           <div className="grid h-11 w-11 place-items-center rounded-lg border border-amber-500/20 bg-amber-500/10">
             <Lock className="h-5 w-5 text-amber-300" />
           </div>
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-white">Server limit reached</h1>
+          <h1 className="mt-5 text-xl font-semibold tracking-tight text-fg">Server limit reached</h1>
           <p className="mt-2 text-sm leading-6 text-ink-400">
             The free plan includes {limit} servers. Delete one from your dashboard first, or upgrade to
             Premium for unlimited servers.

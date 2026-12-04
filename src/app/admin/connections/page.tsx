@@ -15,7 +15,7 @@ export default async function AdminConnectionsPage() {
     <div className="space-y-8">
       <div>
         <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Admin</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Connections</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">Connections</h1>
         <p className="mt-1 text-sm text-ink-400">
           {connections.length === 0
             ? "No external accounts are linked to any ServAns account."

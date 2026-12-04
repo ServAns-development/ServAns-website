@@ -98,12 +98,12 @@ export function AdminServerManage({
   return (
     <>
       <div className="card p-5">
-        <h2 className="text-sm font-medium text-white">Server management</h2>
+        <h2 className="text-sm font-medium text-fg">Server management</h2>
         <p className="mt-1 text-xs leading-5 text-ink-500">
           Admin actions apply immediately. The owner controls the plugin key and server settings.
         </p>
 
-        <div className="mt-4 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <div className="mt-4 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
             <KeyRound className="h-3.5 w-3.5" /> Plugin key
           </p>
@@ -125,7 +125,7 @@ export function AdminServerManage({
           </button>
         </div>
 
-        <div className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <div className="mt-3 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
             <UserRound className="h-3.5 w-3.5" /> Owner
           </p>
@@ -171,10 +171,10 @@ export function AdminServerManage({
 
       {newKey && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-white/10 bg-ink-900 p-5 shadow-glow">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-xl border border-line/10 bg-ink-900 p-5 shadow-glow">
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-semibold tracking-tight text-white">New server key</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-fg">New server key</h2>
                 <p className="mt-1 text-sm text-ink-400">
                   Give this key to the owner, then update the plugin config.
                 </p>

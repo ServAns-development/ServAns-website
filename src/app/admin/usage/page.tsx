@@ -38,7 +38,7 @@ export default async function AdminUsagePage() {
     <div className="space-y-8">
       <div>
         <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Admin</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Usage &amp; health</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">Usage &amp; health</h1>
         <p className="mt-1 text-sm text-ink-400">
           Snapshot generated {formatDateTime(usage.generatedAt)} · database, ingest and account health
           for this instance.
@@ -75,7 +75,7 @@ export default async function AdminUsagePage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <section className="card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-sm font-medium text-white">Samples ingested</h2>
+            <h2 className="text-sm font-medium text-fg">Samples ingested</h2>
             <p className="text-[11px] text-ink-500">Last 7 days</p>
           </div>
 
@@ -99,7 +99,7 @@ export default async function AdminUsagePage() {
             })}
           </div>
 
-          <div className="mt-5 grid gap-3 border-t border-white/[0.06] pt-4 sm:grid-cols-3">
+          <div className="mt-5 grid gap-3 border-t border-line/[0.06] pt-4 sm:grid-cols-3">
             <Metric label="Total stored" value={formatInt(usage.samples.total)} />
             <Metric label="Last 24 hours" value={formatInt(usage.samples.last24h)} />
             <Metric label="Last hour" value={formatInt(usage.samples.lastHour)} />
@@ -107,7 +107,7 @@ export default async function AdminUsagePage() {
         </section>
 
         <section className="card p-5">
-          <h2 className="text-sm font-medium text-white">Health</h2>
+          <h2 className="text-sm font-medium text-fg">Health</h2>
           <div className="mt-4 space-y-2.5">
             <HealthRow
               label="Latest sample"
@@ -131,7 +131,7 @@ export default async function AdminUsagePage() {
             />
           </div>
 
-          <div className="mt-4 border-t border-white/[0.06] pt-4">
+          <div className="mt-4 border-t border-line/[0.06] pt-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-[10px] font-medium uppercase tracking-wider text-ink-500">Growth</p>
               <p className="flex gap-3 text-[10px] text-ink-600">
@@ -143,7 +143,7 @@ export default async function AdminUsagePage() {
               <GrowthRow label="New accounts" week={usage.users.new7d} month={usage.users.new30d} />
               <GrowthRow label="New servers" week={usage.servers.new7d} month={usage.servers.new30d} />
             </dl>
-            <dl className="mt-3 space-y-2 border-t border-white/[0.06] pt-3">
+            <dl className="mt-3 space-y-2 border-t border-line/[0.06] pt-3">
               <StatRow label="Discord links" value={formatInt(usage.users.discord)} />
               <StatRow label="Premium / trials" value={`${formatInt(usage.users.premiumActive)} / ${formatInt(usage.users.trials)}`} />
             </dl>
@@ -153,7 +153,7 @@ export default async function AdminUsagePage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card p-5">
-          <h2 className="text-sm font-medium text-white">Storage detail</h2>
+          <h2 className="text-sm font-medium text-fg">Storage detail</h2>
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">
             <Metric label="Data size" value={formatBytes(usage.storage.dataSize)} />
             <Metric label="On disk" value={formatBytes(usage.storage.storageSize)} />
@@ -169,8 +169,8 @@ export default async function AdminUsagePage() {
         </section>
 
         <section className="card overflow-hidden">
-          <div className="border-b border-white/[0.06] px-5 py-4">
-            <h2 className="text-sm font-medium text-white">Busiest servers</h2>
+          <div className="border-b border-line/[0.06] px-5 py-4">
+            <h2 className="text-sm font-medium text-fg">Busiest servers</h2>
             <p className="mt-1 text-[11px] text-ink-500">By samples ingested in the last 7 days.</p>
           </div>
 
@@ -184,8 +184,8 @@ export default async function AdminUsagePage() {
                 <Link
                   key={server.id}
                   href={`/admin/servers/${server.id}`}
-                  className={`flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.03] ${
-                    index > 0 ? "border-t border-white/[0.05]" : ""
+                  className={`flex items-center gap-3 px-5 py-3 transition-colors hover:bg-overlay/[0.03] ${
+                    index > 0 ? "border-t border-line/[0.05]" : ""
                   }`}
                 >
                   <span className="w-5 shrink-0 font-mono text-[11px] text-ink-600">
@@ -253,7 +253,7 @@ function HealthRow({
   tone: "good" | "warn" | "bad";
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2">
       <span className="text-xs text-ink-400">{label}</span>
       <span className={`badge ${healthTone(tone)}`}>{value}</span>
     </div>

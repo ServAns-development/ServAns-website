@@ -97,12 +97,12 @@ export default async function ServerGeolocationsPage({
 
       <section className="card p-4 sm:p-5">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="flex items-center gap-1.5 text-sm font-medium text-white">
+          <h2 className="flex items-center gap-1.5 text-sm font-medium text-fg">
             <MapPin className="h-3.5 w-3.5" /> Player origins
           </h2>
           <p className="text-[11px] text-ink-500">Hover a country for details</p>
         </div>
-        <div className="rounded-lg border border-white/[0.06] bg-[#0b0f14]/60 p-1 sm:p-2">
+        <div className="rounded-lg border border-line/[0.06] bg-canvas/60 p-1 sm:p-2">
           <GeoMap
             countries={geo.countries.map((country) => ({
               code: country.code,
@@ -115,7 +115,7 @@ export default async function ServerGeolocationsPage({
           />
         </div>
         {geo.totalPlayers === 0 && (
-          <p className="mt-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-400">
+          <p className="mt-3 rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-400">
             No player locations yet. Turn on <strong className="text-ink-200">Store player IPs</strong> in
             this server&apos;s settings, then wait for players to connect.
           </p>
@@ -142,7 +142,7 @@ export default async function ServerGeolocationsPage({
           </div>
         ) : (
           <div className="card overflow-hidden">
-            <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] gap-3 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+            <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
               <span>#</span>
               <span>Country</span>
               <span className="text-right">Players</span>
@@ -152,7 +152,7 @@ export default async function ServerGeolocationsPage({
               <div
                 key={country.code}
                 className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-2.5 ${
-                  index > 0 ? "border-t border-white/[0.05]" : ""
+                  index > 0 ? "border-t border-line/[0.05]" : ""
                 }`}
               >
                 <span className="font-mono text-[11px] text-ink-600">{index + 1}.</span>
@@ -161,7 +161,7 @@ export default async function ServerGeolocationsPage({
                     <span aria-hidden="true">{flagEmoji(country.code)}</span>
                     <span className="truncate">{country.name}</span>
                   </p>
-                  <div className="mt-1.5 h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/[0.05]">
+                  <div className="mt-1.5 h-1 w-full max-w-xs overflow-hidden rounded-full bg-overlay/[0.05]">
                     <div
                       className="h-full rounded-full"
                       style={{

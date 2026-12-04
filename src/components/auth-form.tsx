@@ -70,9 +70,9 @@ export function AuthForm({
         <div className="mb-8 flex flex-col items-center text-center">
           <Link href="/" className="mb-6 inline-flex items-center gap-2.5">
             <BrandMark className="h-9 w-9" />
-            <span className="text-xl font-semibold tracking-tight text-white">ServAns</span>
+            <span className="text-xl font-semibold tracking-tight text-fg">ServAns</span>
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <h1 className="text-2xl font-semibold tracking-tight text-fg">
             {adding ? "Add another account" : isRegister ? "Create your account" : "Sign in to ServAns"}
           </h1>
           <p className="mt-2 text-sm text-ink-400">
@@ -153,7 +153,7 @@ export function AuthForm({
             {adding ? (
               <Link
                 href="/dashboard"
-                className="text-ink-200 underline decoration-white/20 hover:text-white"
+                className="text-ink-200 underline decoration-line/20 hover:text-fg"
               >
                 Cancel and return to your dashboard
               </Link>
@@ -162,7 +162,7 @@ export function AuthForm({
                 {isRegister ? "Already have an account? " : "New to ServAns? "}
                 <Link
                   href={withNext(isRegister ? "/login" : "/register")}
-                  className="text-ink-200 underline decoration-white/20 hover:text-white"
+                  className="text-ink-200 underline decoration-line/20 hover:text-fg"
                 >
                   {isRegister ? "Sign in" : "Create an account"}
                 </Link>
@@ -173,11 +173,11 @@ export function AuthForm({
           {isRegister && (
             <p className="text-center text-[11px] leading-5 text-ink-500">
               By creating an account you agree to the{" "}
-              <Link href="/terms" className="text-ink-300 underline decoration-white/20 hover:text-white">
+              <Link href="/terms" className="text-ink-300 underline decoration-line/20 hover:text-fg">
                 terms of service
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" className="text-ink-300 underline decoration-white/20 hover:text-white">
+              <Link href="/privacy" className="text-ink-300 underline decoration-line/20 hover:text-fg">
                 privacy policy
               </Link>.
             </p>

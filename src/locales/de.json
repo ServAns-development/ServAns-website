@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "name": "German",
+    "nativeName": "Deutsch"
+  },
+  "nav": {
+    "overview": "Übersicht",
+    "servers": "Server",
+    "addServer": "Server hinzufügen",
+    "add": "Hinzufügen",
+    "settings": "Einstellungen",
+    "admin": "Admin",
+    "upgrade": "Upgrade",
+    "shared": "Geteilt",
+    "premiumFeature": "Premium-Funktion",
+    "collapsePlayers": "Spieleransichten einklappen",
+    "expandPlayers": "Spieleransichten ausklappen",
+    "serverTabs": {
+      "overview": "Übersicht",
+      "history": "Verlauf",
+      "worlds": "Welten",
+      "players": "Spieler",
+      "geolocations": "Standorte",
+      "plugins": "Plugins",
+      "settings": "Einstellungen",
+      "access": "Zugriff"
+    },
+    "playerTabs": {
+      "online": "Online",
+      "directory": "Alle Spieler",
+      "growth": "Wachstum",
+      "retention": "Bindung",
+      "alts": "Alt-Konten"
+    },
+    "adminTabs": {
+      "overview": "Übersicht",
+      "accounts": "Konten",
+      "servers": "Server",
+      "network": "Netzwerk",
+      "connections": "Verbindungen",
+      "announcements": "Ankündigungen",
+      "usage": "Nutzung & Zustand",
+      "settings": "Einstellungen"
+    },
+    "plan": {
+      "owner": "Besitzerzugriff",
+      "staff": "Teamzugriff",
+      "premium": "Premium-Tarif",
+      "free": "Kostenloser Tarif",
+      "noCap": "Keine Serverbegrenzung",
+      "serversUsed": "{count} von {limit} Servern genutzt",
+      "fullAccess": "Voller Zugriff auf alle Server.",
+      "unlimited": "Unbegrenzte Server.",
+      "upgrade": "Auf Premium upgraden"
+    }
+  },
+  "preferences": {
+    "eyebrow": "Einstellungen",
+    "title": "Darstellung & Sprache",
+    "description": "Wähle aus, wie ServAns aussieht und welche Sprache die Oberfläche verwendet. Deine Auswahl wird in diesem Browser gespeichert.",
+    "appearance": "Darstellung",
+    "appearanceHint": "Wähle ein Design für Dashboard und Admin-Bereich.",
+    "dark": "Dunkel",
+    "darkHint": "Das Standard-Design von ServAns.",
+    "light": "Hell",
+    "lightHint": "Eine hellere Ansicht mit hohem Kontrast.",
+    "language": "Sprache",
+    "languageHint": "Übersetzungen werden aus bearbeitbaren JSON-Dateien geladen.",
+    "interfaceLanguage": "Sprache der Oberfläche",
+    "saved": "In diesem Browser gespeichert.",
+    "default": "Standard",
+    "translationNote": "Neue Sprache hinzufügen: Kopiere eine JSON-Datei in src/locales und registriere sie in src/lib/i18n.ts."
+  },
+  "admin": {
+    "settings": {
+      "eyebrow": "Admin",
+      "title": "Einstellungen",
+      "subtitle": "Verwalte das Aussehen des Admin-Bereichs und die verwendete Sprache.",
+      "sectionTitle": "Admin-Einstellungen",
+      "sectionText": "Diese Einstellungen werden in deinem Browser gespeichert und gelten für die gesamte Website."
+    },
+    "overview": {
+      "eyebrow": "Instanz",
+      "title": "Admin",
+      "subtitle": "Alle Konten und alle Server dieser ServAns-Instanz.",
+      "users": "Benutzer",
+      "premium": "Premium",
+      "staff": "Team",
+      "servers": "Server",
+      "serversValue": "{total} · {online} online",
+      "samples": "Messwerte",
+      "discord": "Discord",
+      "manage": "Verwalten",
+      "accountsTitle": "Konten",
+      "accountsText": "Konten erstellen, Namen und E-Mails bearbeiten, Passwörter zurücksetzen und Tarife verwalten.",
+      "serversTitle": "Server",
+      "serversText": "Alle Server prüfen, Schlüssel rotieren, Besitzer neu zuweisen und Messwerte ansehen.",
+      "networkTitle": "Netzwerkherkunft",
+      "networkText": "Länder, IPs und Spielerherkunft pro Server in der gesamten Instanz.",
+      "connectionsTitle": "Verbindungen",
+      "connectionsText": "Verknüpfte Discord-Identitäten sehen und Konten trennen.",
+      "announcementsTitle": "Ankündigungen",
+      "announcementsText": "Ein Banner für Startseite, Dashboard oder beides veröffentlichen.",
+      "usageTitle": "Nutzung & Zustand",
+      "usageText": "Messvolumen, Wachstum, inaktive Server und Datenbankspeicher.",
+      "settingsTitle": "Einstellungen",
+      "settingsText": "Design und Sprache des Admin-Bereichs wählen."
+    }
+  },
+  "dashboard": {
+    "settings": {
+      "eyebrow": "Konto",
+      "title": "Einstellungen",
+      "subtitle": "Verwalte dein Profil, deine Verbindungen und deine Anmeldedaten."
+    }
+  }
+}

@@ -102,10 +102,10 @@ export function ServerActions({
 
       {newKey && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-xl border border-white/10 bg-ink-900 p-5 shadow-glow">
+          <div className="w-full max-w-xl rounded-xl border border-line/10 bg-ink-900 p-5 shadow-glow">
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-semibold tracking-tight text-white">New server key</h2>
+                <h2 className="text-lg font-semibold tracking-tight text-fg">New server key</h2>
                 <p className="mt-1 text-sm text-ink-400">Update the plugin config, then restart the server.</p>
               </div>
               <button type="button" onClick={() => setNewKey(null)} className="btn-ghost h-8 w-8 p-0">

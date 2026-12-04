@@ -27,7 +27,7 @@ export function ServerScopeToggle({
     <div
       role="group"
       aria-label="Server scope"
-      className="inline-flex items-center rounded-lg border border-white/10 bg-white/[0.03] p-0.5"
+      className="inline-flex items-center rounded-lg border border-line/10 bg-overlay/[0.03] p-0.5"
     >
       {options.map((option) => {
         const active = option.value === scope;
@@ -37,7 +37,7 @@ export function ServerScopeToggle({
             href={option.href}
             aria-current={active ? "page" : undefined}
             className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-              active ? "bg-white/[0.09] text-white" : "text-ink-400 hover:text-white"
+              active ? "bg-overlay/[0.09] text-fg" : "text-ink-400 hover:text-fg"
             }`}
           >
             {option.label}

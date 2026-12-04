@@ -27,7 +27,7 @@ const METRICS: Record<
   players: {
     key: "players",
     label: "Players",
-    color: "#ededed",
+    color: "var(--chart-players)",
     format: (value) => formatNumber(value, 0),
     domain: [0, "auto"],
   },
@@ -86,7 +86,7 @@ export function HistoryChart({
         <span className="text-[11px] text-ink-500">avg</span>
       </div>
       {data.length === 0 ? (
-        <div className="grid h-[170px] place-items-center rounded-md border border-dashed border-white/10 text-xs text-ink-500">
+        <div className="grid h-[170px] place-items-center rounded-md border border-dashed border-line/10 text-xs text-ink-500">
           No samples in this range
         </div>
       ) : (
@@ -99,33 +99,33 @@ export function HistoryChart({
                   <stop offset="100%" stopColor={config.color} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.055)" vertical={false} />
+              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
               <XAxis
                 dataKey="ts"
                 tickFormatter={tickFormatter}
-                tick={{ fill: "#71717a", fontSize: 10 }}
+                tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 minTickGap={28}
               />
               <YAxis
                 domain={config.domain}
-                tick={{ fill: "#71717a", fontSize: 10 }}
+                tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 width={48}
                 tickFormatter={(value) => config.format(Number(value))}
               />
               <Tooltip
-                cursor={{ stroke: "rgba(255,255,255,0.15)" }}
+                cursor={{ stroke: "var(--chart-cursor-stroke)" }}
                 contentStyle={{
-                  background: "#0c0c0f",
-                  border: "1px solid rgba(255,255,255,0.1)",
+                  background: "var(--chart-tooltip-bg)",
+                  border: "1px solid var(--chart-tooltip-border)",
                   borderRadius: 8,
                   fontSize: 12,
-                  color: "#ededed",
+                  color: "var(--chart-tooltip-text)",
                 }}
-                labelStyle={{ color: "#a1a1aa", marginBottom: 4 }}
+                labelStyle={{ color: "var(--chart-tooltip-label)", marginBottom: 4 }}
                 labelFormatter={(value) => formatDateTime(Number(value))}
                 formatter={(value) => [config.format(Number(value)), config.label]}
               />

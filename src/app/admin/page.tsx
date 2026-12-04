@@ -8,18 +8,21 @@ import {
   Link2,
   Megaphone,
   Server,
+  Settings,
   Shield,
   Users,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
 import { listAllServers, listAllUsers, countSamples, isOnline } from "@/lib/servers";
 import { listDiscordConnections } from "@/lib/connections";
+import { getTranslator } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin" };
 
 export default async function AdminPage() {
   await requireAdmin();
+  const { t } = await getTranslator();
   const users = await listAllUsers();
   const servers = await listAllServers();
   const online = servers.filter(isOnline).length;
@@ -34,60 +37,84 @@ export default async function AdminPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Instance</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Admin</h1>
-        <p className="mt-1 text-sm text-ink-400">
-          Every account and every server on this ServAns instance.
+        <p className="text-xs font-medium uppercase tracking-wider text-ink-500">
+          {t("admin.overview.eyebrow")}
         </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">
+          {t("admin.overview.title")}
+        </h1>
+        <p className="mt-1 text-sm text-ink-400">{t("admin.overview.subtitle")}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <Stat icon={Users} label="Users" value={String(users.length)} />
-        <Stat icon={Crown} label="Premium" value={String(premiumCount)} />
-        <Stat icon={Shield} label="Staff" value={String(users.filter((entry) => entry.role === "admin").length)} />
-        <Stat icon={Server} label="Servers" value={`${servers.length} · ${online} online`} />
-        <Stat icon={Database} label="Samples" value={sampleCount.toLocaleString("en-US")} />
-        <Stat icon={Link2} label="Discord" value={String(discordConnections.length)} />
+        <Stat icon={Users} label={t("admin.overview.users")} value={String(users.length)} />
+        <Stat icon={Crown} label={t("admin.overview.premium")} value={String(premiumCount)} />
+        <Stat
+          icon={Shield}
+          label={t("admin.overview.staff")}
+          value={String(users.filter((entry) => entry.role === "admin").length)}
+        />
+        <Stat
+          icon={Server}
+          label={t("admin.overview.servers")}
+          value={t("admin.overview.serversValue", { total: servers.length, online })}
+        />
+        <Stat
+          icon={Database}
+          label={t("admin.overview.samples")}
+          value={sampleCount.toLocaleString("en-US")}
+        />
+        <Stat
+          icon={Link2}
+          label={t("admin.overview.discord")}
+          value={String(discordConnections.length)}
+        />
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-ink-200">Manage</h2>
+        <h2 className="text-sm font-medium text-ink-200">{t("admin.overview.manage")}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <AdminCard
             href="/admin/accounts"
             icon={Users}
-            title="Accounts"
-            text="Create accounts, edit names and emails, reset passwords and manage plans."
+            title={t("admin.overview.accountsTitle")}
+            text={t("admin.overview.accountsText")}
           />
           <AdminCard
             href="/admin/servers"
             icon={Server}
-            title="Servers"
-            text="Inspect every server, rotate keys, reassign owners and view samples."
+            title={t("admin.overview.serversTitle")}
+            text={t("admin.overview.serversText")}
           />
           <AdminCard
             href="/admin/network"
             icon={Globe2}
-            title="Network origins"
-            text="Countries, IPs and per-server player origins across the instance."
+            title={t("admin.overview.networkTitle")}
+            text={t("admin.overview.networkText")}
           />
           <AdminCard
             href="/admin/connections"
             icon={Link2}
-            title="Connections"
-            text="See linked Discord identities and force-unlink an account."
+            title={t("admin.overview.connectionsTitle")}
+            text={t("admin.overview.connectionsText")}
           />
           <AdminCard
             href="/admin/announcements"
             icon={Megaphone}
-            title="Announcements"
-            text="Publish one banner for the landing page, dashboard or both."
+            title={t("admin.overview.announcementsTitle")}
+            text={t("admin.overview.announcementsText")}
           />
           <AdminCard
             href="/admin/usage"
             icon={Activity}
-            title="Usage & health"
-            text="Sample volume, growth, stale servers and database storage."
+            title={t("admin.overview.usageTitle")}
+            text={t("admin.overview.usageText")}
+          />
+          <AdminCard
+            href="/admin/settings"
+            icon={Settings}
+            title={t("admin.overview.settingsTitle")}
+            text={t("admin.overview.settingsText")}
           />
         </div>
       </section>
@@ -126,13 +153,13 @@ function AdminCard({
 }) {
   return (
     <Link href={href} className="card card-hover group flex items-start gap-3 p-4">
-      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04]">
-        <Icon className="h-4 w-4 text-white" />
+      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.04]">
+        <Icon className="h-4 w-4 text-fg" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <p className="text-sm font-medium text-white">{title}</p>
-          <ArrowRight className="h-3.5 w-3.5 text-ink-600 transition-colors group-hover:text-white" />
+          <p className="text-sm font-medium text-fg">{title}</p>
+          <ArrowRight className="h-3.5 w-3.5 text-ink-600 transition-colors group-hover:text-fg" />
         </div>
         <p className="mt-0.5 text-xs leading-5 text-ink-500">{text}</p>
       </div>

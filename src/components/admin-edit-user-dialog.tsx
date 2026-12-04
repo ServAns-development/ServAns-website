@@ -49,8 +49,8 @@ function Choice({
       aria-pressed={active}
       className={`flex items-start gap-2 rounded-lg border p-2.5 text-left transition-colors disabled:pointer-events-none ${
         active
-          ? "border-white/20 bg-white/[0.08] text-white"
-          : "border-white/10 bg-ink-950/40 text-ink-300 hover:border-white/20 hover:text-white"
+          ? "border-line/20 bg-overlay/[0.08] text-fg"
+          : "border-line/10 bg-ink-950/40 text-ink-300 hover:border-line/20 hover:text-fg"
       }`}
     >
       <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -253,17 +253,17 @@ export function AdminEditUserDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`edit-user-title-${user.id}`}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-white/10 bg-ink-900 p-5 shadow-glow"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-line/10 bg-ink-900 p-5 shadow-glow"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-ink-800 text-sm font-semibold text-white">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line/10 bg-ink-800 text-sm font-semibold text-fg">
               {initials(user.name)}
             </span>
             <div className="min-w-0">
               <h2
                 id={`edit-user-title-${user.id}`}
-                className="truncate text-lg font-semibold tracking-tight text-white"
+                className="truncate text-lg font-semibold tracking-tight text-fg"
               >
                 {user.name}
               </h2>
@@ -308,7 +308,7 @@ export function AdminEditUserDialog({
           <span className="text-[11px] text-ink-500">Joined {user.joined}</span>
         </div>
 
-        <section className="mt-5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <section className="mt-5 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
             <UserRound className="h-3.5 w-3.5" /> Account details
           </p>
@@ -370,7 +370,7 @@ export function AdminEditUserDialog({
           )}
         </section>
 
-        <section className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <section className="mt-3 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
             <Shield className="h-3.5 w-3.5" /> Role
           </p>
@@ -405,7 +405,7 @@ export function AdminEditUserDialog({
           )}
         </section>
 
-        <section className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <section className="mt-3 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3">
           <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
             <Crown className="h-3.5 w-3.5" /> Plan
           </p>
@@ -434,7 +434,7 @@ export function AdminEditUserDialog({
                 />
               </div>
 
-              <div className="mt-2.5 rounded-md border border-dashed border-white/10 bg-ink-950/30 p-2.5">
+              <div className="mt-2.5 rounded-md border border-dashed border-line/10 bg-ink-950/30 p-2.5">
                 <p className="text-[11px] font-medium text-ink-300">Give a trial</p>
                 {trialActive ? (
                   <p className="mt-1 text-[11px] leading-4 text-ink-500">
@@ -476,7 +476,7 @@ export function AdminEditUserDialog({
           )}
         </section>
 
-        <section className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3">
+        <section className="mt-3 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-xs font-medium text-ink-300">
               <KeyRound className="h-3.5 w-3.5" /> Password
@@ -569,7 +569,7 @@ function PasswordResetForm({
         <p className="mt-1 text-[11px] leading-4 text-emerald-100/70">
           Share this password with the account owner. It will not be shown again.
         </p>
-        <p className="mt-2 break-all rounded border border-white/10 bg-black/40 px-2.5 py-2 font-mono text-sm text-white">
+        <p className="mt-2 break-all rounded border border-line/10 bg-canvas/40 px-2.5 py-2 font-mono text-sm text-fg">
           {password}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -613,7 +613,7 @@ function PasswordResetForm({
           <button
             type="button"
             onClick={() => setShowPassword((current) => !current)}
-            className="absolute right-0.5 top-0.5 grid h-8 w-8 place-items-center rounded text-ink-400 hover:bg-white/5 hover:text-white"
+            className="absolute right-0.5 top-0.5 grid h-8 w-8 place-items-center rounded text-ink-400 hover:bg-overlay/5 hover:text-fg"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

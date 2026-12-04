@@ -6,7 +6,7 @@ export function Copyright({ className = "" }: { className?: string }) {
         href="https://matumaka.com"
         target="_blank"
         rel="noreferrer"
-        className="font-medium text-ink-300 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white hover:decoration-white/50"
+        className="font-medium text-ink-300 underline decoration-line/20 underline-offset-2 transition-colors hover:text-fg hover:decoration-line/50"
       >
         MatuMaKa
       </a>
@@ -17,7 +17,7 @@ export function Copyright({ className = "" }: { className?: string }) {
         href="https://github.com/ServAns-development"
         target="_blank"
         rel="noreferrer"
-        className="font-medium text-ink-300 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white hover:decoration-white/50"
+        className="font-medium text-ink-300 underline decoration-line/20 underline-offset-2 transition-colors hover:text-fg hover:decoration-line/50"
       >
         GitHub
       </a>
@@ -27,7 +27,7 @@ export function Copyright({ className = "" }: { className?: string }) {
         href="https://discord.gg/zSnxhBAwR7"
         target="_blank"
         rel="noreferrer"
-        className="font-medium text-ink-300 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white hover:decoration-white/50"
+        className="font-medium text-ink-300 underline decoration-line/20 underline-offset-2 transition-colors hover:text-fg hover:decoration-line/50"
       >
         Discord
       </a>
@@ -37,7 +37,7 @@ export function Copyright({ className = "" }: { className?: string }) {
         href="https://yapin.gg/invite/8hLWievPLe"
         target="_blank"
         rel="noreferrer"
-        className="font-medium text-ink-300 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white hover:decoration-white/50"
+        className="font-medium text-ink-300 underline decoration-line/20 underline-offset-2 transition-colors hover:text-fg hover:decoration-line/50"
       >
         Yapin&apos;
       </a>

@@ -36,14 +36,14 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
       <div>
         <Link
           href="/admin/servers"
-          className="inline-flex items-center gap-1 text-xs text-ink-400 hover:text-white"
+          className="inline-flex items-center gap-1 text-xs text-ink-400 hover:text-fg"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All servers
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Admin · Server</p>
-            <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-white">
+            <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-fg">
               {server.name}
             </h1>
             <p className="mt-1 text-sm text-ink-400">
@@ -71,7 +71,7 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <div className="card p-5">
-            <h2 className="flex items-center gap-1.5 text-sm font-medium text-white">
+            <h2 className="flex items-center gap-1.5 text-sm font-medium text-fg">
               <Server className="h-3.5 w-3.5" /> Snapshot
             </h2>
             <dl className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -89,10 +89,10 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
 
           <div className="card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-1.5 text-sm font-medium text-white">
+              <h2 className="flex items-center gap-1.5 text-sm font-medium text-fg">
                 <Globe2 className="h-3.5 w-3.5" /> Player origins
               </h2>
-              <Link href="/admin/network" className="text-[11px] text-accent hover:text-white">
+              <Link href="/admin/network" className="text-[11px] text-accent hover:text-fg">
                 Network overview →
               </Link>
             </div>
@@ -111,13 +111,13 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
             </dl>
 
             {origins.countries.length === 0 ? (
-              <p className="mt-4 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-500">
+              <p className="mt-4 rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-500">
                 No player addresses are stored. Origins appear here when the owner enables{" "}
                 <strong className="text-ink-300">Store player IPs</strong>.
               </p>
             ) : (
               <>
-                <div className="mt-4 rounded-lg border border-white/[0.06] bg-[#0b0f14]/60 p-1 sm:p-2">
+                <div className="mt-4 rounded-lg border border-line/[0.06] bg-canvas/60 p-1 sm:p-2">
                   <GeoMap
                     countries={origins.countries.map((country) => ({
                       code: country.code,
@@ -129,7 +129,7 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
                     total={origins.locatedPlayers}
                   />
                 </div>
-                <div className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
+                <div className="mt-4 space-y-2.5 border-t border-line/[0.06] pt-4">
                   {origins.countries.slice(0, 5).map((country) => (
                     <div key={country.code} className="flex items-center gap-3">
                       <span className="w-5 shrink-0 font-mono text-[10px] text-ink-600">
@@ -142,7 +142,7 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
                             {formatInt(country.players)}
                           </p>
                         </div>
-                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-white/[0.05]">
+                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-overlay/[0.05]">
                           <div
                             className="h-full rounded-full bg-accent/70"
                             style={{
@@ -174,7 +174,7 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
               <div className="card overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/[0.07] text-[10px] uppercase tracking-wider text-ink-500">
+                    <tr className="border-b border-line/[0.07] text-[10px] uppercase tracking-wider text-ink-500">
                       <th className="px-4 py-2.5 font-medium">Time</th>
                       <th className="px-3 py-2.5 text-right font-medium">Players</th>
                       <th className="px-3 py-2.5 text-right font-medium">TPS 1m</th>
@@ -190,7 +190,7 @@ export default async function AdminServerPage({ params }: { params: Promise<{ id
                     {samples.map((sample, index) => (
                       <tr
                         key={`${sample.ts}-${index}`}
-                        className="border-t border-white/[0.05] text-ink-300"
+                        className="border-t border-line/[0.05] text-ink-300"
                       >
                         <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-ink-400">
                           {formatDateTime(sample.ts)}

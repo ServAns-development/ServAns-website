@@ -97,7 +97,7 @@ export default async function PlayerRetentionPage({
           </div>
         ) : (
           <div className="card overflow-hidden">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
               <span>First seen</span>
               <span className="text-right">New</span>
               <span className="text-right">Day 1</span>
@@ -107,7 +107,7 @@ export default async function PlayerRetentionPage({
               <div
                 key={row.day}
                 className={`grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3 px-4 py-2.5 ${
-                  index > 0 ? "border-t border-white/[0.05]" : ""
+                  index > 0 ? "border-t border-line/[0.05]" : ""
                 }`}
               >
                 <span className="truncate text-sm text-ink-200">{dayLabel(row.day)}</span>

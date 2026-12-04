@@ -27,7 +27,7 @@ export default async function ServersPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Workspace</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Servers</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">Servers</h1>
           <p className="mt-1 text-sm text-ink-400">
             {scope === "mine"
               ? `${servers.length} ${servers.length === 1 ? "server" : "servers"} you own`
@@ -108,7 +108,7 @@ export default async function ServersPage({
       {limit !== null && !atLimit && (
         <p className="text-xs text-ink-500">
           Need more than {limit} servers?{" "}
-          <Link href="/upgrade" className="text-ink-300 underline decoration-white/20 hover:text-white">
+          <Link href="/upgrade" className="text-ink-300 underline decoration-line/20 hover:text-fg">
             Upgrade to Premium
           </Link>{" "}
           for unlimited servers.

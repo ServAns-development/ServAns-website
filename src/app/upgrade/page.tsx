@@ -13,8 +13,8 @@ export default async function UpgradePage() {
   const hasUnlimited = staff || premium;
 
   return (
-    <div className="min-h-screen bg-black">
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-black/70 backdrop-blur-xl">
+    <div className="min-h-screen bg-canvas">
+      <header className="sticky top-0 z-40 border-b border-line/[0.07] bg-canvas/70 backdrop-blur-xl">
         <div className="container-page flex h-14 items-center justify-between">
           <Logo />
           <Link href={user ? "/dashboard" : "/"} className="btn-ghost h-8 px-3 text-xs">
@@ -33,12 +33,12 @@ export default async function UpgradePage() {
                   <Crown className="h-6 w-6 text-accent" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-semibold tracking-tight text-white">Premium</h1>
+                  <h1 className="text-2xl font-semibold tracking-tight text-fg">Premium</h1>
                   <p className="mt-1 text-sm text-ink-400">Unlimited Minecraft servers, one time.</p>
                 </div>
               </div>
 
-              <p className="mt-7 font-mono text-5xl tracking-tight text-white">
+              <p className="mt-7 font-mono text-5xl tracking-tight text-fg">
                 $4.99
                 <span className="ml-2 font-sans text-sm font-normal text-ink-500">once · forever</span>
               </p>

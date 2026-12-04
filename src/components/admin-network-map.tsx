@@ -72,12 +72,12 @@ export function AdminNetworkMap({
         </label>
       </div>
 
-      <div className="rounded-lg border border-white/[0.06] bg-[#0b0f14]/60 p-1 sm:p-2">
+      <div className="rounded-lg border border-line/[0.06] bg-canvas/60 p-1 sm:p-2">
         <GeoMap countries={countries} accent={accent} total={total} />
       </div>
 
       {countries.length === 0 && (
-        <p className="mt-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-400">
+        <p className="mt-3 rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-400">
           {server
             ? "This server has no stored player addresses. Origins appear when its owner enables Store player IPs."
             : "No stored player addresses yet. Turn on Store player IPs on a server, then players show up here."}

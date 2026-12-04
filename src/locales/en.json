@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "name": "English",
+    "nativeName": "English"
+  },
+  "nav": {
+    "overview": "Overview",
+    "servers": "Servers",
+    "addServer": "Add server",
+    "add": "Add",
+    "settings": "Settings",
+    "admin": "Admin",
+    "upgrade": "Upgrade",
+    "shared": "Shared",
+    "premiumFeature": "Premium feature",
+    "collapsePlayers": "Collapse player views",
+    "expandPlayers": "Expand player views",
+    "serverTabs": {
+      "overview": "Overview",
+      "history": "History",
+      "worlds": "Worlds",
+      "players": "Players",
+      "geolocations": "Geolocations",
+      "plugins": "Plugins",
+      "settings": "Settings",
+      "access": "Access"
+    },
+    "playerTabs": {
+      "online": "Online",
+      "directory": "All players",
+      "growth": "Growth",
+      "retention": "Retention",
+      "alts": "Alt accounts"
+    },
+    "adminTabs": {
+      "overview": "Overview",
+      "accounts": "Accounts",
+      "servers": "Servers",
+      "network": "Network",
+      "connections": "Connections",
+      "announcements": "Announcements",
+      "usage": "Usage & health",
+      "settings": "Settings"
+    },
+    "plan": {
+      "owner": "Owner access",
+      "staff": "Staff access",
+      "premium": "Premium plan",
+      "free": "Free plan",
+      "noCap": "No server cap",
+      "serversUsed": "{count} of {limit} servers used",
+      "fullAccess": "Full access to every server.",
+      "unlimited": "Unlimited servers.",
+      "upgrade": "Upgrade to Premium"
+    }
+  },
+  "preferences": {
+    "eyebrow": "Preferences",
+    "title": "Appearance & language",
+    "description": "Choose how ServAns looks and which language the interface uses. Your choice is saved in this browser.",
+    "appearance": "Appearance",
+    "appearanceHint": "Pick a theme for the dashboard and admin panel.",
+    "dark": "Dark",
+    "darkHint": "The default ServAns look.",
+    "light": "Light",
+    "lightHint": "A brighter, high-contrast view.",
+    "language": "Language",
+    "languageHint": "Translations are loaded from editable JSON files.",
+    "interfaceLanguage": "Interface language",
+    "saved": "Saved in this browser.",
+    "default": "Default",
+    "translationNote": "Add a language by copying a JSON file in src/locales and registering it in src/lib/i18n.ts."
+  },
+  "admin": {
+    "settings": {
+      "eyebrow": "Admin",
+      "title": "Settings",
+      "subtitle": "Manage how the admin panel looks and which language it uses.",
+      "sectionTitle": "Admin preferences",
+      "sectionText": "These preferences are stored in your browser and apply to the whole site."
+    },
+    "overview": {
+      "eyebrow": "Instance",
+      "title": "Admin",
+      "subtitle": "Every account and every server on this ServAns instance.",
+      "users": "Users",
+      "premium": "Premium",
+      "staff": "Staff",
+      "servers": "Servers",
+      "serversValue": "{total} · {online} online",
+      "samples": "Samples",
+      "discord": "Discord",
+      "manage": "Manage",
+      "accountsTitle": "Accounts",
+      "accountsText": "Create accounts, edit names and emails, reset passwords and manage plans.",
+      "serversTitle": "Servers",
+      "serversText": "Inspect every server, rotate keys, reassign owners and view samples.",
+      "networkTitle": "Network origins",
+      "networkText": "Countries, IPs and per-server player origins across the instance.",
+      "connectionsTitle": "Connections",
+      "connectionsText": "See linked Discord identities and force-unlink an account.",
+      "announcementsTitle": "Announcements",
+      "announcementsText": "Publish one banner for the landing page, dashboard or both.",
+      "usageTitle": "Usage & health",
+      "usageText": "Sample volume, growth, stale servers and database storage.",
+      "settingsTitle": "Settings",
+      "settingsText": "Choose the admin panel theme and interface language."
+    }
+  },
+  "dashboard": {
+    "settings": {
+      "eyebrow": "Account",
+      "title": "Settings",
+      "subtitle": "Manage your personal profile, connections and sign-in details."
+    }
+  }
+}

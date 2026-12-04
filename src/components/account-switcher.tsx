@@ -120,17 +120,17 @@ export function AccountSwitcher({
         title={compact ? `${current.name} · Switch account` : "Switch account"}
         className={
           compact
-            ? "grid h-8 w-8 place-items-center rounded-md text-ink-400 transition-colors hover:bg-white/5 hover:text-white"
-            : "flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
+            ? "grid h-8 w-8 place-items-center rounded-md text-ink-400 transition-colors hover:bg-overlay/5 hover:text-fg"
+            : "flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-overlay/[0.04]"
         }
       >
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 bg-ink-800 text-xs font-semibold text-white">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line/10 bg-ink-800 text-xs font-semibold text-fg">
           {initials(current.name)}
         </span>
         {!compact && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-white">{current.name}</span>
+              <span className="block truncate text-sm text-fg">{current.name}</span>
               <span className="block truncate text-[11px] text-ink-500">{current.email}</span>
             </span>
             <ChevronDown
@@ -143,7 +143,7 @@ export function AccountSwitcher({
       {open && (
         <div
           role="menu"
-          className={`absolute z-50 w-64 overflow-hidden rounded-lg border border-white/10 bg-ink-900 shadow-glow ${
+          className={`absolute z-50 w-64 overflow-hidden rounded-lg border border-line/10 bg-ink-900 shadow-glow ${
             compact ? "right-0 top-full mt-2" : "bottom-full left-0 mb-2"
           }`}
         >
@@ -158,13 +158,13 @@ export function AccountSwitcher({
                 role="menuitem"
                 onClick={() => switchTo(account)}
                 disabled={pending !== null}
-                className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors hover:bg-white/[0.06] disabled:opacity-60"
+                className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors hover:bg-overlay/[0.06] disabled:opacity-60"
               >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/10 bg-ink-800 text-[11px] font-semibold text-white">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line/10 bg-ink-800 text-[11px] font-semibold text-fg">
                   {initials(account.name)}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-white">{account.name}</span>
+                  <span className="block truncate text-sm text-fg">{account.name}</span>
                   <span className="block truncate text-[11px] text-ink-500">{account.email}</span>
                 </span>
                 {pending === account.id ? (
@@ -182,7 +182,7 @@ export function AccountSwitcher({
             </p>
           )}
 
-          <div className="border-t border-white/[0.07] p-1">
+          <div className="border-t border-line/[0.07] p-1">
             {atAccountLimit ? (
               <div
                 role="menuitem"
@@ -201,7 +201,7 @@ export function AccountSwitcher({
                 href="/login?add=1"
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-ink-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-ink-300 transition-colors hover:bg-overlay/[0.06] hover:text-fg"
               >
                 <Plus className="h-4 w-4" />
                 Add another account
@@ -212,7 +212,7 @@ export function AccountSwitcher({
               role="menuitem"
               onClick={logout}
               disabled={pending !== null}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-ink-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-60"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-ink-300 transition-colors hover:bg-overlay/[0.06] hover:text-fg disabled:opacity-60"
             >
               {pending === "logout" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

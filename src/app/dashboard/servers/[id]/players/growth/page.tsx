@@ -92,7 +92,7 @@ export default async function PlayerGrowthPage({
 
       <section className="card p-4 sm:p-5">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-medium text-white">Daily players</h2>
+          <h2 className="text-sm font-medium text-fg">Daily players</h2>
           <div className="flex items-center gap-3 text-[11px] text-ink-500">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-sm bg-[#60a5fa]" /> New
@@ -127,16 +127,16 @@ export default async function PlayerGrowthPage({
               <Link
                 key={player.uuid || player.name}
                 href={`${base}/${player.uuid}`}
-                className={`flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.03] ${
-                  index > 0 ? "border-t border-white/[0.05]" : ""
+                className={`flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-overlay/[0.03] ${
+                  index > 0 ? "border-t border-line/[0.05]" : ""
                 }`}
               >
-                <div className="grid h-6 w-6 shrink-0 place-items-center rounded bg-white/[0.07] text-[10px] font-semibold text-ink-200">
+                <div className="grid h-6 w-6 shrink-0 place-items-center rounded bg-overlay/[0.07] text-[10px] font-semibold text-ink-200">
                   {player.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-ink-100">{player.name}</p>
-                  <div className="mt-1.5 h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/[0.05]">
+                  <div className="mt-1.5 h-1 w-full max-w-xs overflow-hidden rounded-full bg-overlay/[0.05]">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -167,7 +167,7 @@ export default async function PlayerGrowthPage({
             <p className="text-[11px] text-ink-500">
               {formatInt(growth.trackedPlayers)} distinct players tracked
             </p>
-            <Link href={`${base}/directory`} className="text-[11px] text-accent hover:text-white">
+            <Link href={`${base}/directory`} className="text-[11px] text-accent hover:text-fg">
               All players →
             </Link>
           </div>
@@ -178,7 +178,7 @@ export default async function PlayerGrowthPage({
           </div>
         ) : (
           <div className="card overflow-hidden">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
               <span>Day</span>
               <span className="text-right">Active</span>
               <span className="text-right">New</span>
@@ -188,7 +188,7 @@ export default async function PlayerGrowthPage({
               <div
                 key={point.day}
                 className={`grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3 px-4 py-2.5 ${
-                  index > 0 ? "border-t border-white/[0.05]" : ""
+                  index > 0 ? "border-t border-line/[0.05]" : ""
                 }`}
               >
                 <span className="truncate text-sm text-ink-200">{dayLabel(point.day)}</span>

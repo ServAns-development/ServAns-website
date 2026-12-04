@@ -82,7 +82,7 @@ export default async function ServerDetailPage({
       <div>
         <Link
           href="/dashboard/servers"
-          className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-white"
+          className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg"
         >
           <ArrowLeft className="h-4 w-4" /> Servers
         </Link>
@@ -102,7 +102,7 @@ export default async function ServerDetailPage({
                     onlineNow ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" : "bg-ink-500"
                   }`}
                 />
-                <h1 className="text-2xl font-semibold tracking-tight text-white">{server.name}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight text-fg">{server.name}</h1>
                 <span className="badge">{onlineNow ? "Online" : "Offline"}</span>
               </div>
               <p className="mt-2 text-sm text-ink-400">
@@ -126,7 +126,7 @@ export default async function ServerDetailPage({
       </div>
 
       {access.shared && (
-        <div className="flex items-start gap-3 rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3">
+        <div className="flex items-start gap-3 rounded-lg border border-line/[0.08] bg-overlay/[0.02] px-4 py-3">
           <Share2 className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
           <p className="text-sm text-ink-300">
             This server was shared with you. You can view the sections you were given access to, but
@@ -138,11 +138,11 @@ export default async function ServerDetailPage({
       {!hasData ? (
         <div className="card p-6 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04]">
-              <Wifi className="h-5 w-5 text-white" />
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line/10 bg-overlay/[0.04]">
+              <Wifi className="h-5 w-5 text-fg" />
             </div>
             <div className="max-w-2xl">
-              <h2 className="text-lg font-semibold tracking-tight text-white">Waiting for the first sample</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-fg">Waiting for the first sample</h2>
               <p className="mt-2 text-sm leading-6 text-ink-400">
                 {canManage
                   ? "Add the key below to plugins/ServAns/config.yml and restart the server. Collection, retention and privacy settings live on this server's settings page and sync automatically."
@@ -345,15 +345,15 @@ export default async function ServerDetailPage({
               <span className="text-ink-400">Ingest endpoint</span>
               <span className="truncate font-mono text-xs text-ink-200">{appUrl}/api/ingest</span>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line/[0.06] pt-3">
               <span className="text-ink-400">Key</span>
               <span className="font-mono text-xs text-ink-200">{server.key_prefix}…</span>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line/[0.06] pt-3">
               <span className="text-ink-400">Created</span>
               <span className="text-xs text-ink-200">{formatDateTime(server.created_at)}</span>
             </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line/[0.06] pt-3">
               <span className="text-ink-400">Last sample</span>
               <span className="text-xs text-ink-200">{timeAgo(server.last_seen_at)}</span>
             </div>
@@ -422,18 +422,18 @@ function QuickLink({
 }) {
   return (
     <Link href={href} className="card card-hover group flex items-start gap-3 p-4">
-      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04]">
-        <Icon className="h-4 w-4 text-white" />
+      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.04]">
+        <Icon className="h-4 w-4 text-fg" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <p className="text-sm font-medium text-white">{title}</p>
+          <p className="text-sm font-medium text-fg">{title}</p>
           {locked && (
             <Crown className="h-3.5 w-3.5 text-amber-400/90" aria-label="Premium feature">
               <title>Premium feature</title>
             </Crown>
           )}
-          <ArrowRight className="h-3.5 w-3.5 text-ink-600 transition-colors group-hover:text-white" />
+          <ArrowRight className="h-3.5 w-3.5 text-ink-600 transition-colors group-hover:text-fg" />
         </div>
         <p className="mt-0.5 text-xs leading-5 text-ink-500">{text}</p>
       </div>

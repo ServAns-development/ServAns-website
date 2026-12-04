@@ -37,7 +37,7 @@ export function SearchField({
           type="button"
           onClick={() => onChange("")}
           aria-label={`Clear ${label.toLowerCase()}`}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-500 hover:text-white"
+          className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-500 hover:text-fg"
         >
           <X className="h-3.5 w-3.5" />
         </button>

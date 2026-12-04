@@ -27,19 +27,19 @@ export default async function HomePage() {
   const banner = announcementFor(announcement, "landing");
 
   return (
-    <div className="min-h-screen bg-black">
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-black/70 backdrop-blur-xl">
+    <div className="min-h-screen bg-canvas">
+      <header className="sticky top-0 z-40 border-b border-line/[0.07] bg-canvas/70 backdrop-blur-xl">
         <div className="container-page flex h-14 items-center justify-between">
           <div className="flex items-center gap-8">
             <Logo />
             <nav className="hidden items-center gap-6 text-sm text-ink-400 md:flex">
-              <a href="#features" className="transition-colors hover:text-white">
+              <a href="#features" className="transition-colors hover:text-fg">
                 Features
               </a>
-              <a href="#how-it-works" className="transition-colors hover:text-white">
+              <a href="#how-it-works" className="transition-colors hover:text-fg">
                 How it works
               </a>
-              <a href="#pricing" className="transition-colors hover:text-white">
+              <a href="#pricing" className="transition-colors hover:text-fg">
                 Pricing
               </a>
             </nav>
@@ -69,12 +69,12 @@ export default async function HomePage() {
             <AnnouncementBanner announcement={banner} />
           </div>
         )}
-        <section className="relative overflow-hidden border-b border-white/[0.07]">
+        <section className="relative overflow-hidden border-b border-line/[0.07]">
           <div className="hero-glow pointer-events-none absolute inset-0" />
           <div className="grid-bg pointer-events-none absolute inset-0 opacity-70" />
           <div className="container-page relative pb-16 pt-20 sm:pb-24 sm:pt-28">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="animate-fade-up text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+              <h1 className="animate-fade-up text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-fg sm:text-6xl lg:text-7xl">
                 Minecraft analytics,
                 <br className="hidden sm:block" /> without the server.
               </h1>
@@ -97,12 +97,12 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="border-b border-white/[0.07] py-8">
+        <section className="border-b border-line/[0.07] py-8">
           <div className="container-page flex flex-col items-center justify-between gap-4 sm:flex-row">
             <p className="text-xs uppercase tracking-widest text-ink-500">Works with the servers you already run</p>
             <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-ink-300">
               {["Paper", "Purpur", "Folia", "MongoDB", "Docker"].map((item) => (
-                <span key={item} className="rounded-md border border-white/10 bg-white/[0.025] px-2.5 py-1">
+                <span key={item} className="rounded-md border border-line/10 bg-overlay/[0.025] px-2.5 py-1">
                   {item}
                 </span>
               ))}
@@ -110,11 +110,11 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="features" className="border-b border-white/[0.07] py-20 sm:py-28">
+        <section id="features" className="border-b border-line/[0.07] py-20 sm:py-28">
           <div className="container-page">
             <div className="max-w-2xl">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Built for operators</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
                 The important numbers, already in the browser.
               </h2>
               <p className="mt-4 text-sm leading-6 text-ink-400">
@@ -158,12 +158,12 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="border-b border-white/[0.07] py-20 sm:py-28">
+        <section id="how-it-works" className="border-b border-line/[0.07] py-20 sm:py-28">
           <div className="container-page">
             <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Connection</p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
                   Two minutes from jar to dashboard.
                 </h2>
                 <p className="mt-4 max-w-md text-sm leading-6 text-ink-400">
@@ -193,10 +193,10 @@ export default async function HomePage() {
               <div className="relative">
                 <div className="absolute -inset-6 rounded-3xl bg-accent/[0.04] blur-2xl" />
                 <div className="card relative overflow-hidden">
-                  <div className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-3">
-                    <span className="h-2 w-2 rounded-full bg-white/20" />
-                    <span className="h-2 w-2 rounded-full bg-white/20" />
-                    <span className="h-2 w-2 rounded-full bg-white/20" />
+                  <div className="flex items-center gap-2 border-b border-line/[0.07] px-4 py-3">
+                    <span className="h-2 w-2 rounded-full bg-overlay/20" />
+                    <span className="h-2 w-2 rounded-full bg-overlay/20" />
+                    <span className="h-2 w-2 rounded-full bg-overlay/20" />
                     <span className="ml-2 font-mono text-[11px] text-ink-500">plugins/ServAns/config.yml</span>
                   </div>
                   <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-6 text-ink-300">
@@ -230,11 +230,11 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="pricing" className="border-b border-white/[0.07] py-20 sm:py-28">
+        <section id="pricing" className="border-b border-line/[0.07] py-20 sm:py-28">
           <div className="container-page">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Pricing</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
                 Free for three servers. Premium for unlimited.
               </h2>
               <p className="mt-4 text-sm leading-6 text-ink-400">
@@ -246,10 +246,10 @@ export default async function HomePage() {
             <div className="mx-auto mt-12 grid max-w-4xl gap-3 md:grid-cols-2">
               <div className="card relative p-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-medium text-white">Free</h3>
+                  <h3 className="text-sm font-medium text-fg">Free</h3>
                   <span className="badge">Default</span>
                 </div>
-                <p className="mt-4 font-mono text-4xl tracking-tight text-white">$0</p>
+                <p className="mt-4 font-mono text-4xl tracking-tight text-fg">$0</p>
                 <p className="mt-1 text-xs text-ink-500">forever</p>
                 <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
                   {[
@@ -272,16 +272,16 @@ export default async function HomePage() {
                 <p className="mt-3 text-center text-[11px] text-ink-500">No credit card required.</p>
               </div>
 
-              <div className="card relative overflow-hidden border-white/20 p-6">
+              <div className="card relative overflow-hidden border-line/20 p-6">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent/[0.09] via-transparent to-transparent" />
                 <div className="relative">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium text-white">Premium</h3>
+                    <h3 className="text-sm font-medium text-fg">Premium</h3>
                     <span className="badge border-accent/20 bg-accent/10 text-accent">
                       <Crown className="h-3 w-3" /> Unlimited
                     </span>
                   </div>
-                  <p className="mt-4 font-mono text-4xl tracking-tight text-white">$4.99</p>
+                  <p className="mt-4 font-mono text-4xl tracking-tight text-fg">$4.99</p>
                   <p className="mt-1 text-xs text-ink-500">one-time payment · forever</p>
                   <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
                     {[
@@ -314,7 +314,7 @@ export default async function HomePage() {
           <div className="hero-glow pointer-events-none absolute inset-0 opacity-70" />
           <div className="container-page relative text-center">
             <Activity className="mx-auto h-7 w-7 text-ink-500" />
-            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
               Your server deserves a better dashboard.
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-ink-400">
@@ -332,7 +332,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.07]">
+      <footer className="border-t border-line/[0.07]">
         <div className="container-page py-8">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             <div className="flex items-center gap-3">
@@ -341,24 +341,24 @@ export default async function HomePage() {
               <span className="text-xs text-ink-500">Minecraft analytics</span>
             </div>
             <div className="flex items-center gap-5 text-xs text-ink-500">
-              <a href="#features" className="hover:text-white">
+              <a href="#features" className="hover:text-fg">
                 Features
               </a>
-              <a href="#pricing" className="hover:text-white">
+              <a href="#pricing" className="hover:text-fg">
                 Pricing
               </a>
-              <Link href="/privacy" className="hover:text-white">
+              <Link href="/privacy" className="hover:text-fg">
                 Privacy
               </Link>
-              <Link href="/terms" className="hover:text-white">
+              <Link href="/terms" className="hover:text-fg">
                 Terms
               </Link>
-              <Link href="/login" className="hover:text-white">
+              <Link href="/login" className="hover:text-fg">
                 Sign in
               </Link>
             </div>
           </div>
-          <Copyright className="mt-6 border-t border-white/[0.06] pt-5 text-center sm:text-left" />
+          <Copyright className="mt-6 border-t border-line/[0.06] pt-5 text-center sm:text-left" />
         </div>
       </footer>
     </div>
@@ -376,10 +376,10 @@ function Feature({
 }) {
   return (
     <div className="card card-hover p-5">
-      <div className="grid h-9 w-9 place-items-center rounded-md border border-white/10 bg-white/[0.035]">
+      <div className="grid h-9 w-9 place-items-center rounded-md border border-line/10 bg-overlay/[0.035]">
         <Icon className="h-4 w-4 text-ink-100" />
       </div>
-      <h3 className="mt-4 text-sm font-medium text-white">{title}</h3>
+      <h3 className="mt-4 text-sm font-medium text-fg">{title}</h3>
       <p className="mt-2 text-sm leading-6 text-ink-400">{text}</p>
     </div>
   );
@@ -388,11 +388,11 @@ function Feature({
 function Step({ number, title, text }: { number: string; title: string; text: string }) {
   return (
     <li className="flex gap-4">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] font-mono text-xs text-ink-300">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line/10 bg-overlay/[0.04] font-mono text-xs text-ink-300">
         {number}
       </span>
       <div>
-        <p className="text-sm font-medium text-white">{title}</p>
+        <p className="text-sm font-medium text-fg">{title}</p>
         <p className="mt-1 text-sm leading-6 text-ink-400">{text}</p>
       </div>
     </li>
@@ -405,18 +405,18 @@ function DemoPanel() {
     <div className="animate-fade-up relative mx-auto mt-16 max-w-4xl">
       <div className="absolute -inset-x-10 -top-8 h-40 rounded-full bg-accent/[0.07] blur-3xl" />
       <div className="card relative overflow-hidden shadow-glow">
-        <div className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="mx-auto rounded-md border border-white/10 bg-black/40 px-3 py-1 font-mono text-[10px] text-ink-500">
+        <div className="flex items-center gap-2 border-b border-line/[0.07] px-4 py-3">
+          <span className="h-2.5 w-2.5 rounded-full bg-overlay/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-overlay/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-overlay/15" />
+          <span className="mx-auto rounded-md border border-line/10 bg-canvas/40 px-3 py-1 font-mono text-[10px] text-ink-500">
             servans / survival-main
           </span>
         </div>
 
         <div className="grid md:grid-cols-[150px_1fr]">
-          <div className="hidden border-r border-white/[0.07] p-3 md:block">
-            <div className="flex items-center gap-2 rounded-md bg-white/[0.06] px-2.5 py-1.5 text-[11px] text-white">
+          <div className="hidden border-r border-line/[0.07] p-3 md:block">
+            <div className="flex items-center gap-2 rounded-md bg-overlay/[0.06] px-2.5 py-1.5 text-[11px] text-fg">
               <Activity className="h-3.5 w-3.5" /> Overview
             </div>
             {[
@@ -428,11 +428,11 @@ function DemoPanel() {
                 <item.icon className="h-3.5 w-3.5" /> {item.label}
               </div>
             ))}
-            <div className="mt-6 rounded-md border border-white/[0.07] bg-white/[0.02] p-2.5">
+            <div className="mt-6 rounded-md border border-line/[0.07] bg-overlay/[0.02] p-2.5">
               <p className="text-[9px] uppercase tracking-wider text-ink-500">Free plan</p>
               <p className="mt-1 text-[11px] text-ink-300">2 of 3 servers</p>
-              <div className="mt-2 h-1 rounded-full bg-white/10">
-                <div className="h-full w-2/3 rounded-full bg-white" />
+              <div className="mt-2 h-1 rounded-full bg-overlay/10">
+                <div className="h-full w-2/3 rounded-full bg-fg" />
               </div>
             </div>
           </div>
@@ -441,11 +441,11 @@ function DemoPanel() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-ink-500">Server</p>
-                <p className="mt-0.5 flex items-center gap-2 text-sm font-medium text-white">
+                <p className="mt-0.5 flex items-center gap-2 text-sm font-medium text-fg">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Survival SMP
                 </p>
               </div>
-              <span className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-ink-400">Paper 1.21</span>
+              <span className="rounded-md border border-line/10 px-2 py-1 text-[10px] text-ink-400">Paper 1.21</span>
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2">
@@ -454,7 +454,7 @@ function DemoPanel() {
               <DemoMetric label="MSPT" value="7.2" hint="avg tick" />
             </div>
 
-            <div className="mt-3 rounded-lg border border-white/[0.07] bg-black/30 p-3">
+            <div className="mt-3 rounded-lg border border-line/[0.07] bg-canvas/30 p-3">
               <div className="flex items-center justify-between text-[10px]">
                 <span className="text-ink-400">Players · last 24h</span>
                 <span className="text-ink-500">peak 92</span>
@@ -463,7 +463,7 @@ function DemoPanel() {
                 {bars.map((height, index) => (
                   <div
                     key={index}
-                    className="flex-1 rounded-sm bg-gradient-to-t from-white/10 to-white/60"
+                    className="flex-1 rounded-sm bg-gradient-to-t from-overlay/10 to-overlay/60"
                     style={{ height: `${height}%` }}
                   />
                 ))}
@@ -471,14 +471,14 @@ function DemoPanel() {
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-lg border border-white/[0.07] p-2.5">
+              <div className="rounded-lg border border-line/[0.07] p-2.5">
                 <p className="text-[10px] text-ink-500">Memory</p>
-                <div className="mt-2 h-1.5 rounded-full bg-white/10">
+                <div className="mt-2 h-1.5 rounded-full bg-overlay/10">
                   <div className="h-full w-[62%] rounded-full bg-blue-400/80" />
                 </div>
                 <p className="mt-1.5 font-mono text-[10px] text-ink-400">5.0 / 8.0 GB</p>
               </div>
-              <div className="rounded-lg border border-white/[0.07] p-2.5">
+              <div className="rounded-lg border border-line/[0.07] p-2.5">
                 <p className="text-[10px] text-ink-500">Worlds</p>
                 <p className="mt-1.5 text-[11px] text-ink-300">world · nether · end</p>
                 <p className="mt-0.5 font-mono text-[10px] text-ink-500">18.4k chunks</p>
@@ -493,9 +493,9 @@ function DemoPanel() {
 
 function DemoMetric({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-lg border border-white/[0.07] bg-white/[0.015] p-2.5">
+    <div className="rounded-lg border border-line/[0.07] bg-overlay/[0.015] p-2.5">
       <p className="text-[9px] uppercase tracking-wider text-ink-500">{label}</p>
-      <p className="mt-1 font-mono text-lg leading-none text-white">{value}</p>
+      <p className="mt-1 font-mono text-lg leading-none text-fg">{value}</p>
       <p className="mt-1 text-[9px] text-ink-500">{hint}</p>
     </div>
   );

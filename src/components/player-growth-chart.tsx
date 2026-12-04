@@ -30,32 +30,32 @@ export function PlayerGrowthChart({
     <div className="h-[220px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={points} margin={{ top: 4, right: 4, bottom: 0, left: -18 }}>
-          <CartesianGrid stroke="rgba(255,255,255,0.055)" vertical={false} />
+          <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
           <XAxis
             dataKey="day"
             tickFormatter={dayLabel}
-            tick={{ fill: "#71717a", fontSize: 10 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             minTickGap={24}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fill: "#71717a", fontSize: 10 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             width={40}
           />
           <Tooltip
-            cursor={{ fill: "rgba(255,255,255,0.04)" }}
+            cursor={{ fill: "var(--chart-cursor-fill)" }}
             contentStyle={{
-              background: "#0c0c0f",
-              border: "1px solid rgba(255,255,255,0.1)",
+              background: "var(--chart-tooltip-bg)",
+              border: "1px solid var(--chart-tooltip-border)",
               borderRadius: 8,
               fontSize: 12,
-              color: "#ededed",
+              color: "var(--chart-tooltip-text)",
             }}
-            labelStyle={{ color: "#a1a1aa", marginBottom: 4 }}
+            labelStyle={{ color: "var(--chart-tooltip-label)", marginBottom: 4 }}
             labelFormatter={(value) => dayLabel(String(value))}
             formatter={(value, name) => [
               Number(value),

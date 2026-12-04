@@ -74,7 +74,7 @@ export function AdminAccountsTable({
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-500 hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-500 hover:text-fg"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -97,7 +97,7 @@ export function AdminAccountsTable({
       </div>
 
       <div className="card overflow-hidden">
-        <div className="hidden grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_0.55fr] gap-4 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
+        <div className="hidden grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_0.55fr] gap-4 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500 md:grid">
           <span>Name</span>
           <span>Email</span>
           <span>Role</span>
@@ -117,7 +117,7 @@ export function AdminAccountsTable({
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="mt-2 text-xs text-accent hover:text-white hover:underline"
+                  className="mt-2 text-xs text-accent hover:text-fg hover:underline"
                 >
                   Clear search
                 </button>
@@ -129,14 +129,14 @@ export function AdminAccountsTable({
             <div
               key={entry.id}
               className={`grid gap-2 px-4 py-3 md:grid-cols-[1.1fr_1.1fr_0.5fr_0.55fr_0.4fr_0.6fr_0.55fr] md:items-center md:gap-4 ${
-                index > 0 ? "border-t border-white/[0.05]" : ""
+                index > 0 ? "border-t border-line/[0.05]" : ""
               }`}
             >
               <span className="truncate text-sm text-ink-100">{entry.name}</span>
               <a
                 href={`mailto:${entry.email}`}
                 title={entry.email}
-                className="break-all font-mono text-[11px] text-ink-400 hover:text-white hover:underline"
+                className="break-all font-mono text-[11px] text-ink-400 hover:text-fg hover:underline"
               >
                 {entry.email}
               </a>

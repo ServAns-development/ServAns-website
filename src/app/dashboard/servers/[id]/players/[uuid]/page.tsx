@@ -73,7 +73,7 @@ export default async function PlayerProfilePage({
         <span className="font-mono text-[11px] text-ink-600">{profile.uuid}</span>
         <Link
           href={`${base}/directory`}
-          className="ml-auto text-[11px] text-accent hover:text-white"
+          className="ml-auto text-[11px] text-accent hover:text-fg"
         >
           Back to all players →
         </Link>
@@ -101,7 +101,7 @@ export default async function PlayerProfilePage({
                 <Crown className="h-4 w-4 text-amber-300" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-white">Alt-account hints are Premium</p>
+                <p className="text-sm font-medium text-fg">Alt-account hints are Premium</p>
                 <p className="mt-0.5 text-xs text-ink-400">
                   Grouping players who share an address is available when this server&apos;s owner is on
                   the Premium plan.
@@ -132,8 +132,8 @@ export default async function PlayerProfilePage({
                         href={`${base}/${player.uuid}`}
                         className={`rounded-md border px-2 py-1 text-[11px] transition-colors ${
                           player.uuid === profile.uuid
-                            ? "border-white/20 bg-white/[0.08] text-white"
-                            : "border-white/[0.07] bg-white/[0.03] text-ink-200 hover:border-white/20 hover:text-white"
+                            ? "border-line/20 bg-overlay/[0.08] text-fg"
+                            : "border-line/[0.07] bg-overlay/[0.03] text-ink-200 hover:border-line/20 hover:text-fg"
                         }`}
                       >
                         {player.name}
@@ -155,7 +155,7 @@ export default async function PlayerProfilePage({
             {profile.countries.map((country) => (
               <span
                 key={country.code}
-                className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[11px] text-ink-200"
+                className="rounded-md border border-line/[0.07] bg-overlay/[0.03] px-2 py-1 text-[11px] text-ink-200"
               >
                 {country.name}
               </span>
@@ -177,7 +177,7 @@ export default async function PlayerProfilePage({
           </div>
         ) : (
           <div className="card overflow-hidden">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
               <span>Started</span>
               <span className="text-right">Ended</span>
               <span className="text-right">Length</span>
@@ -185,7 +185,7 @@ export default async function PlayerProfilePage({
             {profile.recentSessions.map((session) => (
               <div
                 key={session.start}
-                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-white/[0.05] px-4 py-2.5"
+                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-line/[0.05] px-4 py-2.5"
               >
                 <span className="truncate text-sm text-ink-200">
                   {formatDateTime(session.start)}

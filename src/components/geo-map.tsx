@@ -11,6 +11,7 @@ import {
 } from "react";
 import worldMap from "@svg-maps/world";
 import { accentRgba, isHexColor, DEFAULT_THEME_ACCENT } from "@/lib/theme";
+import { useSitePreferences } from "./site-preferences";
 
 export type GeoMapCountry = {
   code: string;
@@ -63,7 +64,13 @@ export function GeoMap({
   const [hover, setHover] = useState<Hover | null>(null);
   const [view, setView] = useState<ViewBox>(BASE);
   const [dragging, setDragging] = useState(false);
-  const color = isHexColor(accent) ? accent : DEFAULT_THEME_ACCENT;
+  const { theme } = useSitePreferences();
+  const isDefaultAccent = accent.trim().toLowerCase() === DEFAULT_THEME_ACCENT;
+  const color = isHexColor(accent) && !(theme === "light" && isDefaultAccent)
+    ? accent
+    : theme === "light"
+      ? "#3291ff"
+      : DEFAULT_THEME_ACCENT;
 
   const byCode = useMemo(
     () => new Map(countries.map((country) => [country.code.toLowerCase(), country])),
@@ -196,12 +203,12 @@ export function GeoMap({
               d={location.path}
               className="transition-[fill,stroke] duration-150"
               style={{
-                fill: active ? accentRgba(color, intensity) : "rgba(255,255,255,0.045)",
+                fill: active ? accentRgba(color, intensity) : "var(--map-land)",
                 stroke: hovered
-                  ? "rgba(255,255,255,0.75)"
+                  ? "rgb(var(--fg) / 0.75)"
                   : active
                     ? accentRgba(color, 0.8)
-                    : "rgba(255,255,255,0.08)",
+                    : "rgb(var(--line) / 0.08)",
                 strokeWidth: hovered ? 1.2 : 0.5,
                 cursor: dragRef.current ? "grabbing" : "pointer",
               }}
@@ -217,11 +224,11 @@ export function GeoMap({
         })}
       </svg>
 
-      <div className="absolute right-2 top-2 z-10 flex flex-col overflow-hidden rounded-md border border-white/10 bg-ink-900/85 shadow-lg backdrop-blur">
+      <div className="absolute right-2 top-2 z-10 flex flex-col overflow-hidden rounded-md border border-line/10 bg-ink-900/85 shadow-lg backdrop-blur">
         <button
           type="button"
           aria-label="Zoom in"
-          className="grid h-7 w-7 place-items-center text-sm text-ink-300 transition-colors hover:bg-white/10 hover:text-white"
+          className="grid h-7 w-7 place-items-center text-sm text-ink-300 transition-colors hover:bg-overlay/10 hover:text-fg"
           onClick={() => zoomBy(0.75)}
         >
           +
@@ -229,7 +236,7 @@ export function GeoMap({
         <button
           type="button"
           aria-label="Zoom out"
-          className="grid h-7 w-7 place-items-center border-t border-white/[0.07] text-sm text-ink-300 transition-colors hover:bg-white/10 hover:text-white"
+          className="grid h-7 w-7 place-items-center border-t border-line/[0.07] text-sm text-ink-300 transition-colors hover:bg-overlay/10 hover:text-fg"
           onClick={() => zoomBy(1 / 0.75)}
         >
           −
@@ -237,7 +244,7 @@ export function GeoMap({
         <button
           type="button"
           aria-label="Reset zoom"
-          className="grid h-7 w-7 place-items-center border-t border-white/[0.07] text-[10px] text-ink-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+          className="grid h-7 w-7 place-items-center border-t border-line/[0.07] text-[10px] text-ink-300 transition-colors hover:bg-overlay/10 hover:text-fg disabled:opacity-40"
           onClick={() => setView(BASE)}
           disabled={!zoomed}
         >
@@ -251,10 +258,10 @@ export function GeoMap({
 
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 w-60 rounded-lg border border-white/10 bg-ink-900/95 p-3 shadow-xl backdrop-blur"
+          className="pointer-events-none absolute z-10 w-60 rounded-lg border border-line/10 bg-ink-900/95 p-3 shadow-xl backdrop-blur"
           style={{ left: hover.x, top: hover.y + 14, transform: "translateX(-50%)" }}
         >
-          <p className="text-xs font-medium text-white">{hover.name}</p>
+          <p className="text-xs font-medium text-fg">{hover.name}</p>
           {hover.count > 0 ? (
             <>
               <p className="mt-1 text-[11px] text-ink-400">

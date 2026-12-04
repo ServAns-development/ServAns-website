@@ -394,7 +394,7 @@ export function ServerSettingsForm({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line/[0.07] pt-5">
         <p className="text-xs text-ink-500">
           The plugin fetches these settings every 5 minutes. Invalid values are clamped to safe limits.
         </p>
@@ -510,7 +510,7 @@ function ColorField({
           type="color"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-9 w-12 cursor-pointer rounded-md border border-white/10 bg-ink-900 p-1"
+          className="h-9 w-12 cursor-pointer rounded-md border border-line/10 bg-ink-900 p-1"
         />
         <input
           className="input font-mono"
@@ -535,7 +535,7 @@ function Toggle({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/[0.07] bg-white/[0.02] p-3.5">
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-3.5">
       <input
         type="checkbox"
         checked={checked}

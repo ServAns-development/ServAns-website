@@ -50,7 +50,7 @@ export default async function InvitePage({
         <div className="mb-8 flex flex-col items-center text-center">
           <Link href="/" className="mb-6 inline-flex items-center gap-2.5">
             <BrandMark className="h-9 w-9" />
-            <span className="text-xl font-semibold tracking-tight text-white">ServAns</span>
+            <span className="text-xl font-semibold tracking-tight text-fg">ServAns</span>
           </Link>
         </div>
 
@@ -60,7 +60,7 @@ export default async function InvitePage({
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-lg border border-amber-500/20 bg-amber-500/10">
                 <AlertTriangle className="h-5 w-5 text-amber-300" />
               </div>
-              <h1 className="mt-5 text-lg font-semibold tracking-tight text-white">
+              <h1 className="mt-5 text-lg font-semibold tracking-tight text-fg">
                 {errorCopy[invite.status].title}
               </h1>
               <p className="mt-2 text-sm leading-6 text-ink-400">{errorCopy[invite.status].text}</p>
@@ -83,7 +83,7 @@ export default async function InvitePage({
                   <p className="text-[11px] font-medium uppercase tracking-wider text-ink-500">
                     Server invite
                   </p>
-                  <h1 className="truncate text-lg font-semibold tracking-tight text-white">
+                  <h1 className="truncate text-lg font-semibold tracking-tight text-fg">
                     {invite.serverName}
                   </h1>
                 </div>
@@ -94,7 +94,7 @@ export default async function InvitePage({
                 server on ServAns.
               </p>
 
-              <div className="mt-4 rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
+              <div className="mt-4 rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-4">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-ink-200">
                   <ShieldCheck className="h-3.5 w-3.5" /> What you can see
                 </p>
@@ -106,7 +106,7 @@ export default async function InvitePage({
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] text-ink-500">
+                <p className="mt-3 border-t border-line/[0.06] pt-3 text-[11px] text-ink-500">
                   View-only. You cannot see keys, settings or manage the server.
                 </p>
               </div>

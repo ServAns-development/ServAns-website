@@ -28,7 +28,7 @@ export function PremiumGate({
         >
           <Crown className="h-7 w-7" />
         </span>
-        <h2 className="mt-5 text-lg font-semibold text-white">This is a premium feature</h2>
+        <h2 className="mt-5 text-lg font-semibold text-fg">This is a premium feature</h2>
         <p className="mt-2 max-w-md text-sm leading-6 text-ink-400">{description}</p>
         {isOwner ? (
           <>
@@ -40,7 +40,7 @@ export function PremiumGate({
             </p>
           </>
         ) : (
-          <p className="mt-6 max-w-md rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-500">
+          <p className="mt-6 max-w-md rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-500">
             Ask the server owner to upgrade their account to Premium to unlock this view.
           </p>
         )}

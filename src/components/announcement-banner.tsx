@@ -79,7 +79,7 @@ export function AnnouncementBanner({
           onClick={dismiss}
           aria-label="Dismiss announcement"
           title="Dismiss announcement"
-          className="-mr-1 -mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md text-ink-300 transition-colors hover:bg-white/10 hover:text-white"
+          className="-mr-1 -mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md text-ink-300 transition-colors hover:bg-overlay/10 hover:text-fg"
         >
           <X className="h-3.5 w-3.5" />
         </button>

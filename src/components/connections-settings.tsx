@@ -102,14 +102,14 @@ export function ConnectionsSettings({
     <section className={`card ${compact ? "p-4" : "p-5"}`}>
       <div className={compact ? "flex items-center gap-2" : "flex items-start gap-3"}>
         <div
-          className={`grid shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04] ${
+          className={`grid shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.04] ${
             compact ? "h-7 w-7" : "mt-0.5 h-8 w-8"
           }`}
         >
           <Link2 className={compact ? "h-3.5 w-3.5 text-ink-300" : "h-4 w-4 text-ink-300"} />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-medium text-white">Connections</h2>
+          <h2 className="text-sm font-medium text-fg">Connections</h2>
           {!compact && (
             <p className="mt-1 text-xs leading-5 text-ink-500">
               Link external accounts to your ServAns profile. More connections will be added over time.
@@ -125,7 +125,7 @@ export function ConnectionsSettings({
               ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
               : notice.tone === "error"
                 ? "border-red-500/20 bg-red-500/10 text-red-300"
-                : "border-white/10 bg-white/[0.03] text-ink-300"
+                : "border-line/10 bg-overlay/[0.03] text-ink-300"
           }`}
         >
           {notice.message}
@@ -133,7 +133,7 @@ export function ConnectionsSettings({
       )}
 
       <div
-        className={`rounded-lg border border-white/[0.07] bg-white/[0.02] ${
+        className={`rounded-lg border border-line/[0.07] bg-overlay/[0.02] ${
           compact ? "mt-3 p-2.5" : "mt-5 p-3"
         }`}
       >
@@ -146,7 +146,7 @@ export function ConnectionsSettings({
                 alt=""
                 width={40}
                 height={40}
-                className={`rounded-lg border border-white/10 object-cover ${
+                className={`rounded-lg border border-line/10 object-cover ${
                   compact ? "h-9 w-9" : "h-10 w-10"
                 }`}
               />
@@ -165,7 +165,7 @@ export function ConnectionsSettings({
           )}
 
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-white">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
               <DiscordIcon className="h-3.5 w-3.5 text-[#5865F2]" /> Discord
             </p>
             {discord ? (

@@ -27,7 +27,7 @@ export function ServerSectionHeader({
     <div>
       <Link
         href={backHref ?? `/dashboard/servers/${serverId}`}
-        className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-white"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg"
       >
         <ArrowLeft className="h-4 w-4" /> {backLabel ?? serverName}
       </Link>
@@ -42,7 +42,7 @@ export function ServerSectionHeader({
           <Icon className="h-4 w-4" style={{ color: accent }} />
         </div>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-fg">{title}</h1>
           <p className="mt-0.5 text-sm text-ink-400">{description}</p>
         </div>
       </div>

@@ -65,7 +65,7 @@ export default async function AltAccountsPage({
       <div className="space-y-6">
         {header}
         <div className="card p-6">
-          <h2 className="text-sm font-medium text-white">IP storage is off</h2>
+          <h2 className="text-sm font-medium text-fg">IP storage is off</h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-ink-400">
             Alt accounts groups players who shared an address, so it needs address storage. Turn on{" "}
             <strong className="text-ink-200">Store player IPs</strong> in this server&apos;s settings; the
@@ -111,7 +111,7 @@ export default async function AltAccountsPage({
                 {group.players.map((player) => (
                   <span
                     key={player.uuid || player.name}
-                    className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[11px] text-ink-200"
+                    className="rounded-md border border-line/[0.07] bg-overlay/[0.03] px-2 py-1 text-[11px] text-ink-200"
                   >
                     {player.name}
                     <span className="ml-1.5 text-ink-600">{timeAgo(player.lastSeen)}</span>

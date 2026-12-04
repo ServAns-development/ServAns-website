@@ -2,8 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
+  --canvas: 0 0 0;
+  --fg: 250 250 250;
+  --overlay: 255 255 255;
+  --line: 255 255 255;
+  --ink-950: 0 0 0;
+  --ink-900: 9 9 11;
+  --ink-850: 12 12 15;
+  --ink-800: 17 17 20;
+  --ink-750: 22 22 26;
+  --ink-700: 28 28 33;
+  --ink-600: 39 39 46;
+  --ink-500: 63 63 70;
+  --ink-400: 113 113 122;
+  --ink-300: 161 161 170;
+  --ink-200: 212 212 216;
+  --ink-100: 237 237 237;
+  --chart-grid: rgba(255, 255, 255, 0.055);
+  --chart-tick: #71717a;
+  --chart-tooltip-bg: #0c0c0f;
+  --chart-tooltip-border: rgba(255, 255, 255, 0.1);
+  --chart-tooltip-text: #ededed;
+  --chart-tooltip-label: #a1a1aa;
+  --chart-cursor-fill: rgba(255, 255, 255, 0.04);
+  --chart-cursor-stroke: rgba(255, 255, 255, 0.15);
+  --chart-players: #ededed;
+  --map-land: rgba(255, 255, 255, 0.045);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: 248 250 252;
+  --fg: 15 23 42;
+  --overlay: 15 23 42;
+  --line: 15 23 42;
+  --ink-950: 255 255 255;
+  --ink-900: 255 255 255;
+  --ink-850: 248 250 252;
+  --ink-800: 241 245 249;
+  --ink-750: 238 242 247;
+  --ink-700: 226 232 240;
+  --ink-600: 203 213 225;
+  --ink-500: 148 163 184;
+  --ink-400: 100 116 139;
+  --ink-300: 71 85 105;
+  --ink-200: 51 65 85;
+  --ink-100: 15 23 42;
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  --chart-tick: #64748b;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: rgba(15, 23, 42, 0.12);
+  --chart-tooltip-text: #0f172a;
+  --chart-tooltip-label: #475569;
+  --chart-cursor-fill: rgba(15, 23, 42, 0.04);
+  --chart-cursor-stroke: rgba(15, 23, 42, 0.15);
+  --chart-players: #0f172a;
+  --map-land: rgba(15, 23, 42, 0.08);
+}
+
+html {
+  background-color: rgb(var(--canvas));
 }
 
 html,
@@ -12,8 +73,8 @@ body {
 }
 
 body {
-  background-color: #000000;
-  color: #ededed;
+  background-color: rgb(var(--canvas));
+  color: rgb(var(--fg));
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
@@ -24,7 +85,7 @@ body {
 }
 
 * {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgb(var(--line) / 0.08);
 }
 
 a {
@@ -36,15 +97,15 @@ a {
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #000;
+  background: rgb(var(--canvas));
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272e;
+  background: rgb(var(--ink-600));
   border-radius: 999px;
-  border: 2px solid #000;
+  border: 2px solid rgb(var(--canvas));
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgb(var(--ink-500));
 }
 
 @layer components {
@@ -53,19 +114,19 @@ a {
   }
 
   .btn {
-    @apply inline-flex h-10 select-none items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-10 select-none items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line/50 disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-white text-black hover:bg-ink-200;
+    @apply btn bg-fg text-canvas hover:bg-ink-200;
   }
 
   .btn-secondary {
-    @apply btn border border-white/10 bg-ink-850 text-ink-100 hover:border-white/20 hover:bg-ink-800;
+    @apply btn border border-line/10 bg-ink-850 text-ink-100 hover:border-line/20 hover:bg-ink-800;
   }
 
   .btn-ghost {
-    @apply btn text-ink-300 hover:bg-white/5 hover:text-white;
+    @apply btn text-ink-300 hover:bg-overlay/5 hover:text-fg;
   }
 
   .btn-danger {
@@ -73,7 +134,7 @@ a {
   }
 
   .input {
-    @apply h-10 w-full rounded-md border border-white/10 bg-ink-900 px-3 text-sm text-white placeholder:text-ink-500 transition-colors focus:border-white/30 focus:outline-none focus:ring-1 focus:ring-white/20;
+    @apply h-10 w-full rounded-md border border-line/10 bg-ink-900 px-3 text-sm text-fg placeholder:text-ink-500 transition-colors focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20;
   }
 
   .label {
@@ -81,27 +142,27 @@ a {
   }
 
   .card {
-    @apply rounded-xl border border-white/[0.08] bg-ink-900/80;
+    @apply rounded-xl border border-line/[0.08] bg-ink-900/80;
   }
 
   .card-hover {
-    @apply transition-colors hover:border-white/20 hover:bg-ink-850;
+    @apply transition-colors hover:border-line/20 hover:bg-ink-850;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-ink-300;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line/10 bg-overlay/[0.04] px-2.5 py-1 text-[11px] font-medium text-ink-300;
   }
 
   .kbd {
-    @apply rounded border border-white/10 bg-ink-800 px-1.5 py-0.5 font-mono text-[11px] text-ink-300;
+    @apply rounded border border-line/10 bg-ink-800 px-1.5 py-0.5 font-mono text-[11px] text-ink-300;
   }
 
   .code-block {
-    @apply overflow-x-auto rounded-lg border border-white/10 bg-[#050506] p-4 font-mono text-[12.5px] leading-6 text-ink-200;
+    @apply overflow-x-auto rounded-lg border border-line/10 bg-ink-950 p-4 font-mono text-[12.5px] leading-6 text-ink-200;
   }
 
   .metric-value {
-    @apply font-mono text-2xl font-medium tracking-tight text-white;
+    @apply font-mono text-2xl font-medium tracking-tight text-fg;
   }
 
   .legal {
@@ -109,11 +170,11 @@ a {
   }
 
   .legal h2 {
-    @apply mt-10 text-base font-semibold tracking-tight text-white;
+    @apply mt-10 text-base font-semibold tracking-tight text-fg;
   }
 
   .legal h3 {
-    @apply mt-6 text-sm font-medium text-white;
+    @apply mt-6 text-sm font-medium text-fg;
   }
 
   .legal p {
@@ -129,7 +190,7 @@ a {
   }
 
   .legal a {
-    @apply text-white underline decoration-white/25 underline-offset-4 hover:decoration-white;
+    @apply text-fg underline decoration-line/25 underline-offset-4 hover:decoration-fg;
   }
 
   .legal strong {
@@ -139,8 +200,8 @@ a {
 
 .grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgb(var(--line) / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--line) / 0.055) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 55%, transparent 100%);
 }
@@ -148,5 +209,59 @@ a {
 .hero-glow {
   background:
     radial-gradient(ellipse 60% 45% at 50% -5%, rgba(50, 145, 255, 0.16), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 80% 10%, rgba(255, 255, 255, 0.05), transparent 70%);
+    radial-gradient(ellipse 40% 30% at 80% 10%, rgb(var(--line) / 0.05), transparent 70%);
+}
+
+.brand-mark-light {
+  display: none;
+}
+
+[data-theme="light"] .brand-mark-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-mark-light {
+  display: block;
+}
+
+/* Keep status colours readable on the light canvas. */
+[data-theme="light"] .text-emerald-300 {
+  color: #047857;
+}
+[data-theme="light"] .text-emerald-400 {
+  color: #059669;
+}
+[data-theme="light"] .text-red-300 {
+  color: #b91c1c;
+}
+[data-theme="light"] .text-red-400 {
+  color: #dc2626;
+}
+[data-theme="light"] .text-amber-300 {
+  color: #b45309;
+}
+[data-theme="light"] .text-amber-400 {
+  color: #d97706;
+}
+[data-theme="light"] .text-orange-400 {
+  color: #c2410c;
+}
+[data-theme="light"] .text-blue-400 {
+  color: #2563eb;
+}
+[data-theme="light"] .text-emerald-200,
+[data-theme="light"] .text-emerald-200\/60,
+[data-theme="light"] .text-emerald-200\/70 {
+  color: #047857;
+}
+[data-theme="light"] .text-red-200 {
+  color: #b91c1c;
+}
+[data-theme="light"] .text-amber-200,
+[data-theme="light"] .text-amber-200\/70,
+[data-theme="light"] .text-amber-200\/90 {
+  color: #b45309;
+}
+[data-theme="light"] .text-sky-200 {
+  color: #0369a1;
 }

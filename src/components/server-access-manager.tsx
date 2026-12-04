@@ -68,7 +68,7 @@ export function ServerAccessManager({
         </p>
 
         {shares.length === 0 ? (
-          <div className="mt-5 rounded-lg border border-dashed border-white/10 px-4 py-8 text-center">
+          <div className="mt-5 rounded-lg border border-dashed border-line/10 px-4 py-8 text-center">
             <UserPlus className="mx-auto h-5 w-5 text-ink-500" />
             <p className="mt-2 text-sm text-ink-300">Only you can see this server.</p>
             <p className="mt-1 text-xs text-ink-500">Invite an account above to share it.</p>
@@ -257,7 +257,7 @@ function InviteLinkCard({
         <div className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] p-3.5">
           <p className="text-xs font-medium text-emerald-200">Invite link ready</p>
           <div className="mt-2 flex items-stretch gap-2">
-            <code className="min-w-0 flex-1 overflow-x-auto rounded-md border border-white/10 bg-[#050506] px-3 py-2 font-mono text-[11px] text-white">
+            <code className="min-w-0 flex-1 overflow-x-auto rounded-md border border-line/10 bg-ink-950 px-3 py-2 font-mono text-[11px] text-fg">
               {createdUrl}
             </code>
             <button
@@ -281,7 +281,7 @@ function InviteLinkCard({
       )}
 
       {invites.length > 0 && (
-        <div className="mt-5 border-t border-white/[0.06] pt-4">
+        <div className="mt-5 border-t border-line/[0.06] pt-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-ink-200">Active links</p>
             <p className="text-[11px] text-ink-500">
@@ -294,7 +294,7 @@ function InviteLinkCard({
               return (
                 <div
                   key={invite.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-[11px] text-ink-300">
@@ -546,14 +546,14 @@ function ShareRow({
   }
 
   return (
-    <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] p-4">
+    <div className="rounded-lg border border-line/[0.07] bg-overlay/[0.02] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 bg-ink-800 text-xs font-semibold text-white">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line/10 bg-ink-800 text-xs font-semibold text-fg">
             {(share.name || share.email).slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm text-white">{share.name}</p>
+            <p className="truncate text-sm text-fg">{share.name}</p>
             <p className="truncate text-[11px] text-ink-500">{share.email}</p>
           </div>
         </div>
@@ -623,8 +623,8 @@ function SectionPicker({
             key={section}
             className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors ${
               checked
-                ? "border-white/20 bg-white/[0.05]"
-                : "border-white/[0.07] bg-white/[0.02] hover:border-white/15"
+                ? "border-line/20 bg-overlay/[0.05]"
+                : "border-line/[0.07] bg-overlay/[0.02] hover:border-line/15"
             }`}
           >
             <input

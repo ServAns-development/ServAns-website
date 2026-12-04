@@ -49,7 +49,7 @@ export function ServersTable({ servers }: { servers: ServerTableRow[] }) {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="hidden grid-cols-[1.6fr_0.7fr_0.6fr_0.6fr_0.7fr_0.8fr_32px] gap-4 border-b border-white/[0.07] px-5 py-3 text-[11px] font-medium uppercase tracking-wider text-ink-500 md:grid">
+        <div className="hidden grid-cols-[1.6fr_0.7fr_0.6fr_0.6fr_0.7fr_0.8fr_32px] gap-4 border-b border-line/[0.07] px-5 py-3 text-[11px] font-medium uppercase tracking-wider text-ink-500 md:grid">
           <span>Server</span>
           <span>Status</span>
           <span>Players</span>
@@ -65,7 +65,7 @@ export function ServersTable({ servers }: { servers: ServerTableRow[] }) {
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="mt-2 text-xs text-accent hover:text-white hover:underline"
+                className="mt-2 text-xs text-accent hover:text-fg hover:underline"
               >
                 Clear search
               </button>
@@ -76,8 +76,8 @@ export function ServersTable({ servers }: { servers: ServerTableRow[] }) {
             <Link
               key={server.id}
               href={`/dashboard/servers/${server.id}`}
-              className={`group grid grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-white/[0.025] md:grid-cols-[1.6fr_0.7fr_0.6fr_0.6fr_0.7fr_0.8fr_32px] md:items-center md:gap-4 ${
-                index > 0 ? "border-t border-white/[0.06]" : ""
+              className={`group grid grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-overlay/[0.025] md:grid-cols-[1.6fr_0.7fr_0.6fr_0.6fr_0.7fr_0.8fr_32px] md:items-center md:gap-4 ${
+                index > 0 ? "border-t border-line/[0.06]" : ""
               }`}
             >
               <div className="flex min-w-0 items-center gap-3">
@@ -87,10 +87,10 @@ export function ServersTable({ servers }: { servers: ServerTableRow[] }) {
                   }`}
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">
+                  <p className="truncate text-sm font-medium text-fg">
                     {server.name}
                     {server.shared && (
-                      <span className="ml-2 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 align-middle text-[10px] font-medium text-ink-300">
+                      <span className="ml-2 rounded-full border border-line/10 bg-overlay/[0.04] px-2 py-0.5 align-middle text-[10px] font-medium text-ink-300">
                         Shared
                       </span>
                     )}
@@ -112,7 +112,7 @@ export function ServersTable({ servers }: { servers: ServerTableRow[] }) {
               </span>
               <span className="font-mono text-sm text-ink-200">{server.mspt}</span>
               <span className="text-xs text-ink-400">{server.lastSeen}</span>
-              <ArrowUpRight className="hidden h-4 w-4 text-ink-600 transition-colors group-hover:text-white md:block" />
+              <ArrowUpRight className="hidden h-4 w-4 text-ink-600 transition-colors group-hover:text-fg md:block" />
             </Link>
           ))
         )}

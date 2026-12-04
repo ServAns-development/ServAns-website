@@ -57,7 +57,7 @@ export function CreateServerForm({ appUrl, limit }: { appUrl: string; limit: num
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             Server created
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">{created.name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-fg">{created.name}</h1>
           <p className="mt-1 text-sm text-ink-400">
             Download the plugin, then connect it with the key below.
           </p>
@@ -67,7 +67,7 @@ export function CreateServerForm({ appUrl, limit }: { appUrl: string; limit: num
 
         <div className="card p-5 sm:p-6">
           <p className="text-[11px] font-medium uppercase tracking-wider text-ink-500">Step 2</p>
-          <h2 className="mt-0.5 mb-4 text-base font-semibold text-white">Connect it with your key</h2>
+          <h2 className="mt-0.5 mb-4 text-base font-semibold text-fg">Connect it with your key</h2>
           <KeyPanel apiKey={apiKey} appUrl={appUrl} />
         </div>
 
@@ -85,10 +85,10 @@ export function CreateServerForm({ appUrl, limit }: { appUrl: string; limit: num
 
   return (
     <div className="max-w-xl">
-      <Link href="/dashboard" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-white">
+      <Link href="/dashboard" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg">
         <ArrowLeft className="h-4 w-4" /> Back
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight text-white">Add a server</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-fg">Add a server</h1>
       <p className="mt-1 text-sm text-ink-400">
         Give it a name. You will get a key to paste into the plugin.
       </p>
@@ -116,7 +116,7 @@ export function CreateServerForm({ appUrl, limit }: { appUrl: string; limit: num
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
+        <div className="flex items-center justify-between gap-3 border-t border-line/[0.07] pt-5">
           <p className="text-xs text-ink-500">
             {limit === null
               ? "Unlimited servers on your plan"

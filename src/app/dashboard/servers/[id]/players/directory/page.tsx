@@ -64,7 +64,7 @@ export default async function PlayerDirectoryPage({
         </div>
       ) : (
         <div className="card overflow-hidden">
-          <div className="grid grid-cols-[minmax(0,1.4fr)_auto_auto_auto] gap-3 border-b border-white/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+          <div className="grid grid-cols-[minmax(0,1.4fr)_auto_auto_auto] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
             <span>Player</span>
             <span className="text-right">Days</span>
             <span className="text-right">Playtime</span>
@@ -74,12 +74,12 @@ export default async function PlayerDirectoryPage({
             <Link
               key={player.uuid}
               href={`${base}/${player.uuid}`}
-              className={`grid grid-cols-[minmax(0,1.4fr)_auto_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.03] ${
-                index > 0 ? "border-t border-white/[0.05]" : ""
+              className={`grid grid-cols-[minmax(0,1.4fr)_auto_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-overlay/[0.03] ${
+                index > 0 ? "border-t border-line/[0.05]" : ""
               }`}
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="grid h-6 w-6 shrink-0 place-items-center rounded bg-white/[0.07] text-[10px] font-semibold text-ink-200">
+                <div className="grid h-6 w-6 shrink-0 place-items-center rounded bg-overlay/[0.07] text-[10px] font-semibold text-ink-200">
                   {player.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0">
