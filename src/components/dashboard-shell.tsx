@@ -51,7 +51,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             </Link>
           </div>
         </div>
-        <MobileNav role={user.role} plan={plan} servers={servers} />
+        <MobileNav role={user.role} plan={plan} owner={user.owner} servers={servers} />
         <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
           {announcement && (
             <div className="mb-5">

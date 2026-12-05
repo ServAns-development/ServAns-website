@@ -40,6 +40,7 @@
       "connections": "Verbindungen",
       "announcements": "Ankündigungen",
       "usage": "Nutzung & Zustand",
+      "finance": "Finanzen",
       "settings": "Einstellungen"
     },
     "plan": {
@@ -98,6 +99,8 @@
       "announcementsText": "Ein Banner für Startseite, Dashboard oder beides veröffentlichen.",
       "usageTitle": "Nutzung & Zustand",
       "usageText": "Messvolumen, Wachstum, inaktive Server und Datenbankspeicher.",
+      "financeTitle": "Finanzen",
+      "financeText": "Stripe-Umsatz, Erstattungen, Auszahlungen und Premium-Konvertierung. Nur für Besitzer.",
       "settingsTitle": "Einstellungen",
       "settingsText": "Design und Sprache des Admin-Bereichs wählen."
     }

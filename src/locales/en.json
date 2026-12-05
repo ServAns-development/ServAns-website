@@ -40,6 +40,7 @@
       "connections": "Connections",
       "announcements": "Announcements",
       "usage": "Usage & health",
+      "finance": "Finance",
       "settings": "Settings"
     },
     "plan": {
@@ -98,6 +99,8 @@
       "announcementsText": "Publish one banner for the landing page, dashboard or both.",
       "usageTitle": "Usage & health",
       "usageText": "Sample volume, growth, stale servers and database storage.",
+      "financeTitle": "Finance",
+      "financeText": "Stripe revenue, refunds, payouts and Premium conversion. Owner only.",
       "settingsTitle": "Settings",
       "settingsText": "Choose the admin panel theme and interface language."
     }

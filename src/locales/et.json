@@ -40,6 +40,7 @@
       "connections": "Ühendused",
       "announcements": "Teadaanded",
       "usage": "Kasutus ja tervis",
+      "finance": "Finants",
       "settings": "Seaded"
     },
     "plan": {
@@ -98,6 +99,8 @@
       "announcementsText": "Avalda üks bänner avalehel, töölaual või mõlemas.",
       "usageTitle": "Kasutus ja tervis",
       "usageText": "Mõõtmiste maht, kasv, aegunud serverid ja andmebaasi maht.",
+      "financeTitle": "Finants",
+      "financeText": "Stripe'i tulud, tagastused, väljamaksed ja Premiumi konversioon. Ainult omanikule.",
       "settingsTitle": "Seaded",
       "settingsText": "Vali admin-paneeli teema ja liidese keel."
     }

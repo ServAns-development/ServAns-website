@@ -26,6 +26,7 @@ import {
   UserPlus,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react";
 import type { ServerSection } from "@/lib/server-access";
 import { AccountSwitcher, type AccountOption } from "./account-switcher";
@@ -105,7 +106,12 @@ function visibleServerTabs(server: SidebarServer) {
   });
 }
 
-const ADMIN_TABS = [
+const ADMIN_TABS: Array<{
+  href: string;
+  labelKey: string;
+  icon: typeof LayoutGrid;
+  ownerOnly?: boolean;
+}> = [
   { href: "/admin", labelKey: "nav.adminTabs.overview", icon: LayoutGrid },
   { href: "/admin/accounts", labelKey: "nav.adminTabs.accounts", icon: Users },
   { href: "/admin/servers", labelKey: "nav.adminTabs.servers", icon: Server },
@@ -113,6 +119,7 @@ const ADMIN_TABS = [
   { href: "/admin/connections", labelKey: "nav.adminTabs.connections", icon: Link2 },
   { href: "/admin/announcements", labelKey: "nav.adminTabs.announcements", icon: Megaphone },
   { href: "/admin/usage", labelKey: "nav.adminTabs.usage", icon: Activity },
+  { href: "/admin/finance", labelKey: "nav.adminTabs.finance", icon: Wallet, ownerOnly: true },
   { href: "/admin/settings", labelKey: "nav.adminTabs.settings", icon: Settings },
 ];
 
@@ -323,7 +330,7 @@ export function DashboardSidebar({
             </Link>
             {adminActive && (
               <div className="ml-4 mt-1 space-y-0.5 border-l border-line/[0.07] pl-2">
-                {ADMIN_TABS.map((tab) => {
+                {ADMIN_TABS.filter((tab) => !tab.ownerOnly || isOwner).map((tab) => {
                   const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
                   return (
                     <SubLink
@@ -407,10 +414,12 @@ export function DashboardSidebar({
 export function MobileNav({
   role,
   plan,
+  owner,
   servers,
 }: {
   role: string;
   plan: string;
+  owner: boolean;
   servers: SidebarServer[];
 }) {
   const pathname = usePathname();
@@ -513,7 +522,7 @@ export function MobileNav({
 
       {adminActive && (
         <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
-          {ADMIN_TABS.map((tab) => {
+          {ADMIN_TABS.filter((tab) => !tab.ownerOnly || owner).map((tab) => {
             const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
             const Icon = tab.icon;
             return (

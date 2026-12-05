@@ -36,6 +36,7 @@ Open http://localhost:3000, register an account, and create a server.
 | `ADMIN_EMAILS` | Comma separated emails that automatically become admins. |
 | `MONGODB_URI` | MongoDB connection string. Defaults to `mongodb://127.0.0.1:27017`. |
 | `MONGODB_DB` | Optional database name override. Otherwise taken from the URI, or `servans`. |
+| `STRIPE_SECRET_KEY` | Optional Stripe secret key for the owner-only Finance section. Read-only usage. |
 
 On first start the required collections and indexes are created automatically. The app creates
 `users`, `servers`, `samples`, `world_samples`, `plugins` and `online_players`.
@@ -57,6 +58,10 @@ On first start the required collections and indexes are created automatically. T
   and inspect the latest raw samples.
 - Staff can see every linked Discord identity on `/admin/connections` and force-unlink one.
 - Staff can open `/admin/usage` for sample volume, growth, stale servers and MongoDB storage stats.
+- The **instance owner** (an `ADMIN_EMAILS` address) gets an extra `/admin/finance` section with Stripe
+  revenue, fees, refunds, available/pending balance, recent payments, payouts and Premium conversion.
+  Regular staff do not see the link and are redirected away from the page. Set `STRIPE_SECRET_KEY`
+  to load live Stripe data; without it the page still shows Premium counts from MongoDB.
 - Staff can open `/admin/network` for a cross-server view of player origins: a zoomable world map
   (all servers combined or one at a time), resolved countries and regions, unique IPs with
   player/server counts, live online countries, and per-server breakdowns
@@ -187,6 +192,7 @@ The website is designed to run on Vercel:
 | `DISCORD_CLIENT_SECRET` | Client secret from the Discord developer portal |
 | `DISCORD_PUBLIC_KEY` | Public key (used for future Discord interactions) |
 | `DISCORD_REDIRECT_URI` | Optional callback override; defaults to `<APP_URL>/api/connections/discord/callback` |
+| `STRIPE_SECRET_KEY` | Optional: enables the owner-only Finance section |
 
 5. Deploy. Collections and indexes are created on the first database request.
 

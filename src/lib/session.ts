@@ -212,6 +212,18 @@ export async function requireAdmin(): Promise<SessionUser> {
   return user;
 }
 
+/**
+ * Owner-only sections (finance, billing and other company-level data) are
+ * restricted to accounts listed in ADMIN_EMAILS, not every staff member.
+ */
+export async function requireOwner(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!user.owner) {
+    redirect("/admin");
+  }
+  return user;
+}
+
 export function isAdmin(user: Pick<SessionUser, "role"> | null | undefined): boolean {
   return user?.role === "admin";
 }

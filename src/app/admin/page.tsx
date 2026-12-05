@@ -11,6 +11,7 @@ import {
   Settings,
   Shield,
   Users,
+  Wallet,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
 import { listAllServers, listAllUsers, countSamples, isOnline } from "@/lib/servers";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin" };
 
 export default async function AdminPage() {
-  await requireAdmin();
+  const user = await requireAdmin();
   const { t } = await getTranslator();
   const users = await listAllUsers();
   const servers = await listAllServers();
@@ -116,6 +117,14 @@ export default async function AdminPage() {
             title={t("admin.overview.settingsTitle")}
             text={t("admin.overview.settingsText")}
           />
+          {user.owner && (
+            <AdminCard
+              href="/admin/finance"
+              icon={Wallet}
+              title={t("admin.overview.financeTitle")}
+              text={t("admin.overview.financeText")}
+            />
+          )}
         </div>
       </section>
 
