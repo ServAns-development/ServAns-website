@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Link2, Loader2 } from "lucide-react";
+import { Check, Link2, Loader2, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { DiscordConnection } from "@/lib/connections";
@@ -36,13 +36,17 @@ export function ConnectionsSettings({
   discord,
   notice,
   compact = false,
+  roleSyncEnabled = false,
 }: {
   discord: DiscordConnection | null;
   notice?: ConnectionNotice | null;
   compact?: boolean;
+  roleSyncEnabled?: boolean;
 }) {
   const router = useRouter();
   const [disconnecting, setDisconnecting] = useState(false);
+  const [syncingRoles, setSyncingRoles] = useState(false);
+  const [roleNotice, setRoleNotice] = useState<ConnectionNotice | null>(null);
   const [error, setError] = useState("");
 
   async function disconnect() {
@@ -63,6 +67,48 @@ export function ConnectionsSettings({
     }
   }
 
+  async function syncRoles() {
+    setSyncingRoles(true);
+    setRoleNotice(null);
+    setError("");
+    try {
+      const response = await fetch("/api/connections/discord/roles", { method: "POST" });
+      const data = (await response.json().catch(() => ({}))) as {
+        added?: string[];
+        removed?: string[];
+        error?: string;
+      };
+      if (!response.ok) {
+        setRoleNotice({
+          tone: "error",
+          message: data.error ?? "Could not sync Discord roles.",
+        });
+        return;
+      }
+      const added = data.added ?? [];
+      const removed = data.removed ?? [];
+      if (added.length === 0 && removed.length === 0) {
+        setRoleNotice({
+          tone: "success",
+          message: "Your Discord roles are already up to date.",
+        });
+      } else {
+        const parts: string[] = [];
+        if (added.length > 0) {
+          parts.push(`added ${added.join(", ")}`);
+        }
+        if (removed.length > 0) {
+          parts.push(`removed ${removed.join(", ")}`);
+        }
+        setRoleNotice({ tone: "success", message: `Roles synced: ${parts.join(" · ")}.` });
+      }
+    } catch {
+      setRoleNotice({ tone: "error", message: "Could not sync Discord roles." });
+    } finally {
+      setSyncingRoles(false);
+    }
+  }
+
   const disconnectButton = (
     <button
       type="button"
@@ -78,12 +124,17 @@ export function ConnectionsSettings({
   const giveRolesButton = (
     <button
       type="button"
-      disabled
-      title="Not done yet"
-      aria-disabled="true"
+      onClick={syncRoles}
+      disabled={!roleSyncEnabled || syncingRoles}
+      title={roleSyncEnabled ? "Apply the Discord roles for your ServAns account" : "Role sync is not configured"}
       className={`btn-secondary ${compact ? "h-7 px-2 text-[11px]" : "h-8 px-3 text-xs"}`}
     >
-      Give roles
+      {syncingRoles ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <RefreshCw className="h-3.5 w-3.5" />
+      )}
+      {syncingRoles ? "Syncing…" : "Sync roles"}
     </button>
   );
 
@@ -216,9 +267,23 @@ export function ConnectionsSettings({
         )}
       </div>
 
+      {roleNotice && (
+        <p
+          className={`rounded-md border px-3 py-2 text-xs ${compact ? "mt-2" : "mt-3"} ${
+            roleNotice.tone === "success"
+              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+              : "border-red-500/20 bg-red-500/10 text-red-300"
+          }`}
+        >
+          {roleNotice.message}
+        </p>
+      )}
+
       {discord && (
         <p className={`text-[10px] leading-4 text-ink-600 ${compact ? "mt-2" : "mt-3"}`}>
-          Give roles is not done yet — role sync is coming later.
+          {roleSyncEnabled
+            ? "Sync roles adds the Premium Discord role when your account has Premium access and removes it when it no longer does. Manually assigned roles are not touched."
+            : "Role sync is not configured on this instance yet."}
         </p>
       )}
 

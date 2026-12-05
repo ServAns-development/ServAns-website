@@ -3,6 +3,7 @@ import { Crown, Shield, Sparkles } from "lucide-react";
 import { isPremium, isPremiumTrial, requireUser } from "@/lib/session";
 import { formatDate } from "@/lib/format";
 import { getConnections } from "@/lib/connections";
+import { discordRoleSyncConfigured } from "@/lib/discord-roles";
 import { ConnectionsSettings, type ConnectionNotice } from "@/components/connections-settings";
 import { PersonalProfileForm } from "@/components/personal-profile-form";
 import { PersonalPasswordForm } from "@/components/personal-password-form";
@@ -124,7 +125,12 @@ export default async function PersonalSettingsPage({
             )}
           </div>
 
-          <ConnectionsSettings discord={connections.discord} notice={notice} compact />
+          <ConnectionsSettings
+            discord={connections.discord}
+            notice={notice}
+            compact
+            roleSyncEnabled={discordRoleSyncConfigured()}
+          />
         </aside>
       </div>
     </div>

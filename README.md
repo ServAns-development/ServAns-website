@@ -37,6 +37,9 @@ Open http://localhost:3000, register an account, and create a server.
 | `MONGODB_URI` | MongoDB connection string. Defaults to `mongodb://127.0.0.1:27017`. |
 | `MONGODB_DB` | Optional database name override. Otherwise taken from the URI, or `servans`. |
 | `STRIPE_SECRET_KEY` | Optional Stripe secret key for the owner-only Finance section. Read-only usage. |
+| `DISCORD_TOKEN` | Optional bot token used to sync the Premium Discord role. |
+| `DISCORD_GUILD_ID` | Discord server where the Premium role is synced. |
+| `DISCORD_ROLE_PREMIUM_IDS` | Comma separated Premium role IDs. Only these roles are managed. |
 
 On first start the required collections and indexes are created automatically. The app creates
 `users`, `servers`, `samples`, `world_samples`, `plugins` and `online_players`.
@@ -79,7 +82,11 @@ On first start the required collections and indexes are created automatically. T
   can switch between them without signing in again. **Sign out** removes only the current account;
   other saved accounts stay available.
 - Under **Settings → Connections** you can link a Discord account. This uses Discord OAuth with the
-  `identify` scope, and each Discord account can be linked to one ServAns account.
+  `identify` scope, and each Discord account can be linked to one ServAns account. After linking,
+  **Sync roles** adds the **Premium** Discord role for Premium accounts (staff and owners count as
+  Premium-level) and removes it when Premium expires. Only IDs in `DISCORD_ROLE_PREMIUM_IDS` are
+  touched, so manually assigned roles are left alone. The bot in `DISCORD_TOKEN` must be in
+  `DISCORD_GUILD_ID` with **Manage Roles** and a role above the Premium role.
 
 Stripe and PayNow are not connected yet. The `/upgrade` page tells users that checkout is unavailable
 and that an administrator can grant Premium manually.
@@ -193,6 +200,9 @@ The website is designed to run on Vercel:
 | `DISCORD_PUBLIC_KEY` | Public key (used for future Discord interactions) |
 | `DISCORD_REDIRECT_URI` | Optional callback override; defaults to `<APP_URL>/api/connections/discord/callback` |
 | `STRIPE_SECRET_KEY` | Optional: enables the owner-only Finance section |
+| `DISCORD_TOKEN` | Optional: bot token used by Sync roles |
+| `DISCORD_GUILD_ID` | Optional: guild used by Sync roles |
+| `DISCORD_ROLE_PREMIUM_IDS` | Optional: comma separated Premium role IDs |
 
 5. Deploy. Collections and indexes are created on the first database request.
 
@@ -251,6 +261,7 @@ docker run -d -p 3000:3000 \
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`
 - `POST /api/account/profile`
 - `POST /api/account/password`
+- `POST /api/connections/discord/roles` (signed in; syncs the account's Discord roles)
 - `GET|POST /api/servers`
 - `PATCH|DELETE /api/servers/:id`
 - `POST /api/servers/:id/rotate`
