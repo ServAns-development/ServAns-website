@@ -38,7 +38,7 @@ export default async function ServerPluginsPage({ params }: { params: Promise<{ 
         backLabel={canViewSection(access, "overview") ? undefined : "Servers"}
       />
 
-      <PluginsList plugins={detail.plugins} />
+      <PluginsList plugins={detail.plugins} serverVersion={server.version ?? ""} />
     </div>
   );
 }

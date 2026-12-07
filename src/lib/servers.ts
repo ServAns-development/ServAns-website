@@ -61,6 +61,11 @@ export type WorldRecord = {
 export type PluginRecord = {
   name: string;
   version: string;
+  /**
+   * The plugin.yml api-version. Empty when the plugin does not declare one,
+   * null when an older ServAns plugin did not report this field at all.
+   */
+  apiVersion: string | null;
   website: string;
   author: string;
   description: string;
@@ -579,6 +584,7 @@ export async function recordIngest(server: ServerRecord, payload: IngestPayload)
           server_id: server.id,
           name: plugin.name,
           version: plugin.version,
+          ...(plugin.apiVersion !== null ? { api_version: plugin.apiVersion } : {}),
           website: plugin.website,
           author: plugin.author,
           description: plugin.description,
@@ -802,7 +808,15 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
     db
       .collection("plugins")
       .find({ server_id: serverId }, {
-        projection: { _id: 0, name: 1, version: 1, website: 1, author: 1, description: 1 },
+        projection: {
+          _id: 0,
+          name: 1,
+          version: 1,
+          api_version: 1,
+          website: 1,
+          author: 1,
+          description: 1,
+        },
       })
       .sort({ name: 1 })
       .collation({ locale: "en", strength: 2 })
@@ -827,6 +841,8 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
     plugins: plugins.map((plugin) => ({
       name: String(plugin.name),
       version: String(plugin.version),
+      apiVersion:
+        typeof plugin.api_version === "string" ? plugin.api_version : null,
       website: String(plugin.website ?? ""),
       author: String(plugin.author ?? ""),
       description: String(plugin.description ?? ""),

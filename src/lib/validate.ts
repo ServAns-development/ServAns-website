@@ -61,6 +61,7 @@ function parsePlugin(value: unknown): PluginRecord {
   return {
     name: shortText(item.name, 128) || "unknown",
     version: shortText(item.version, 64) || "unknown",
+    apiVersion: shortText(item.apiVersion, 32) ?? null,
     website: shortText(item.website, 500) || "",
     author: shortText(item.author, 200) || "",
     description: shortText(item.description, 500) || "",
