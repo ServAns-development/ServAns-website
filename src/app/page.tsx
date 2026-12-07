@@ -42,6 +42,9 @@ export default async function HomePage() {
               <a href="#pricing" className="transition-colors hover:text-fg">
                 Pricing
               </a>
+              <Link href="/apply" className="transition-colors hover:text-fg">
+                Apply
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-2">

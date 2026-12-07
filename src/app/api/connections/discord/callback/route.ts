@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/session";
+import { safeNextPath } from "@/lib/next-path";
 import {
   DISCORD_OAUTH_COOKIE,
   discordClientId,
@@ -27,8 +28,19 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
+  const store = await cookies();
+  let expected: { state?: unknown; userId?: unknown; next?: unknown } | null = null;
+  try {
+    expected = JSON.parse(store.get(DISCORD_OAUTH_COOKIE)?.value ?? "null");
+  } catch {
+    expected = null;
+  }
+  // Return the user to the page that started the connection (for example an
+  // application form), falling back to the settings page.
+  const nextPath = safeNextPath(expected?.next) ?? "/dashboard/settings";
+
   function finish(result: string): NextResponse {
-    const target = new URL("/dashboard/settings", request.url);
+    const target = new URL(nextPath, request.url);
     target.searchParams.set("discord", result);
     const response = NextResponse.redirect(target);
     response.cookies.set({
@@ -48,13 +60,6 @@ export async function GET(request: Request) {
 
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const store = await cookies();
-  let expected: { state?: unknown; userId?: unknown } | null = null;
-  try {
-    expected = JSON.parse(store.get(DISCORD_OAUTH_COOKIE)?.value ?? "null");
-  } catch {
-    expected = null;
-  }
 
   if (
     !code ||

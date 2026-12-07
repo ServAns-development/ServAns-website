@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { cookieSecure } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/session";
+import { safeNextPath } from "@/lib/next-path";
 import {
   DISCORD_OAUTH_COOKIE,
   discordClientId,
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   }
 
   const state = randomBytes(24).toString("base64url");
+  const next = safeNextPath(url.searchParams.get("next"));
   const redirectUri = discordRedirectUri(url.origin);
 
   const authorize = new URL("https://discord.com/oauth2/authorize");
@@ -37,7 +39,7 @@ export async function GET(request: Request) {
   const response = NextResponse.redirect(authorize);
   response.cookies.set({
     name: DISCORD_OAUTH_COOKIE,
-    value: JSON.stringify({ state, userId: user.id }),
+    value: JSON.stringify({ state, userId: user.id, next }),
     httpOnly: true,
     sameSite: "lax",
     secure: cookieSecure(),

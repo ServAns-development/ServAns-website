@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
+  ClipboardList,
   Crown,
   Database,
   Globe2,
@@ -98,6 +99,12 @@ export default async function AdminPage() {
             icon={Link2}
             title={t("admin.overview.connectionsTitle")}
             text={t("admin.overview.connectionsText")}
+          />
+          <AdminCard
+            href="/admin/applications"
+            icon={ClipboardList}
+            title={t("admin.overview.applicationsTitle")}
+            text={t("admin.overview.applicationsText")}
           />
           <AdminCard
             href="/admin/announcements"

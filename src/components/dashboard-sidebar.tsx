@@ -6,6 +6,7 @@ import { Fragment, useState } from "react";
 import {
   Activity,
   ChevronDown,
+  ClipboardList,
   Crown,
   Gauge,
   Globe,
@@ -54,6 +55,7 @@ type SidebarServer = {
 const nav = [
   { href: "/dashboard", labelKey: "nav.overview", icon: LayoutGrid },
   { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
+  { href: "/apply", labelKey: "nav.apply", icon: ClipboardList },
 ];
 
 const SERVER_TABS: Array<{
@@ -117,6 +119,7 @@ const ADMIN_TABS: Array<{
   { href: "/admin/servers", labelKey: "nav.adminTabs.servers", icon: Server },
   { href: "/admin/network", labelKey: "nav.adminTabs.network", icon: Network },
   { href: "/admin/connections", labelKey: "nav.adminTabs.connections", icon: Link2 },
+  { href: "/admin/applications", labelKey: "nav.adminTabs.applications", icon: ClipboardList },
   { href: "/admin/announcements", labelKey: "nav.adminTabs.announcements", icon: Megaphone },
   { href: "/admin/usage", labelKey: "nav.adminTabs.usage", icon: Activity },
   { href: "/admin/finance", labelKey: "nav.adminTabs.finance", icon: Wallet, ownerOnly: true },
@@ -429,6 +432,7 @@ export function MobileNav({
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
+    { href: "/apply", labelKey: "nav.apply", icon: ClipboardList },
     ...(role === "admin" ? [{ href: "/admin", labelKey: "nav.admin", icon: Shield }] : []),
     ...(role !== "admin" && plan !== "premium"
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]

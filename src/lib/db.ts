@@ -95,5 +95,16 @@ async function createIndexes(db: Db): Promise<void> {
     db.collection("server_invites").createIndex({ token_hash: 1 }, { unique: true }),
     db.collection("server_invites").createIndex({ server_id: 1, created_at: -1 }),
     db.collection("server_invites").createIndex({ expires_at: 1 }),
+    db.collection("applications").createIndex({ id: 1 }, { unique: true }),
+    db
+      .collection("application_submissions")
+      .createIndex({ id: 1 }, { unique: true }),
+    db
+      .collection("application_submissions")
+      .createIndex({ application_id: 1, created_at: -1 }),
+    db
+      .collection("application_submissions")
+      .createIndex({ user_id: 1, application_id: 1, created_at: -1 }),
+    db.collection("application_submissions").createIndex({ status: 1, created_at: -1 }),
   ]);
 }
