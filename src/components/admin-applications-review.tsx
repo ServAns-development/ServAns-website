@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
+  ArrowUpDown,
   Check,
   ChevronDown,
   ClipboardList,
@@ -39,12 +40,15 @@ export function AdminApplicationsReview({
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | ApplicationSubmissionStatus>("all");
   const [applicationId, setApplicationId] = useState("all");
+  const [sort, setSort] = useState<
+    "newest" | "oldest" | "name" | "application" | "status"
+  >("newest");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const normalized = query.trim().toLowerCase();
   const filtered = useMemo(() => {
-    return rows.filter((submission) => {
+    const matches = rows.filter((submission) => {
       if (applicationId !== "all" && submission.applicationId !== applicationId) {
         return false;
       }
@@ -58,7 +62,31 @@ export function AdminApplicationsReview({
         .toLowerCase()
         .includes(normalized);
     });
-  }, [rows, normalized, status, applicationId]);
+
+    return matches.sort((a, b) => {
+      switch (sort) {
+        case "oldest":
+          return a.createdAt - b.createdAt;
+        case "name":
+          return (
+            a.userName.localeCompare(b.userName, undefined, { sensitivity: "base" }) ||
+            b.createdAt - a.createdAt
+          );
+        case "application":
+          return (
+            a.applicationTitle.localeCompare(b.applicationTitle, undefined, {
+              sensitivity: "base",
+            }) || b.createdAt - a.createdAt
+          );
+        case "status":
+          return (
+            a.status.localeCompare(b.status) || b.createdAt - a.createdAt
+          );
+        default:
+          return b.createdAt - a.createdAt;
+      }
+    });
+  }, [rows, normalized, status, applicationId, sort]);
 
   const pendingCount = rows.filter((row) => row.status === "pending").length;
   const filtering = applicationId !== "all" || status !== "all" || normalized !== "";
@@ -116,6 +144,31 @@ export function AdminApplicationsReview({
               <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ink-500" />
             </label>
           )}
+          <label className="relative inline-flex items-center">
+            <ArrowUpDown className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-ink-500" />
+            <select
+              value={sort}
+              onChange={(event) =>
+                setSort(
+                  event.target.value as
+                    | "newest"
+                    | "oldest"
+                    | "name"
+                    | "application"
+                    | "status",
+                )
+              }
+              aria-label="Sort submissions"
+              className="h-8 appearance-none rounded-md border border-line/10 bg-ink-900 pl-8 pr-8 text-[11px] text-ink-200 transition-colors hover:border-line/20 focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20"
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Applicant A–Z</option>
+              <option value="application">Application A–Z</option>
+              <option value="status">Status</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ink-500" />
+          </label>
           <div className="flex rounded-md border border-line/10 bg-ink-900 p-0.5">
             {(
               [
