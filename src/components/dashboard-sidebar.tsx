@@ -55,7 +55,6 @@ type SidebarServer = {
 const nav = [
   { href: "/dashboard", labelKey: "nav.overview", icon: LayoutGrid },
   { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
-  { href: "/apply", labelKey: "nav.apply", icon: ClipboardList },
 ];
 
 const SERVER_TABS: Array<{
@@ -432,7 +431,6 @@ export function MobileNav({
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
-    { href: "/apply", labelKey: "nav.apply", icon: ClipboardList },
     ...(role === "admin" ? [{ href: "/admin", labelKey: "nav.admin", icon: Shield }] : []),
     ...(role !== "admin" && plan !== "premium"
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]
