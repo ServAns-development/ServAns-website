@@ -141,7 +141,7 @@ export function AdminApplicationsPanel({
           type="button"
           onClick={() => setGlobal(!open)}
           disabled={busy === "global"}
-          className={`${open ? "btn-secondary" : "btn-primary"} h-8 px-3 text-xs`}
+          className={`${open ? "btn-danger" : "btn-success"} h-8 px-3 text-xs`}
         >
           {busy === "global" ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -224,7 +224,9 @@ export function AdminApplicationsPanel({
                     type="button"
                     onClick={() => setApplication(application.id, !application.open)}
                     disabled={busy === application.id}
-                    className="btn-secondary h-7 px-2.5 text-[11px]"
+                    className={`${
+                      application.open ? "btn-danger" : "btn-success"
+                    } h-7 px-2.5 text-[11px]`}
                   >
                     {busy === application.id ? (
                       <Loader2 className="h-3 w-3 animate-spin" />

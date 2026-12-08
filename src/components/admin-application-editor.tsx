@@ -175,7 +175,7 @@ export function AdminApplicationEditor({ initial }: { initial: ApplicationRecord
             className={`inline-flex h-8 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors ${
               draft.open
                 ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
-                : "border-line/10 bg-overlay/[0.04] text-ink-300"
+                : "border-red-500/20 bg-red-500/10 text-red-300"
             }`}
           >
             {draft.open ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
