@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   Check,
   ChevronDown,
+  ClipboardList,
   ExternalLink,
   Filter,
   Loader2,
@@ -28,19 +29,25 @@ const STATUS: Record<ApplicationSubmissionStatus, { label: string; className: st
 
 export function AdminApplicationsReview({
   submissions,
+  applications,
 }: {
   submissions: ApplicationSubmission[];
+  applications: Array<{ id: string; title: string }>;
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(submissions);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | ApplicationSubmissionStatus>("all");
+  const [applicationId, setApplicationId] = useState("all");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const normalized = query.trim().toLowerCase();
   const filtered = useMemo(() => {
     return rows.filter((submission) => {
+      if (applicationId !== "all" && submission.applicationId !== applicationId) {
+        return false;
+      }
       if (status !== "all" && submission.status !== status) {
         return false;
       }
@@ -51,9 +58,10 @@ export function AdminApplicationsReview({
         .toLowerCase()
         .includes(normalized);
     });
-  }, [rows, normalized, status]);
+  }, [rows, normalized, status, applicationId]);
 
   const pendingCount = rows.filter((row) => row.status === "pending").length;
+  const filtering = applicationId !== "all" || status !== "all" || normalized !== "";
 
   async function setStatusFor(id: string, next: ApplicationSubmissionStatus) {
     setBusy(id);
@@ -85,9 +93,29 @@ export function AdminApplicationsReview({
           <h2 className="text-sm font-medium text-ink-200">Submitted applications</h2>
           <p className="mt-0.5 text-[11px] text-ink-500">
             {pendingCount} pending · {rows.length} total
+            {filtering && ` · ${filtered.length} shown`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {applications.length > 1 && (
+            <label className="relative inline-flex items-center">
+              <ClipboardList className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-ink-500" />
+              <select
+                value={applicationId}
+                onChange={(event) => setApplicationId(event.target.value)}
+                aria-label="Filter by application"
+                className="h-8 appearance-none rounded-md border border-line/10 bg-ink-900 pl-8 pr-8 text-[11px] text-ink-200 transition-colors hover:border-line/20 focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20"
+              >
+                <option value="all">All applications</option>
+                {applications.map((application) => (
+                  <option key={application.id} value={application.id}>
+                    {application.title}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-ink-500" />
+            </label>
+          )}
           <div className="flex rounded-md border border-line/10 bg-ink-900 p-0.5">
             {(
               [

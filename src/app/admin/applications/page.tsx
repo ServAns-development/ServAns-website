@@ -47,7 +47,10 @@ export default async function AdminApplicationsPage() {
 
       <AdminApplicationsPanel globalOpen={settings.open} applications={cards} />
 
-      <AdminApplicationsReview submissions={submissions} />
+      <AdminApplicationsReview
+        submissions={submissions}
+        applications={applications.map(({ id, title }) => ({ id, title }))}
+      />
     </div>
   );
 }

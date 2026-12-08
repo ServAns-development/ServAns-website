@@ -53,7 +53,10 @@ export default async function EditApplicationPage({
 
       <AdminApplicationEditor initial={application} />
 
-      <AdminApplicationsReview submissions={submissions} />
+      <AdminApplicationsReview
+        submissions={submissions}
+        applications={[{ id: application.id, title: application.title }]}
+      />
     </div>
   );
 }
