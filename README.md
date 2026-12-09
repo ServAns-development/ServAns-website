@@ -3,6 +3,7 @@
 The central ServAns dashboard. It is hosted separately from your Minecraft servers:
 
 - The website owns accounts, server records, API keys, per-server settings and analytics history.
+- The public roadmap lives at `/roadmap`, with an admin editor at `/admin/roadmap`.
 - The plugin only makes outbound HTTPS requests to `<APP_URL>/api/ingest` and `<APP_URL>/api/plugin/settings`.
 - Create a server in the dashboard, copy its key, and paste it into `plugins/ServAns/config.yml`.
 - Configure collection, retention, maintenance, privacy, logging and theme on each server's **Settings** page.
@@ -42,7 +43,8 @@ Open http://localhost:3000, register an account, and create a server.
 | `DISCORD_ROLE_PREMIUM_IDS` | Comma separated Premium role IDs. Only these roles are managed. |
 
 On first start the required collections and indexes are created automatically. The app creates
-`users`, `servers`, `samples`, `world_samples`, `plugins` and `online_players`.
+`users`, `servers`, `samples`, `world_samples`, `plugins`, `online_players`, `roadmap_entries`
+and `roadmap_history`.
 
 ## Plans and limits
 
@@ -256,6 +258,23 @@ docker run -d -p 3000:3000 \
   servans-website
 ```
 
+## Roadmap
+
+`/roadmap` is the public roadmap. It groups published features by status and lets visitors
+filter by status, category and tag, search titles and descriptions, and sort by recent
+update or priority. The feature counts, overall completion and last-updated time are
+calculated from the published entries, and the changelog is generated from stored history.
+
+`/admin/roadmap` is the protected editor for admins. Entries have a title, description,
+optional details, status, category, tags, priority, optional progress and estimated release
+date, plus public/private visibility. Deleting an entry requires confirmation.
+
+Roadmap data lives in the `roadmap_entries` and `roadmap_history` MongoDB collections.
+Private entries, and history for features that are not currently public, never appear in
+the public page or API. Changelog events are written automatically when an entry is
+created, updated, completed, published, hidden or deleted; they are never seeded or
+hand-written.
+
 ## API
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`
@@ -268,6 +287,9 @@ docker run -d -p 3000:3000 \
 - `GET|PATCH /api/servers/:id/settings`
 - `GET /api/plugin/settings` (plugin key required)
 - `POST /api/ingest` (plugin key required)
+- `GET /api/roadmap` (public)
+- `GET|POST /api/roadmap/admin` (admin only)
+- `PATCH|DELETE /api/roadmap/admin/:id` (admin only)
 - `POST /api/admin/users` (admin only)
 - `POST /api/admin/users/:id/role` (admin only)
 - `POST /api/admin/users/:id/profile` (admin only; updates name and email)
@@ -280,6 +302,7 @@ docker run -d -p 3000:3000 \
 
 ## Storage
 
-MongoDB collections: `users`, `servers`, `samples`, `world_samples`, `plugins`, `online_players`.
+MongoDB collections: `users`, `servers`, `samples`, `world_samples`, `plugins`, `online_players`,
+`roadmap_entries`, `roadmap_history`.
 Per-server settings are embedded in the server document. History is pruned automatically
 according to each server's retention settings.

@@ -13,6 +13,7 @@ import {
   Layers,
   LayoutGrid,
   Link2,
+  Map,
   Megaphone,
   Network,
   Plus,
@@ -55,6 +56,7 @@ type SidebarServer = {
 const nav = [
   { href: "/dashboard", labelKey: "nav.overview", icon: LayoutGrid },
   { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
+  { href: "/roadmap", labelKey: "nav.roadmap", icon: Map },
 ];
 
 const SERVER_TABS: Array<{
@@ -119,6 +121,7 @@ const ADMIN_TABS: Array<{
   { href: "/admin/network", labelKey: "nav.adminTabs.network", icon: Network },
   { href: "/admin/connections", labelKey: "nav.adminTabs.connections", icon: Link2 },
   { href: "/admin/applications", labelKey: "nav.adminTabs.applications", icon: ClipboardList },
+  { href: "/admin/roadmap", labelKey: "nav.adminTabs.roadmap", icon: Map },
   { href: "/admin/announcements", labelKey: "nav.adminTabs.announcements", icon: Megaphone },
   { href: "/admin/usage", labelKey: "nav.adminTabs.usage", icon: Activity },
   { href: "/admin/finance", labelKey: "nav.adminTabs.finance", icon: Wallet, ownerOnly: true },
@@ -431,6 +434,7 @@ export function MobileNav({
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
+    { href: "/roadmap", labelKey: "nav.roadmap", icon: Map },
     ...(role === "admin" ? [{ href: "/admin", labelKey: "nav.admin", icon: Shield }] : []),
     ...(role !== "admin" && plan !== "premium"
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]

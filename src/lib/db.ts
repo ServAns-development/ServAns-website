@@ -106,5 +106,10 @@ async function createIndexes(db: Db): Promise<void> {
       .collection("application_submissions")
       .createIndex({ user_id: 1, application_id: 1, created_at: -1 }),
     db.collection("application_submissions").createIndex({ status: 1, created_at: -1 }),
+    db.collection("roadmap_entries").createIndex({ id: 1 }, { unique: true }),
+    db.collection("roadmap_entries").createIndex({ isPublic: 1, updatedAt: -1 }),
+    db.collection("roadmap_entries").createIndex({ status: 1, updatedAt: -1 }),
+    db.collection("roadmap_history").createIndex({ featureId: 1, at: -1 }),
+    db.collection("roadmap_history").createIndex({ at: -1 }),
   ]);
 }

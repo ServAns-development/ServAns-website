@@ -141,6 +141,14 @@ a {
     @apply h-10 w-full rounded-md border border-line/10 bg-ink-900 px-3 text-sm text-fg placeholder:text-ink-500 transition-colors focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20;
   }
 
+  .select {
+    @apply h-10 w-full appearance-none rounded-md border border-line/10 bg-ink-900 px-3 text-sm text-fg transition-colors focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20;
+  }
+
+  .textarea {
+    @apply w-full rounded-md border border-line/10 bg-ink-900 px-3 py-2 text-sm leading-6 text-fg placeholder:text-ink-500 transition-colors focus:border-line/30 focus:outline-none focus:ring-1 focus:ring-line/20;
+  }
+
   .label {
     @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink-400;
   }
@@ -237,6 +245,12 @@ a {
 }
 [data-theme="light"] .text-red-300 {
   color: #b91c1c;
+}
+[data-theme="light"] .text-rose-300 {
+  color: #be123c;
+}
+[data-theme="light"] .text-sky-300 {
+  color: #0369a1;
 }
 [data-theme="light"] .text-red-400 {
   color: #dc2626;
