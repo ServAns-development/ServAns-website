@@ -283,3 +283,172 @@ a {
 [data-theme="light"] .text-sky-200 {
   color: #0369a1;
 }
+
+/* ---------------------------------------------------------------------------
+   Repository universe: starfield, orbits and planetary cross-sections.
+   --------------------------------------------------------------------------- */
+
+@keyframes universe-spin {
+  from {
+    transform: rotate(var(--phase, 0deg));
+  }
+  to {
+    transform: rotate(calc(var(--phase, 0deg) + 360deg));
+  }
+}
+
+@keyframes universe-star-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 32px 0 var(--star-glow, rgba(255, 196, 107, 0.55)),
+      0 0 90px 8px var(--star-glow-soft, rgba(255, 196, 107, 0.18));
+  }
+  50% {
+    box-shadow:
+      0 0 46px 6px var(--star-glow, rgba(255, 196, 107, 0.7)),
+      0 0 130px 24px var(--star-glow-soft, rgba(255, 196, 107, 0.26));
+  }
+}
+
+.universe-stage {
+  isolation: isolate;
+  background-color: #050507;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 50% 46%, rgba(255, 196, 107, 0.1), transparent 66%),
+    radial-gradient(ellipse 45% 40% at 14% 86%, rgba(139, 156, 255, 0.12), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 88% 14%, rgba(94, 234, 212, 0.08), transparent 70%);
+}
+
+.universe-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 18% 24%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(1px 1px at 72% 12%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 44% 62%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 86% 74%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 8% 82%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 60% 92%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 92% 42%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 30% 8%, rgba(255, 255, 255, 0.55), transparent);
+  background-size: 240px 240px;
+}
+
+.universe-orbit-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.universe-orbit-spin {
+  position: absolute;
+  inset: 0;
+  animation: universe-spin var(--period, 60s) linear infinite;
+}
+
+.universe-stage:hover .universe-orbit-spin,
+.universe-stage:focus-within .universe-orbit-spin {
+  animation-play-state: paused;
+}
+
+.universe-planet-anchor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  outline: none;
+}
+
+.universe-planet-anchor:focus-visible {
+  outline: 2px solid #3291ff;
+  outline-offset: 3px;
+}
+
+.universe-planet-disc {
+  display: block;
+  border-radius: 9999px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.universe-planet-anchor:hover .universe-planet-disc,
+.universe-planet-anchor:focus-visible .universe-planet-disc {
+  transform: scale(1.18);
+}
+
+.universe-star-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 26%;
+  width: 26%;
+  transform: translate(-50%, -50%);
+}
+
+.universe-star-anchor-button {
+  outline: none;
+}
+
+.universe-star-anchor-button:focus-visible {
+  outline: 2px solid #3291ff;
+  outline-offset: 6px;
+}
+
+.universe-star-disc {
+  animation: universe-star-pulse 5.5s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+
+.universe-star-anchor-button:hover .universe-star-disc,
+.universe-star-anchor-button:focus-visible .universe-star-disc {
+  transform: scale(1.04);
+}
+
+.universe-ring {
+  cursor: pointer;
+  transition:
+    fill-opacity 0.2s ease,
+    stroke 0.2s ease;
+}
+
+.universe-ring:hover {
+  fill-opacity: 1;
+}
+
+.universe-ring:focus-visible {
+  outline: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .universe-orbit-spin {
+    animation: none;
+    transform: rotate(var(--phase, 0deg));
+  }
+
+  .universe-star-disc,
+  .universe-planet-disc {
+    animation: none;
+    transition: none;
+  }
+}
+
+.universe-accent-text {
+  color: var(--accent-ink, #3291ff);
+}
+
+[data-theme="light"] .universe-accent-text {
+  color: color-mix(in srgb, var(--accent-ink, #3291ff) 62%, #000);
+}

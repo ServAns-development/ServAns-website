@@ -3,7 +3,11 @@ import { ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
 import { Logo } from "@/components/logo";
 
-export async function PublicRoadmapHeader() {
+export async function PublicRoadmapHeader({
+  active = "roadmap",
+}: {
+  active?: "roadmap" | "universe";
+}) {
   const user = await getCurrentUser();
 
   return (
@@ -15,7 +19,7 @@ export async function PublicRoadmapHeader() {
             <Link href="/#features" className="transition-colors hover:text-fg">
               Features
             </Link>
-            <Link href="/#how-it-works" className="transition-colors hover:text-fg">
+            <Link href="/#how-it-works" className="hidden transition-colors hover:text-fg lg:inline">
               How it works
             </Link>
             <Link href="/#pricing" className="transition-colors hover:text-fg">
@@ -24,8 +28,19 @@ export async function PublicRoadmapHeader() {
             <Link href="/apply" className="transition-colors hover:text-fg">
               Apply
             </Link>
-            <Link href="/roadmap" className="text-fg" aria-current="page">
+            <Link
+              href="/roadmap"
+              className={active === "roadmap" ? "text-fg" : "transition-colors hover:text-fg"}
+              aria-current={active === "roadmap" ? "page" : undefined}
+            >
               Roadmap
+            </Link>
+            <Link
+              href="/roadmap/universe"
+              className={active === "universe" ? "text-fg" : "transition-colors hover:text-fg"}
+              aria-current={active === "universe" ? "page" : undefined}
+            >
+              Universe
             </Link>
           </nav>
         </div>

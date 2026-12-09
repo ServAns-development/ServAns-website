@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
-import { CalendarClock, CheckCircle2, CircleDot, Layers, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CalendarClock,
+  CheckCircle2,
+  CircleDot,
+  GitCommitHorizontal,
+  Layers,
+  Orbit,
+  RefreshCw,
+} from "lucide-react";
 import { readPublicRoadmap } from "@/lib/roadmap-store";
+import { UNIVERSE_TOTALS } from "@/lib/roadmap-universe";
 import { Copyright } from "@/components/copyright";
 import { PublicRoadmapHeader } from "@/components/roadmap/public-header";
 import { RoadmapBrowser } from "@/components/roadmap/roadmap-browser";
@@ -134,6 +145,37 @@ export default async function RoadmapPage() {
         </section>
 
         <div className="container-page space-y-8 py-8 sm:py-10">
+          <Link
+            href="/roadmap/universe"
+            className="card card-hover group flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/10 bg-ink-850 text-accent">
+              <Orbit className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[10px] font-medium uppercase tracking-wider text-ink-500">
+                Interactive
+              </span>
+              <span className="mt-0.5 block text-sm font-medium text-fg">
+                Repository universe
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-ink-400">
+                See the five ServAns repositories as a solar system. Open a body and read its
+                Core, Mantle and Crust commits from the real Git history.
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="badge">
+                <GitCommitHorizontal className="h-3 w-3" />
+                {UNIVERSE_TOTALS.commits} commits
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-fg">
+                Explore
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </span>
+          </Link>
+
           <RoadmapBrowser entries={roadmap.entries} />
           <RoadmapChangelog history={roadmap.history.slice(0, 12)} />
           <Copyright className="border-t border-line/[0.07] pt-5" />

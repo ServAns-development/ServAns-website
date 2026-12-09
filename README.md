@@ -275,6 +275,27 @@ the public page or API. Changelog events are written automatically when an entry
 created, updated, completed, published, hidden or deleted; they are never seeded or
 hand-written.
 
+### Repository universe
+
+`/roadmap/universe` is an interactive map of the five ServAns-development repositories.
+`ServAns-website` is the central star; `ServAns`, `ServAns-discord-bot`, `assets` and
+`.github` orbit around it. Selecting a body opens a Core → Mantle → Crust cross-section:
+the core holds foundations, the mantle holds the large features, and the crust holds
+polish and hotfixes. Every ring lists its real commits with the hash, author, date and
+message, linking to the commit on GitHub.
+
+The view is static: no GitHub API calls happen at runtime. The data in
+`src/lib/roadmap-universe.ts` is generated from `scripts/servans-commits.csv` (the
+real commit history of all five repositories) and the layer grouping in
+`scripts/build-roadmap-universe.mjs`.
+
+```bash
+npm run universe:build
+```
+
+The build fails if a commit is missing from the mapping, appears twice, or no longer
+exists in the repository data, so the universe cannot drift from the real history.
+
 ## API
 
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`
