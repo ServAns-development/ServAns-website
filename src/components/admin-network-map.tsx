@@ -1,86 +1,66 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { GeoMap } from "./geo-map";
 
-export type AdminMapCountry = { code: string; name: string; players: number };
-export type AdminMapServer = {
-  id: string;
-  name: string;
-  online: boolean;
-  countries: AdminMapCountry[];
-};
+export type AdminMapCountry = { code: string; name: string; servers: number };
 
 /**
- * World map for the admin network page. Shows every server's origins combined,
- * or one server at a time when picked in the selector.
+ * World map for the admin network page. It shows where the servers themselves
+ * are hosted, not where their players connect from.
  */
 export function AdminNetworkMap({
-  aggregate,
-  servers,
+  countries,
   accent,
-  totalPlayers,
+  totalServers,
+  unlocated,
 }: {
-  aggregate: AdminMapCountry[];
-  servers: AdminMapServer[];
+  countries: AdminMapCountry[];
   accent: string;
-  totalPlayers: number;
+  totalServers: number;
+  unlocated: number;
 }) {
-  const [selected, setSelected] = useState("all");
-  const server = servers.find((entry) => entry.id === selected) ?? null;
-
-  const countries = useMemo(() => {
-    const source = server ? server.countries : aggregate;
-    return source.map((country) => ({
-      code: country.code,
-      name: country.name,
-      count: country.players,
-      players: [] as string[],
-    }));
-  }, [aggregate, server]);
-
-  const total = server
-    ? server.countries.reduce((sum, country) => sum + country.players, 0)
-    : totalPlayers;
-
-  const withData = servers.filter((entry) => entry.countries.length > 0).length;
+  const mapped = useMemo(
+    () =>
+      countries.map((country) => ({
+        code: country.code,
+        name: country.name,
+        count: country.servers,
+        players: [] as string[],
+      })),
+    [countries],
+  );
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] text-ink-500">
-          {server
-            ? `${server.name} · ${server.countries.length} countr${server.countries.length === 1 ? "y" : "ies"}`
-            : `All ${servers.length} servers combined${withData < servers.length ? ` · ${withData} store addresses` : ""}`}
+          {countries.length === 0
+            ? `No server locations resolved yet${totalServers > 0 ? ` · ${totalServers} server${totalServers === 1 ? "" : "s"} tracked` : ""}`
+            : `${countries.length} countr${countries.length === 1 ? "y" : "ies"} with servers${
+                unlocated > 0
+                  ? ` · ${unlocated} server${unlocated === 1 ? "" : "s"} not located`
+                  : ""
+              }`}
         </p>
-        <label className="flex items-center gap-2 text-[11px] text-ink-400">
-          <span className="hidden sm:inline">Show</span>
-          <select
-            className="input h-8 w-full max-w-[220px] py-0 text-xs"
-            value={selected}
-            onChange={(event) => setSelected(event.target.value)}
-          >
-            <option value="all">All servers</option>
-            {servers.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.online ? "● " : ""}
-                {entry.name}
-                {entry.countries.length === 0 ? " (no IP data)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p className="text-[11px] text-ink-500">
+          Hover a country · scroll to zoom · drag to pan
+        </p>
       </div>
 
       <div className="rounded-lg border border-line/[0.06] bg-canvas/60 p-1 sm:p-2">
-        <GeoMap countries={countries} accent={accent} total={total} />
+        <GeoMap
+          countries={mapped}
+          accent={accent}
+          total={totalServers}
+          entity="server"
+        />
       </div>
 
       {countries.length === 0 && (
         <p className="mt-3 rounded-md border border-line/[0.06] bg-overlay/[0.02] px-3 py-2 text-[11px] leading-5 text-ink-400">
-          {server
-            ? "This server has no stored player addresses. Origins appear when its owner enables Store player IPs."
-            : "No stored player addresses yet. Turn on Store player IPs on a server, then players show up here."}
+          A server is located from the address it uploads samples from. Locations appear after the
+          server sends its next sample; newer servers may need one refresh for the country lookup.
         </p>
       )}
     </div>

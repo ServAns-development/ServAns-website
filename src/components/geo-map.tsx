@@ -53,10 +53,13 @@ export function GeoMap({
   countries,
   accent,
   total,
+  entity = "player",
 }: {
   countries: GeoMapCountry[];
   accent: string;
   total: number;
+  /** What the counts represent, so labels and tooltips read naturally. */
+  entity?: "player" | "server";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -78,6 +81,8 @@ export function GeoMap({
   );
   const max = Math.max(1, ...countries.map((country) => country.count));
   const zoomed = view.w < BASE.w - 0.001;
+  const singular = entity === "server" ? "server" : "player";
+  const plural = entity === "server" ? "servers" : "players";
 
   // Zoom around the pointer. Registered natively so preventDefault works and
   // the page does not scroll while the map is under the cursor.
@@ -184,7 +189,7 @@ export function GeoMap({
         ref={svgRef}
         viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
         role="img"
-        aria-label="World map of player locations"
+        aria-label={`World map of ${singular} locations`}
         className={`h-auto w-full select-none ${dragging ? "cursor-grabbing" : zoomed ? "cursor-grab" : "cursor-default"}`}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
@@ -217,7 +222,7 @@ export function GeoMap({
               onMouseLeave={() => setHover(null)}
             >
               <title>{`${location.name}${
-                country ? ` — ${country.count} player${country.count === 1 ? "" : "s"}` : ""
+                country ? ` — ${country.count} ${country.count === 1 ? singular : plural}` : ""
               }`}</title>
             </path>
           );
@@ -265,7 +270,7 @@ export function GeoMap({
           {hover.count > 0 ? (
             <>
               <p className="mt-1 text-[11px] text-ink-400">
-                {hover.count} player{hover.count === 1 ? "" : "s"}
+                {hover.count} {hover.count === 1 ? singular : plural}
                 {total > 0 ? ` · ${Math.round((hover.count / total) * 100)}%` : ""}
               </p>
               {hover.players.length > 0 && (
@@ -276,7 +281,9 @@ export function GeoMap({
               )}
             </>
           ) : (
-            <p className="mt-1 text-[11px] text-ink-500">No players tracked here.</p>
+            <p className="mt-1 text-[11px] text-ink-500">
+              No {plural} tracked here.
+            </p>
           )}
         </div>
       )}

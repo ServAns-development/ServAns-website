@@ -34,6 +34,8 @@ export type ServerRecord = {
   key_prefix: string;
   created_at: number;
   last_seen_at: number | null;
+  /** Public address the plugin last uploaded from, used to locate the host. */
+  host_ip: string | null;
   software: string | null;
   version: string | null;
   max_players: number | null;
@@ -110,6 +112,7 @@ function toServer(doc: Record<string, unknown> | null | undefined): ServerRecord
   const { _id: _ignored, ...rest } = doc;
   return {
     ...(rest as unknown as ServerRecord),
+    host_ip: typeof rest.host_ip === "string" && rest.host_ip ? rest.host_ip : null,
     shares: normalizeServerShares(rest.shares),
     settings: normalizeServerSettings(rest.settings, DEFAULT_SERVER_SETTINGS),
   };
@@ -214,6 +217,7 @@ export async function createServer(
     key_prefix: keyDisplayPrefix(key),
     created_at: Date.now(),
     last_seen_at: null,
+    host_ip: null,
     software: null,
     version: null,
     max_players: null,
@@ -508,7 +512,11 @@ export type IngestPayload = {
   online: OnlinePlayerRecord[];
 };
 
-export async function recordIngest(server: ServerRecord, payload: IngestPayload): Promise<void> {
+export async function recordIngest(
+  server: ServerRecord,
+  payload: IngestPayload,
+  hostIp: string | null = null,
+): Promise<void> {
   const db = await getDb();
   const now = payload.timestamp;
   const retentionDays = server.settings.retention.rawDays;
@@ -530,6 +538,11 @@ export async function recordIngest(server: ServerRecord, payload: IngestPayload)
     last_cpu: payload.cpu,
     last_uptime: payload.uptime,
   };
+  // The upload address tells us where the server itself is hosted. Store it so
+  // the admin network map can resolve server locations, not player origins.
+  if (hostIp) {
+    serverUpdate.host_ip = hostIp;
+  }
   // A plugin that predates disk metrics sends zeroes; keep the last real value.
   if (payload.diskTotal > 0) {
     serverUpdate.last_disk_used = payload.diskUsed;

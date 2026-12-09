@@ -99,6 +99,11 @@ export default function PrivacyPage() {
           new-versus-returning, retention, playtime and profile statistics and works whether or not IP storage
           is enabled.
         </li>
+        <li>
+          <strong>Server upload address</strong>: the public address the plugin connects from, stored on the
+          server record so staff can see which country hosts the server. This is the hosting machine&apos;s
+          address, not a player&apos;s, and it is visible only in the admin network overview.
+        </li>
       </ul>
       <p>
         Player IPs are <strong>off by default</strong>. When a server owner enables IP storage, the plugin
@@ -165,8 +170,9 @@ export default function PrivacyPage() {
           <strong>Vercel</strong> — hosting and serverless functions. The current deployment is served by
           Vercel, so Vercel processes every request to the site. Like most hosts, Vercel keeps standard
           operational logs (which may include IP addresses, request paths, timestamps and user agents) for
-          security and abuse prevention. The application itself does not write IP addresses to its database,
-          and those provider log copies are managed by Vercel, not by the application.
+          security and abuse prevention. The application itself does not write visitor IP addresses to its
+          database; the only address it stores automatically is the server upload address described above.
+          Those provider log copies are managed by Vercel, not by the application.
         </li>
         <li>
           <strong>MongoDB</strong> — database hosting. Accounts, servers, settings, samples, world snapshots,

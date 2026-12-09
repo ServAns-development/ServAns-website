@@ -65,11 +65,11 @@ On first start the required collections and indexes are created automatically. T
   revenue, fees, refunds, available/pending balance, recent payments, payouts and Premium conversion.
   Regular staff do not see the link and are redirected away from the page. Set `STRIPE_SECRET_KEY`
   to load live Stripe data; without it the page still shows Premium counts from MongoDB.
-- Staff can open `/admin/network` for a cross-server view of player origins: a zoomable world map
-  (all servers combined or one at a time), resolved countries and regions, unique IPs with
-  player/server counts, live online countries, and per-server breakdowns
-  (owner, plan, software, tracked players, top region). It only covers servers whose owners enabled
-  IP storage, and raw addresses are admin-only.
+- Staff can open `/admin/network` for a cross-server view of where the servers themselves are
+  hosted: a zoomable world map of server counts by country, online server totals, a country
+  leaderboard and a per-server hosting breakdown (owner, plan, software, players, last report).
+  The location comes from the public address each server uploads from, is resolved by country
+  through `api.country.is`, and does not use player IPs.
 - Staff can publish one site-wide announcement from `/admin/announcements`
   (danger/info/good, landing/dashboard/both).
   It is dismissible per browser and reappears occasionally until replaced.
