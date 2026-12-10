@@ -362,8 +362,8 @@ export default async function HomePage() {
               <Link href="/roadmap" className="hover:text-fg">
                 Roadmap
               </Link>
-              <Link href="/roadmap/universe" className="hover:text-fg">
-                Universe
+              <Link href="/roadmap/features" className="hover:text-fg">
+                Feature roadmap
               </Link>
               <Link href="/login" className="hover:text-fg">
                 Sign in

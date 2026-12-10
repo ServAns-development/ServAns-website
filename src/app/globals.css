@@ -343,15 +343,16 @@ a {
   position: absolute;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.09);
+  pointer-events: none;
 }
 
 .universe-orbit-spin {
   position: absolute;
   inset: 0;
   animation: universe-spin var(--period, 60s) linear infinite;
+  pointer-events: none;
 }
 
-.universe-stage:hover .universe-orbit-spin,
 .universe-stage:focus-within .universe-orbit-spin {
   animation-play-state: paused;
 }
@@ -367,6 +368,7 @@ a {
   transform: translate(-50%, -50%);
   border-radius: 9999px;
   outline: none;
+  pointer-events: auto;
 }
 
 .universe-planet-anchor:focus-visible {

@@ -141,7 +141,7 @@ export function UniverseSystem({
           </div>
 
           <p className="mt-3 text-center text-[10px] uppercase tracking-[0.18em] text-ink-500">
-            Select a body to open its cross-section · orbits pause on hover
+            Select a body to open its cross-section · 5 repositories orbiting the star
           </p>
         </div>
 

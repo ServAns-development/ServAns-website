@@ -6,7 +6,7 @@ import { Logo } from "@/components/logo";
 export async function PublicRoadmapHeader({
   active = "roadmap",
 }: {
-  active?: "roadmap" | "universe";
+  active?: "roadmap" | "features";
 }) {
   const user = await getCurrentUser();
 
@@ -36,11 +36,13 @@ export async function PublicRoadmapHeader({
               Roadmap
             </Link>
             <Link
-              href="/roadmap/universe"
-              className={active === "universe" ? "text-fg" : "transition-colors hover:text-fg"}
-              aria-current={active === "universe" ? "page" : undefined}
+              href="/roadmap/features"
+              className={`hidden lg:inline ${
+                active === "features" ? "text-fg" : "transition-colors hover:text-fg"
+              }`}
+              aria-current={active === "features" ? "page" : undefined}
             >
-              Universe
+              Feature roadmap
             </Link>
           </nav>
         </div>

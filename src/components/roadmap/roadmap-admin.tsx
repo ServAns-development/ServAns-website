@@ -202,7 +202,7 @@ export function RoadmapAdmin({ initialEntries }: { initialEntries: RoadmapEntry[
             <Database className="h-3 w-3" />
             MongoDB
           </span>
-          <Link href="/roadmap" target="_blank" rel="noreferrer" className="btn-secondary">
+          <Link href="/roadmap/features" target="_blank" rel="noreferrer" className="btn-secondary">
             <Eye className="h-4 w-4" />
             View public roadmap
           </Link>
