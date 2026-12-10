@@ -35,6 +35,16 @@ export type AlertSettings = {
   /** Disk usage in GB above which a storage alert fires. 0 disables it. */
   storageLimitGb: number;
   restartAlerts: boolean;
+  /** Heap growth in MB per hour that counts as a leak trend. 0 disables it. */
+  memoryTrendMbPerHour: number;
+  /** Alert when disk growth projects a full disk within this many days. 0 disables it. */
+  diskForecastDays: number;
+  /** Average CPU percentage that counts as sustained high load. 0 disables it. */
+  cpuHighPercent: number;
+  /** Window in minutes over which the CPU average is measured. */
+  cpuSustainedMinutes: number;
+  /** Player-count deviation from the usual count for this hour, in percent. 0 disables it. */
+  playerAnomalyPercent: number;
 };
 
 export type ThemeSettings = {
@@ -82,6 +92,11 @@ export const DEFAULT_SERVER_SETTINGS: ServerSettings = {
     offlineMinutes: 5,
     storageLimitGb: 0,
     restartAlerts: true,
+    memoryTrendMbPerHour: 128,
+    diskForecastDays: 7,
+    cpuHighPercent: 90,
+    cpuSustainedMinutes: 15,
+    playerAnomalyPercent: 60,
   },
   theme: {
     title: "ServAns",
@@ -142,6 +157,31 @@ export function normalizeServerSettings(
       offlineMinutes: integer(alerts.offlineMinutes, base.alerts.offlineMinutes, 1, 1440),
       storageLimitGb: integer(alerts.storageLimitGb, base.alerts.storageLimitGb, 0, 1_000_000),
       restartAlerts: boolean(alerts.restartAlerts, base.alerts.restartAlerts),
+      memoryTrendMbPerHour: integer(
+        alerts.memoryTrendMbPerHour,
+        base.alerts.memoryTrendMbPerHour,
+        0,
+        100_000,
+      ),
+      diskForecastDays: integer(
+        alerts.diskForecastDays,
+        base.alerts.diskForecastDays,
+        0,
+        365,
+      ),
+      cpuHighPercent: integer(alerts.cpuHighPercent, base.alerts.cpuHighPercent, 0, 100),
+      cpuSustainedMinutes: integer(
+        alerts.cpuSustainedMinutes,
+        base.alerts.cpuSustainedMinutes,
+        5,
+        1440,
+      ),
+      playerAnomalyPercent: integer(
+        alerts.playerAnomalyPercent,
+        base.alerts.playerAnomalyPercent,
+        0,
+        1000,
+      ),
     },
     theme: {
       title: text(theme.title, base.theme.title, 60) || base.theme.title || "ServAns",

@@ -244,7 +244,7 @@ export function ServerSettingsForm({
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle
             label="Alerts"
-            hint="Show TPS, offline, restart and storage warnings on the overview."
+            hint="Show TPS, offline, restart, storage, trend, CPU and player warnings on the overview."
             checked={settings.alerts.enabled}
             onChange={(checked) =>
               patch((current) => ({
@@ -299,6 +299,68 @@ export function ServerSettingsForm({
               patch((current) => ({
                 ...current,
                 alerts: { ...current.alerts, storageLimitGb: value },
+              }))
+            }
+          />
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <NumberField
+            label="Memory growth (MB/hour, 0 = off)"
+            value={settings.alerts.memoryTrendMbPerHour}
+            min={0}
+            max={100000}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, memoryTrendMbPerHour: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Disk-full horizon (days, 0 = off)"
+            value={settings.alerts.diskForecastDays}
+            min={0}
+            max={365}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, diskForecastDays: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Sustained CPU (%, 0 = off)"
+            value={settings.alerts.cpuHighPercent}
+            min={0}
+            max={100}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, cpuHighPercent: value },
+              }))
+            }
+          />
+          <NumberField
+            label="CPU window (minutes)"
+            value={settings.alerts.cpuSustainedMinutes}
+            min={5}
+            max={1440}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, cpuSustainedMinutes: value },
+              }))
+            }
+          />
+          <NumberField
+            label="Player anomaly (%, 0 = off)"
+            value={settings.alerts.playerAnomalyPercent}
+            min={0}
+            max={1000}
+            onChange={(value) =>
+              patch((current) => ({
+                ...current,
+                alerts: { ...current.alerts, playerAnomalyPercent: value },
               }))
             }
           />

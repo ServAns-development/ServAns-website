@@ -138,9 +138,10 @@ on its next settings refresh (within five minutes). Available settings:
   sends the current address of each online player; anyone with access to the Players or Geolocations
   tab can see them, the last address per player is kept for the country map and alt-account grouping,
   and player first/last seen plus daily presence is stored for growth, retention and profile charts.
-- **Alerts & storage** — thresholds for low TPS, offline detection, restart notices and a disk limit,
-  plus an optional Discord webhook (Premium-only). Alerts appear on the overview and are delivered on
-  state changes. The plugin also reports disk used and total, which is charted in History.
+- **Alerts & storage** — thresholds for low TPS, offline detection, restart notices, a disk limit,
+  memory-leak trends, disk-full forecasts, sustained CPU and player-count anomalies, plus an optional
+  Discord webhook (Premium-only). Alerts appear on the overview and are delivered on state changes.
+  The plugin also reports disk used and total, which is charted in History.
 - **Theme** — title, accent color and logo URL. The settings page previews changes live, and the
   saved theme brands the server's dashboard pages and is delivered to the plugin.
 

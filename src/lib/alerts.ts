@@ -1,7 +1,14 @@
 import { getDb } from "./db";
 import type { IngestPayload, ServerRecord } from "./servers";
 
-export type AlertKind = "tps" | "storage" | "offline";
+export type AlertKind =
+  | "tps"
+  | "storage"
+  | "offline"
+  | "memory"
+  | "disk"
+  | "cpu"
+  | "players";
 
 export type AlertEvent = {
   kind: AlertKind | "restart" | "offline-recovered";
@@ -15,6 +22,11 @@ type DiscordPayload = {
 };
 
 const GB = 1024 * 1024 * 1024;
+const MB = 1024 * 1024;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+
+type Db = Awaited<ReturnType<typeof getDb>>;
 
 /** Records state transitions and pushes them to the server's Discord webhook. */
 export async function processSampleAlerts(
@@ -88,6 +100,50 @@ export async function processSampleAlerts(
     }
   }
 
+  if (settings.memoryTrendMbPerHour > 0) {
+    const memoryEvent = await memoryTrendAlert(
+      db,
+      server.id,
+      payload,
+      settings.memoryTrendMbPerHour,
+    );
+    if (memoryEvent) {
+      events.push(memoryEvent);
+    }
+  }
+
+  if (settings.diskForecastDays > 0 && payload.diskTotal > 0) {
+    const diskEvent = await diskForecastAlert(db, server.id, payload, settings.diskForecastDays);
+    if (diskEvent) {
+      events.push(diskEvent);
+    }
+  }
+
+  if (settings.cpuHighPercent > 0) {
+    const cpuEvent = await cpuHighAlert(
+      db,
+      server.id,
+      payload,
+      settings.cpuHighPercent,
+      settings.cpuSustainedMinutes,
+    );
+    if (cpuEvent) {
+      events.push(cpuEvent);
+    }
+  }
+
+  if (settings.playerAnomalyPercent > 0) {
+    const playerEvent = await playerAnomalyAlert(
+      db,
+      server.id,
+      payload,
+      settings.playerAnomalyPercent,
+    );
+    if (playerEvent) {
+      events.push(playerEvent);
+    }
+  }
+
   if (events.length > 0 && settings.discordWebhook) {
     const webhook = (await ownerHasWebhookAccess(server.user_id))
       ? settings.discordWebhook
@@ -120,8 +176,257 @@ async function ownerHasWebhookAccess(ownerId: string): Promise<boolean> {
   return until === 0 || until > Date.now();
 }
 
+const MEMORY_WINDOW_MS = 6 * HOUR;
+const MEMORY_MIN_SPAN_MS = 2 * HOUR;
+const MEMORY_MIN_SAMPLES = 20;
+
+/** Flags a steady heap climb over the last six hours, after the JVM has warmed up. */
+async function memoryTrendAlert(
+  db: Db,
+  serverId: string,
+  payload: IngestPayload,
+  thresholdMbPerHour: number,
+): Promise<AlertEvent | null> {
+  // A server that just restarted naturally ramps its heap; wait a full window.
+  if (payload.uptime > 0 && payload.uptime < MEMORY_WINDOW_MS) {
+    return null;
+  }
+  const rows = await db
+    .collection("samples")
+    .find(
+      { server_id: serverId, ts: { $gte: payload.timestamp - MEMORY_WINDOW_MS } },
+      { projection: { _id: 0, ts: 1, ram_used: 1 } },
+    )
+    .sort({ ts: 1 })
+    .toArray();
+  const points = rows
+    .map((row) => ({ ts: Number(row.ts), value: Number(row.ram_used) }))
+    .filter(
+      (point) =>
+        Number.isFinite(point.ts) && Number.isFinite(point.value) && point.value > 0,
+    );
+  if (points.length < MEMORY_MIN_SAMPLES) {
+    return null;
+  }
+  const first = points[0];
+  const last = points[points.length - 1];
+  const span = last.ts - first.ts;
+  if (span < MEMORY_MIN_SPAN_MS) {
+    return null;
+  }
+  const slope = linearSlope(points.map((point) => ({ x: point.ts, y: point.value })));
+  const mbPerHour = (slope / MB) * HOUR;
+  const leak = mbPerHour >= thresholdMbPerHour && last.value > first.value;
+  const direction = `${mbPerHour >= 0 ? "+" : ""}${mbPerHour.toFixed(1)}`;
+  return transition(db, serverId, "memory", leak, {
+    title: leak ? "Memory trending up" : "Memory trend normal",
+    detail: leak
+      ? `Heap grew about ${mbPerHour.toFixed(1)} MB/h over ${formatDuration(span)} (${formatMb(first.value)} → ${formatMb(last.value)}) · threshold ${thresholdMbPerHour} MB/h.`
+      : `Heap changed ${direction} MB/h over ${formatDuration(span)} · threshold ${thresholdMbPerHour} MB/h.`,
+  });
+}
+
+const DISK_WINDOW_MS = 24 * HOUR;
+const DISK_MIN_SPAN_MS = 4 * HOUR;
+const DISK_MIN_SAMPLES = 12;
+
+/** Projects disk growth over the last day and warns when it will fill soon. */
+async function diskForecastAlert(
+  db: Db,
+  serverId: string,
+  payload: IngestPayload,
+  horizonDays: number,
+): Promise<AlertEvent | null> {
+  if (payload.diskTotal <= 0) {
+    return null;
+  }
+  const rows = await db
+    .collection("samples")
+    .find(
+      { server_id: serverId, ts: { $gte: payload.timestamp - DISK_WINDOW_MS } },
+      { projection: { _id: 0, ts: 1, disk_used: 1, disk_total: 1 } },
+    )
+    .sort({ ts: 1 })
+    .toArray();
+  const points = rows
+    .map((row) => ({
+      ts: Number(row.ts),
+      value: Number(row.disk_used),
+      total: Number(row.disk_total),
+    }))
+    .filter(
+      (point) =>
+        Number.isFinite(point.ts) &&
+        Number.isFinite(point.value) &&
+        Number.isFinite(point.total) &&
+        point.value > 0 &&
+        point.total > 0,
+    );
+  if (points.length < DISK_MIN_SAMPLES) {
+    return null;
+  }
+  const span = points[points.length - 1].ts - points[0].ts;
+  if (span < DISK_MIN_SPAN_MS) {
+    return null;
+  }
+  const slope = linearSlope(points.map((point) => ({ x: point.ts, y: point.value })));
+  if (slope <= 0) {
+    return transition(db, serverId, "disk", false, {
+      title: "Disk capacity comfortable",
+      detail: `No upward disk trend over the last ${formatDuration(span)}.`,
+    });
+  }
+  const remaining = Math.max(0, payload.diskTotal - payload.diskUsed);
+  const days = remaining / (slope * DAY);
+  const growthMbPerDay = (slope * DAY) / MB;
+  const soon = days <= horizonDays;
+  return transition(db, serverId, "disk", soon, {
+    title: soon ? "Disk fill forecast" : "Disk capacity comfortable",
+    detail: `${formatGb(payload.diskUsed)} of ${formatGb(payload.diskTotal)} used · growing ${growthMbPerDay.toFixed(0)} MB/day · projected full in ${formatDays(days)}${soon ? ` (alert within ${horizonDays} days)` : ""}.`,
+  });
+}
+
+const CPU_MIN_SAMPLES = 3;
+
+/** Averages CPU over the configured window so one hot sample is not enough. */
+async function cpuHighAlert(
+  db: Db,
+  serverId: string,
+  payload: IngestPayload,
+  threshold: number,
+  windowMinutes: number,
+): Promise<AlertEvent | null> {
+  const windowMs = windowMinutes * 60_000;
+  const rows = await db
+    .collection("samples")
+    .find(
+      { server_id: serverId, ts: { $gte: payload.timestamp - windowMs } },
+      { projection: { _id: 0, ts: 1, cpu: 1 } },
+    )
+    .sort({ ts: 1 })
+    .toArray();
+  const points = rows
+    .map((row) => ({ ts: Number(row.ts), value: Number(row.cpu) }))
+    .filter(
+      (point) =>
+        Number.isFinite(point.ts) && Number.isFinite(point.value) && point.value >= 0,
+    );
+  if (points.length < CPU_MIN_SAMPLES) {
+    return null;
+  }
+  const span = points[points.length - 1].ts - points[0].ts;
+  // Require at least half of the window so a fresh server or a single spike
+  // cannot masquerade as sustained load.
+  if (span < Math.min(windowMs * 0.5, windowMs - 60_000)) {
+    return null;
+  }
+  const average = points.reduce((total, point) => total + point.value, 0) / points.length;
+  const high = average >= threshold;
+  return transition(db, serverId, "cpu", high, {
+    title: high ? "CPU sustained high" : "CPU within limits",
+    detail: `Average ${average.toFixed(0)}% CPU over ${formatDuration(span)} · threshold ${threshold}% for ${windowMinutes} min.`,
+  });
+}
+
+const PLAYER_BASELINE_MS = 7 * DAY;
+const PLAYER_RECENT_MS = 30 * 60_000;
+const PLAYER_MIN_BASELINE = 3;
+const PLAYER_MIN_SAMPLES = 3;
+
+/** Compares the last half hour with the usual count for the same hour of day. */
+async function playerAnomalyAlert(
+  db: Db,
+  serverId: string,
+  payload: IngestPayload,
+  thresholdPercent: number,
+): Promise<AlertEvent | null> {
+  const hour = new Date(payload.timestamp).getUTCHours();
+  const [baselineRows, recentRows] = await Promise.all([
+    db
+      .collection("samples")
+      .aggregate([
+        {
+          $match: {
+            server_id: serverId,
+            ts: {
+              $gte: payload.timestamp - PLAYER_BASELINE_MS,
+              $lt: payload.timestamp - PLAYER_RECENT_MS,
+            },
+          },
+        },
+        { $match: { $expr: { $eq: [{ $hour: { $toDate: "$ts" } }, hour] } } },
+        { $group: { _id: null, avg: { $avg: "$players" }, count: { $sum: 1 } } },
+      ])
+      .toArray(),
+    db
+      .collection("samples")
+      .aggregate([
+        {
+          $match: {
+            server_id: serverId,
+            ts: { $gte: payload.timestamp - PLAYER_RECENT_MS },
+          },
+        },
+        { $group: { _id: null, avg: { $avg: "$players" }, count: { $sum: 1 } } },
+      ])
+      .toArray(),
+  ]);
+  const baselineAverage = Number(baselineRows[0]?.avg);
+  const baselineCount = Number(baselineRows[0]?.count) || 0;
+  const recentAverage = Number(recentRows[0]?.avg);
+  const recentCount = Number(recentRows[0]?.count) || 0;
+  if (
+    !Number.isFinite(baselineAverage) ||
+    baselineAverage < PLAYER_MIN_BASELINE ||
+    baselineCount < 5 ||
+    !Number.isFinite(recentAverage) ||
+    recentCount < PLAYER_MIN_SAMPLES
+  ) {
+    return null;
+  }
+  const deviation = ((recentAverage - baselineAverage) / baselineAverage) * 100;
+  const anomaly = Math.abs(deviation) >= thresholdPercent;
+  const direction = deviation >= 0 ? "spike" : "drop";
+  const signed = `${deviation >= 0 ? "+" : ""}${deviation.toFixed(0)}%`;
+  return transition(db, serverId, "players", anomaly, {
+    title: anomaly ? `Player count ${direction}` : "Player count normal",
+    detail: anomaly
+      ? `${recentAverage.toFixed(1)} players now vs ${baselineAverage.toFixed(1)} typical for this hour (${signed}) · threshold ±${thresholdPercent}%.`
+      : `${recentAverage.toFixed(1)} players now vs ${baselineAverage.toFixed(1)} typical for this hour (${signed}).`,
+  });
+}
+
+/** Least-squares slope of y over x. Returns 0 when x does not vary. */
+function linearSlope(points: { x: number; y: number }[]): number {
+  const count = points.length;
+  if (count < 2) {
+    return 0;
+  }
+  let sumX = 0;
+  let sumY = 0;
+  for (const point of points) {
+    sumX += point.x;
+    sumY += point.y;
+  }
+  const meanX = sumX / count;
+  const meanY = sumY / count;
+  // Center the values: timestamps are huge, and the raw sums would lose
+  // precision before the slope is computed.
+  let numerator = 0;
+  let denominator = 0;
+  for (const point of points) {
+    const dx = point.x - meanX;
+    numerator += dx * (point.y - meanY);
+    denominator += dx * dx;
+  }
+  if (denominator === 0) {
+    return 0;
+  }
+  return numerator / denominator;
+}
+
 async function transition(
-  db: Awaited<ReturnType<typeof getDb>>,
+  db: Db,
   serverId: string,
   kind: AlertKind,
   active: boolean,
@@ -204,30 +509,41 @@ export async function getServerAlertView(server: ServerRecord): Promise<ServerAl
   const now = Date.now();
   const since = now - 24 * 60 * 60 * 1000;
 
-  const [samples, restartCount, lastRestart, tpsAlert, storageAlert, webhookAccess] =
-    await Promise.all([
-      db
-        .collection("samples")
-        .find(
-          { server_id: server.id, ts: { $gte: since } },
-          { projection: { _id: 0, tps1: 1 } },
-        )
-        .toArray(),
-      db.collection("server_events").countDocuments({
-        server_id: server.id,
-        type: "restart",
-        at: { $gte: now - 7 * 24 * 60 * 60 * 1000 },
-      }),
-      db
-        .collection("server_events")
-        .findOne(
-          { server_id: server.id, type: "restart" },
-          { sort: { at: -1 }, projection: { _id: 0, at: 1 } },
-        ),
-      db.collection("server_alerts").findOne({ server_id: server.id, kind: "tps" }),
-      db.collection("server_alerts").findOne({ server_id: server.id, kind: "storage" }),
-      ownerHasWebhookAccess(server.user_id),
-    ]);
+  const [samples, restartCount, lastRestart, alertRows, webhookAccess] = await Promise.all([
+    db
+      .collection("samples")
+      .find(
+        { server_id: server.id, ts: { $gte: since } },
+        { projection: { _id: 0, tps1: 1 } },
+      )
+      .toArray(),
+    db.collection("server_events").countDocuments({
+      server_id: server.id,
+      type: "restart",
+      at: { $gte: now - 7 * 24 * 60 * 60 * 1000 },
+    }),
+    db
+      .collection("server_events")
+      .findOne(
+        { server_id: server.id, type: "restart" },
+        { sort: { at: -1 }, projection: { _id: 0, at: 1 } },
+      ),
+    db.collection("server_alerts").find({ server_id: server.id }).toArray(),
+    ownerHasWebhookAccess(server.user_id),
+  ]);
+
+  const alertStates = new Map(alertRows.map((row) => [String(row.kind), row]));
+  const tpsAlert = alertStates.get("tps");
+  const storageAlert = alertStates.get("storage");
+  const kindActive = (kind: AlertKind) => Boolean(alertStates.get(kind)?.active);
+  const kindTitle = (kind: AlertKind, fallback: string) => {
+    const title = alertStates.get(kind)?.title;
+    return kindActive(kind) && title ? String(title) : fallback;
+  };
+  const kindDetail = (kind: AlertKind, fallback: string) => {
+    const detail = alertStates.get(kind)?.detail;
+    return detail ? String(detail) : fallback;
+  };
 
   const tpsValues = samples
     .map((row) => Number(row.tps1))
@@ -279,6 +595,62 @@ export async function getServerAlertView(server: ServerRecord): Promise<ServerAl
             ? `${formatGb(diskUsed)} used · limit ${settings.storageLimitGb} GB · ${formatGb(diskTotal)} total.`
             : `${formatGb(diskUsed)} used of ${formatGb(diskTotal)} total · set a limit in settings.`,
     },
+    {
+      kind: "memory",
+      active: settings.memoryTrendMbPerHour > 0 && kindActive("memory"),
+      label: kindTitle(
+        "memory",
+        settings.memoryTrendMbPerHour > 0 ? "Memory trend normal" : "Memory trend alerts off",
+      ),
+      detail: kindDetail(
+        "memory",
+        settings.memoryTrendMbPerHour > 0
+          ? `Waiting for six hours of post-restart history · threshold ${settings.memoryTrendMbPerHour} MB/h.`
+          : "Set a memory growth threshold in settings to enable this alert.",
+      ),
+    },
+    {
+      kind: "disk",
+      active: settings.diskForecastDays > 0 && kindActive("disk"),
+      label: kindTitle(
+        "disk",
+        settings.diskForecastDays > 0 ? "Disk capacity comfortable" : "Disk forecast off",
+      ),
+      detail: kindDetail(
+        "disk",
+        settings.diskForecastDays > 0
+          ? `Waiting for a day of disk history · alert when full within ${settings.diskForecastDays} days.`
+          : "Set a disk forecast horizon in settings to enable this alert.",
+      ),
+    },
+    {
+      kind: "cpu",
+      active: settings.cpuHighPercent > 0 && kindActive("cpu"),
+      label: kindTitle(
+        "cpu",
+        settings.cpuHighPercent > 0 ? "CPU within limits" : "CPU alerts off",
+      ),
+      detail: kindDetail(
+        "cpu",
+        settings.cpuHighPercent > 0
+          ? `Sustained CPU above ${settings.cpuHighPercent}% for ${settings.cpuSustainedMinutes} min triggers an alert.`
+          : "Set a sustained CPU threshold in settings to enable this alert.",
+      ),
+    },
+    {
+      kind: "players",
+      active: settings.playerAnomalyPercent > 0 && kindActive("players"),
+      label: kindTitle(
+        "players",
+        settings.playerAnomalyPercent > 0 ? "Player count normal" : "Player anomaly alerts off",
+      ),
+      detail: kindDetail(
+        "players",
+        settings.playerAnomalyPercent > 0
+          ? `Alerts when the player count differs ${settings.playerAnomalyPercent}% from this hour's usual count.`
+          : "Set a player anomaly threshold in settings to enable this alert.",
+      ),
+    },
   ];
 
   return {
@@ -301,6 +673,21 @@ export async function getServerAlertView(server: ServerRecord): Promise<ServerAl
 
 function formatGb(bytes: number): string {
   return `${(bytes / GB).toFixed(1)} GB`;
+}
+
+function formatMb(bytes: number): string {
+  const megabytes = bytes / MB;
+  return megabytes >= 1024 ? formatGb(bytes) : `${megabytes.toFixed(0)} MB`;
+}
+
+function formatDays(days: number): string {
+  if (!Number.isFinite(days) || days > 3650) {
+    return "over 10 years";
+  }
+  if (days < 1) {
+    return "under a day";
+  }
+  return `${days.toFixed(1)} days`;
 }
 
 function formatDuration(ms: number): string {
