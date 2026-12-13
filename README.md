@@ -147,6 +147,15 @@ on its next settings refresh (within five minutes). Available settings:
 
 The dashboard also prunes its own raw samples per server using the server's `rawDays` retention.
 
+### Lag detective
+
+The server overview includes a **Lag detective** panel. Each raw sample stores a small per-world
+snapshot (chunks, entities, players, tick time and in-game time) alongside the usual TPS/MSPT.
+The panel groups TPS/MSPT dips into episodes and, for each one, compares the world load before the
+drop with the load during it. It highlights the world whose entities or chunks rose the most, ties
+in player joins and join timing, reports the hour-of-day baseline from the previous week and shows
+the in-game time. It is insight-only; existing TPS, memory and CPU alerts are unchanged.
+
 ## Sharing a server
 
 Open a server and click **Access**. Enter the email address of an existing ServAns account and tick

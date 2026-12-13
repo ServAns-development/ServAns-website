@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatInt } from "@/lib/format";
+import { formatInt, formatNumber } from "@/lib/format";
 import type { OnlinePlayerRecord, WorldRecord } from "@/lib/servers";
 
 export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
@@ -9,18 +9,26 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
     );
   }
 
+  const showMspt = worlds.some((world) => world.mspt > 0);
+  const grid = showMspt
+    ? "grid-cols-[1.4fr_0.5fr_0.6fr_0.6fr_0.7fr]"
+    : "grid-cols-[1.5fr_0.6fr_0.7fr_0.7fr]";
+
   return (
     <div className="card overflow-hidden">
-      <div className="grid grid-cols-[1.5fr_0.6fr_0.7fr_0.7fr] gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500">
+      <div
+        className={`grid ${grid} gap-3 border-b border-line/[0.07] px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-ink-500`}
+      >
         <span>World</span>
         <span>Players</span>
         <span>Chunks</span>
         <span>Entities</span>
+        {showMspt && <span>Tick time</span>}
       </div>
       {worlds.map((world, index) => (
         <div
           key={world.world}
-          className={`grid grid-cols-[1.5fr_0.6fr_0.7fr_0.7fr] items-center gap-3 px-4 py-2.5 text-sm ${
+          className={`grid ${grid} items-center gap-3 px-4 py-2.5 text-sm ${
             index > 0 ? "border-t border-line/[0.05]" : ""
           }`}
         >
@@ -28,6 +36,11 @@ export function WorldsTable({ worlds }: { worlds: WorldRecord[] }) {
           <span className="font-mono text-xs text-ink-300">{formatInt(world.players)}</span>
           <span className="font-mono text-xs text-ink-300">{formatInt(world.chunks)}</span>
           <span className="font-mono text-xs text-ink-300">{formatInt(world.entities)}</span>
+          {showMspt && (
+            <span className="font-mono text-xs text-ink-300">
+              {world.mspt > 0 ? `${formatNumber(world.mspt, 1)} ms` : "—"}
+            </span>
+          )}
         </div>
       ))}
     </div>

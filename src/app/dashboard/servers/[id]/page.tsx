@@ -14,6 +14,7 @@ import {
   KeyRound,
   Layers,
   Puzzle,
+  Search,
   Settings,
   Share2,
   Users,
@@ -22,6 +23,7 @@ import {
 import { findUserById, isAdmin, isPremium, requireUser } from "@/lib/session";
 import { getServerForUser, isOnline } from "@/lib/servers";
 import { getServerAlertView } from "@/lib/alerts";
+import { getLagInsights } from "@/lib/lag-insights";
 import {
   canViewSection,
   getServerAccess,
@@ -30,6 +32,7 @@ import {
 } from "@/lib/server-access";
 import { formatBytes, formatDateTime, formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { LagDetective } from "@/components/lag-detective";
 import { ServerActions } from "@/components/server-actions";
 import { ThemeLogo } from "@/components/theme-logo";
 import { getAppUrl } from "@/lib/url";
@@ -70,7 +73,14 @@ export default async function ServerDetailPage({
   const diskUsed = Number(server.last_disk_used) || 0;
   const diskTotal = Number(server.last_disk_total) || 0;
   const diskPercent = diskTotal > 0 ? Math.min(100, (diskUsed / diskTotal) * 100) : null;
-  const alerts = await getServerAlertView(server);
+  const showLagInsights =
+    hasData && canViewSection(access, "history") && canViewSection(access, "worlds");
+  const [alerts, lagReport] = await Promise.all([
+    getServerAlertView(server),
+    showLagInsights
+      ? getLagInsights(server.id, { tpsThreshold: server.settings.alerts.tpsThreshold })
+      : Promise.resolve(null),
+  ]);
   const base = `/dashboard/servers/${server.id}`;
   const theme = server.settings.theme;
   const accent = isHexColor(theme.accentColor) ? theme.accentColor.trim() : DEFAULT_THEME_ACCENT;
@@ -262,6 +272,16 @@ export default async function ServerDetailPage({
               }
             />
           </div>
+        </section>
+      )}
+
+      {lagReport && (
+        <section className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Search className="h-4 w-4 text-ink-400" />
+            <h2 className="text-sm font-medium text-ink-200">Lag detective</h2>
+          </div>
+          <LagDetective report={lagReport} />
         </section>
       )}
 

@@ -53,6 +53,8 @@ function parseWorld(value: unknown): WorldRecord {
     chunks: integer(item.chunks, 0, 0, 10_000_000),
     entities: integer(item.entities, 0, 0, 10_000_000),
     players: integer(item.players, 0, 0, 100_000),
+    mspt: number(item.mspt, 0, 0, 1_000_000),
+    time: integer(item.time, 0, 0, 1_000_000_000),
   };
 }
 

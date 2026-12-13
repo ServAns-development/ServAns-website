@@ -58,6 +58,10 @@ export type WorldRecord = {
   chunks: number;
   entities: number;
   players: number;
+  /** Per-world tick time in milliseconds, or 0 when the software does not expose it. */
+  mspt: number;
+  /** In-game time of day in ticks (0 to 24000). */
+  time: number;
 };
 
 export type PluginRecord = {
@@ -555,6 +559,19 @@ export async function recordIngest(
 
   await db.collection("servers").updateOne({ id: server.id }, { $set: serverUpdate });
 
+  // Keep the per-world snapshot on the raw sample as well. The current-state
+  // `world_samples` collection is replaced on every ingest, but lag insights
+  // need to compare world load before and after a TPS drop. Keeping the small
+  // array on the sample means existing raw retention prunes it automatically.
+  const worldSnapshot = payload.worlds.map((world) => ({
+    world: world.world,
+    chunks: world.chunks,
+    entities: world.entities,
+    players: world.players,
+    mspt: world.mspt,
+    time: world.time,
+  }));
+
   await db.collection("samples").insertOne({
     server_id: server.id,
     ts: now,
@@ -569,6 +586,9 @@ export async function recordIngest(
     uptime: payload.uptime,
     disk_used: payload.diskUsed,
     disk_total: payload.diskTotal,
+    chunks: worldSnapshot.reduce((total, world) => total + world.chunks, 0),
+    entities: worldSnapshot.reduce((total, world) => total + world.entities, 0),
+    worlds: worldSnapshot,
     joins: payload.joins,
     leaves: payload.leaves,
     created_at: Date.now(),
@@ -583,6 +603,8 @@ export async function recordIngest(
         chunks: world.chunks,
         entities: world.entities,
         players: world.players,
+        mspt: world.mspt,
+        time: world.time,
         updated_at: now,
       })),
       { ordered: false },
@@ -850,6 +872,8 @@ export async function getServerDetail(serverId: string, range: RangeKey) {
       chunks: Number(world.chunks),
       entities: Number(world.entities),
       players: Number(world.players),
+      mspt: Number(world.mspt) || 0,
+      time: Number(world.time) || 0,
     })) as WorldRecord[],
     plugins: plugins.map((plugin) => ({
       name: String(plugin.name),
