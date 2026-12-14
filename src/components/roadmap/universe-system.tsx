@@ -57,8 +57,8 @@ export function UniverseSystem({
                     type="button"
                     className="universe-planet-anchor group"
                     onClick={() => onSelect(planet.id)}
-                    aria-label={`Open ${planet.name}, ${planet.repo}, ${planet.totalCommits} commits`}
-                    title={`${planet.name} · ${planet.repo} · ${planet.totalCommits} commits`}
+                    aria-label={`Open ${planet.repo}, ${planet.totalCommits} commits`}
+                    title={`${planet.repo} · ${planet.totalCommits} commits`}
                   >
                     {planet.orbit === 2 && (
                       <span
@@ -94,8 +94,8 @@ export function UniverseSystem({
             <button
               type="button"
               onClick={() => onSelect(star.id)}
-              aria-label={`Open ${star.name}, ${star.repo}, ${star.totalCommits} commits`}
-              title={`${star.name} · ${star.repo} · ${star.totalCommits} commits`}
+              aria-label={`Open ${star.repo}, ${star.totalCommits} commits`}
+              title={`${star.repo} · ${star.totalCommits} commits`}
               className="universe-star-anchor-button group relative block h-full w-full rounded-full"
             >
               <span
@@ -126,7 +126,7 @@ export function UniverseSystem({
               <button
                 type="button"
                 onClick={() => onSelect(body.id)}
-                aria-label={`Open ${body.name}, ${body.repo}, ${body.totalCommits} commits`}
+                aria-label={`Open ${body.repo}, ${body.totalCommits} commits`}
                 className="group flex w-full items-center gap-2.5 rounded-lg border border-line/[0.08] bg-ink-900/60 px-3 py-2.5 text-left transition-colors hover:border-line/20 hover:bg-ink-850 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
               >
                 <span
@@ -134,9 +134,8 @@ export function UniverseSystem({
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ background: body.accent, boxShadow: `0 0 10px ${body.accent}80` }}
                 />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-medium text-fg">{body.name}</span>
-                  <span className="block truncate text-[10px] text-ink-500">{body.repo}</span>
+                <span className="min-w-0 flex-1 truncate font-mono text-[11px] font-medium text-fg">
+                  {body.name}
                 </span>
                 <span className="font-mono text-[10px] text-ink-400">{body.totalCommits}</span>
                 <ArrowRight className="h-3 w-3 shrink-0 text-ink-600 transition-transform group-hover:translate-x-0.5 group-hover:text-ink-300" />

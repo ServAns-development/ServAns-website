@@ -38,7 +38,7 @@ export type UniverseLayer = {
 export type CelestialBody = {
   id: string;
   kind: "star" | "planet";
-  /** Celestial name, e.g. Sol-Ans. */
+  /** Display name; the repository name by default. */
   name: string;
   /** GitHub repository name. */
   repo: string;
@@ -79,7 +79,7 @@ export const UNIVERSE: CelestialBody[] = [
   {
     id: "website-star",
     kind: "star",
-    name: "Sol-Ans",
+    name: "ServAns-website",
     repo: "ServAns-website",
     repoUrl: "https://github.com/ServAns-development/ServAns-website",
     orbit: 0,
@@ -178,7 +178,7 @@ export const UNIVERSE: CelestialBody[] = [
   {
     id: "plugin-planet",
     kind: "planet",
-    name: "Vulcan",
+    name: "ServAns",
     repo: "ServAns",
     repoUrl: "https://github.com/ServAns-development/ServAns",
     orbit: 1,
@@ -221,7 +221,7 @@ export const UNIVERSE: CelestialBody[] = [
   {
     id: "bot-planet",
     kind: "planet",
-    name: "Relayis",
+    name: "ServAns-discord-bot",
     repo: "ServAns-discord-bot",
     repoUrl: "https://github.com/ServAns-development/ServAns-discord-bot",
     orbit: 2,
@@ -300,7 +300,7 @@ export const UNIVERSE: CelestialBody[] = [
   {
     id: "assets-planet",
     kind: "planet",
-    name: "Lumina",
+    name: "assets",
     repo: "assets",
     repoUrl: "https://github.com/ServAns-development/assets",
     orbit: 3,
@@ -340,7 +340,7 @@ export const UNIVERSE: CelestialBody[] = [
   {
     id: "github-planet",
     kind: "planet",
-    name: "Aegis",
+    name: ".github",
     repo: ".github",
     repoUrl: "https://github.com/ServAns-development/.github",
     orbit: 4,

@@ -63,7 +63,7 @@ const BODIES = [
   {
     id: "website-star",
     kind: "star",
-    name: "Sol-Ans",
+    name: "ServAns-website",
     repo: "ServAns-website",
     orbit: 0,
     accent: "#ffc46b",
@@ -108,7 +108,7 @@ const BODIES = [
   {
     id: "plugin-planet",
     kind: "planet",
-    name: "Vulcan",
+    name: "ServAns",
     repo: "ServAns",
     orbit: 1,
     accent: "#f97362",
@@ -136,7 +136,7 @@ const BODIES = [
   {
     id: "bot-planet",
     kind: "planet",
-    name: "Relayis",
+    name: "ServAns-discord-bot",
     repo: "ServAns-discord-bot",
     orbit: 2,
     accent: "#8b9cff",
@@ -179,7 +179,7 @@ const BODIES = [
   {
     id: "assets-planet",
     kind: "planet",
-    name: "Lumina",
+    name: "assets",
     repo: "assets",
     orbit: 3,
     accent: "#5eead4",
@@ -206,7 +206,7 @@ const BODIES = [
   {
     id: "github-planet",
     kind: "planet",
-    name: "Aegis",
+    name: ".github",
     repo: ".github",
     orbit: 4,
     accent: "#cbd5e1",
@@ -381,7 +381,7 @@ export type UniverseLayer = {
 export type CelestialBody = {
   id: string;
   kind: "star" | "planet";
-  /** Celestial name, e.g. Sol-Ans. */
+  /** Display name; the repository name by default. */
   name: string;
   /** GitHub repository name. */
   repo: string;

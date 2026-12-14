@@ -46,10 +46,9 @@ export function UniverseBody({
           <Sparkles className="h-3.5 w-3.5" />
           Repository universe · {body.kind === "star" ? "Star" : `Planet ${body.orbit}`}
         </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{body.name}</h2>
-          <span className="font-mono text-xs text-ink-500">{body.repo}</span>
-        </div>
+        <h2 className="mt-1 font-mono text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+          {body.name}
+        </h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-ink-400">{body.tagline}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="badge">
