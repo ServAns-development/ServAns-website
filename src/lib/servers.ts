@@ -1,4 +1,4 @@
-import type { AnyBulkWriteOperation, Collection, Document } from "mongodb";
+import type { AnyBulkWriteOperation, Collection, Db, Document } from "mongodb";
 import { getDb } from "./db";
 import { dayKey } from "./player-insights";
 import { processSampleAlerts } from "./alerts";
@@ -562,6 +562,78 @@ function isDuplicateKeyWrite(error: unknown): boolean {
   return Array.isArray(candidate.writeErrors) && candidate.writeErrors.some((entry) => entry?.code === 11000);
 }
 
+/**
+ * Plugin metadata changes only when the server restarts or installs something,
+ * but the plugin resends its (cached) plugin list with every sample. Returns
+ * true when the stored rows already match, so the write can be skipped.
+ */
+async function pluginsUnchanged(
+  db: Db,
+  serverId: string,
+  plugins: PluginRecord[],
+): Promise<boolean> {
+  const rows = await db
+    .collection("plugins")
+    .find(
+      { server_id: serverId },
+      {
+        projection: {
+          _id: 0,
+          name: 1,
+          version: 1,
+          api_version: 1,
+          website: 1,
+          author: 1,
+          description: 1,
+        },
+      },
+    )
+    .toArray();
+
+  // replaceState keeps one row per name, so a repeated name must not inflate
+  // the count comparison.
+  const reported = new Map<string, PluginRecord>();
+  for (const plugin of plugins) {
+    if (!reported.has(plugin.name)) {
+      reported.set(plugin.name, plugin);
+    }
+  }
+  if (rows.length !== reported.size) {
+    return false;
+  }
+  return rows.every((row) => {
+    const plugin = reported.get(String(row.name));
+    if (!plugin) {
+      return false;
+    }
+    return (
+      String(row.version ?? "") === plugin.version &&
+      // Older plugins do not report apiVersion and do not overwrite the stored one.
+      (plugin.apiVersion === null || String(row.api_version ?? "") === plugin.apiVersion) &&
+      String(row.website ?? "") === plugin.website &&
+      String(row.author ?? "") === plugin.author &&
+      String(row.description ?? "") === plugin.description
+    );
+  });
+}
+
+/** Inserts first-seen-today presence rows; a concurrent sample may win the race. */
+async function insertPresence(
+  db: Db,
+  rows: Array<{ server_id: string; uuid: string; day: string; name: string }>,
+): Promise<void> {
+  if (rows.length === 0) {
+    return;
+  }
+  try {
+    await db.collection("player_days").insertMany(rows, { ordered: false });
+  } catch (error) {
+    if (!isDuplicateKeyWrite(error)) {
+      throw error;
+    }
+  }
+}
+
 export type IngestPayload = {
   timestamp: number;
   players: number;
@@ -645,121 +717,148 @@ export async function recordIngest(
     time: world.time,
   }));
 
-  await db.collection("samples").insertOne({
-    server_id: server.id,
-    ts: now,
-    players: payload.players,
-    tps1: payload.tps1,
-    tps5: payload.tps5,
-    tps15: payload.tps15,
-    mspt: payload.mspt,
-    ram_used: payload.ramUsed,
-    ram_max: payload.ramMax,
-    cpu: payload.cpu,
-    uptime: payload.uptime,
-    disk_used: payload.diskUsed,
-    disk_total: payload.diskTotal,
-    chunks: worldSnapshot.reduce((total, world) => total + world.chunks, 0),
-    entities: worldSnapshot.reduce((total, world) => total + world.entities, 0),
-    worlds: worldSnapshot,
-    joins: payload.joins,
-    leaves: payload.leaves,
-    created_at: Date.now(),
-  });
+  // The plugins list is rescanned at most every few minutes by the plugin but
+  // is still reported on every sample. Only rewrite it when something changed.
+  const pluginsChanged =
+    payload.plugins !== undefined && !(await pluginsUnchanged(db, server.id, payload.plugins));
 
-  await replaceState(
-    db.collection("world_samples"),
-    server.id,
-    "world",
-    worldSnapshot,
-    (world) => world.world,
-    (world) => ({
-      chunks: world.chunks,
-      entities: world.entities,
-      players: world.players,
-      mspt: world.mspt,
-      time: world.time,
-      updated_at: now,
+  await Promise.all([
+    db.collection("samples").insertOne({
+      server_id: server.id,
+      ts: now,
+      players: payload.players,
+      tps1: payload.tps1,
+      tps5: payload.tps5,
+      tps15: payload.tps15,
+      mspt: payload.mspt,
+      ram_used: payload.ramUsed,
+      ram_max: payload.ramMax,
+      cpu: payload.cpu,
+      uptime: payload.uptime,
+      disk_used: payload.diskUsed,
+      disk_total: payload.diskTotal,
+      chunks: worldSnapshot.reduce((total, world) => total + world.chunks, 0),
+      entities: worldSnapshot.reduce((total, world) => total + world.entities, 0),
+      worlds: worldSnapshot,
+      joins: payload.joins,
+      leaves: payload.leaves,
+      created_at: Date.now(),
     }),
-  );
-
-  if (payload.plugins) {
-    await replaceState(
-      db.collection("plugins"),
+    replaceState(
+      db.collection("world_samples"),
       server.id,
-      "name",
-      payload.plugins,
-      (plugin) => plugin.name,
-      (plugin) => ({
-        version: plugin.version,
-        ...(plugin.apiVersion !== null ? { api_version: plugin.apiVersion } : {}),
-        website: plugin.website,
-        author: plugin.author,
-        description: plugin.description,
+      "world",
+      worldSnapshot,
+      (world) => world.world,
+      (world) => ({
+        chunks: world.chunks,
+        entities: world.entities,
+        players: world.players,
+        mspt: world.mspt,
+        time: world.time,
         updated_at: now,
       }),
-    );
-  }
-
-  await replaceState(
-    db.collection("online_players"),
-    server.id,
-    "uuid",
-    payload.online,
-    (player) => player.uuid,
-    (player) => ({
-      name: player.name,
-      world: player.world,
-      ping: player.ping,
-      // Only persist an address when the server has opted in to IP storage.
-      ...(storeIps && player.ip ? { ip: player.ip } : {}),
-      updated_at: now,
-    }),
-  );
+    ),
+    pluginsChanged && payload.plugins
+      ? replaceState(
+          db.collection("plugins"),
+          server.id,
+          "name",
+          payload.plugins,
+          (plugin) => plugin.name,
+          (plugin) => ({
+            version: plugin.version,
+            ...(plugin.apiVersion !== null ? { api_version: plugin.apiVersion } : {}),
+            website: plugin.website,
+            author: plugin.author,
+            description: plugin.description,
+            updated_at: now,
+          }),
+        )
+      : Promise.resolve(),
+    replaceState(
+      db.collection("online_players"),
+      server.id,
+      "uuid",
+      payload.online,
+      (player) => player.uuid,
+      (player) => ({
+        name: player.name,
+        world: player.world,
+        ping: player.ping,
+        // Only persist an address when the server has opted in to IP storage.
+        ...(storeIps && player.ip ? { ip: player.ip } : {}),
+        updated_at: now,
+      }),
+    ),
+  ]);
 
   // Track player identity and daily presence even when IP storage is off. This
   // powers the new-vs-returning and retention views without extra plugin data.
   if (payload.online.length > 0) {
     const today = dayKey(now);
     const uuids = payload.online.map((player) => player.uuid).filter(Boolean);
-    const previous = uuids.length
-      ? await db
-          .collection("players")
-          .find(
-            { server_id: server.id, uuid: { $in: uuids } },
-            { projection: { _id: 0, uuid: 1, last_seen: 1, session_start: 1 } },
-          )
-          .toArray()
-      : [];
+    const [previous, recordedToday] = await Promise.all([
+      uuids.length
+        ? db
+            .collection("players")
+            .find(
+              { server_id: server.id, uuid: { $in: uuids } },
+              { projection: { _id: 0, uuid: 1, last_seen: 1, session_start: 1 } },
+            )
+            .toArray()
+        : Promise.resolve([]),
+      // Daily presence is only ever read by (uuid, day); name and last_seen are
+      // not used, so an existing row for today needs no further writes.
+      uuids.length
+        ? db
+            .collection("player_days")
+            .find(
+              { server_id: server.id, day: today, uuid: { $in: uuids } },
+              { projection: { _id: 0, uuid: 1 } },
+            )
+            .toArray()
+        : Promise.resolve([]),
+    ]);
     const previousByUuid = new Map(previous.map((row) => [String(row.uuid), row]));
+    const seenToday = new Set(recordedToday.map((row) => String(row.uuid)));
+    const newPresence = new Map<string, { server_id: string; uuid: string; day: string; name: string }>();
+    for (const player of payload.online) {
+      if (!player.uuid || seenToday.has(player.uuid) || newPresence.has(player.uuid)) {
+        continue;
+      }
+      newPresence.set(player.uuid, {
+        server_id: server.id,
+        uuid: player.uuid,
+        day: today,
+        name: player.name,
+      });
+    }
 
-    await db.collection("players").bulkWrite(
-      payload.online.map((player) => {
-        const before = previousByUuid.get(player.uuid);
-        const continuing =
-          before &&
-          Number(before.last_seen) > 0 &&
-          now - Number(before.last_seen) <= sessionGap &&
-          Number(before.session_start) > 0;
-        const sessionStart = continuing ? Number(before.session_start) : now;
-        return {
-          updateOne: {
-            filter: { server_id: server.id, uuid: player.uuid },
-            update: {
-              $set: { name: player.name, last_seen: now, session_start: sessionStart },
-              $setOnInsert: {
-                server_id: server.id,
-                uuid: player.uuid,
-                first_seen: now,
-                first_day: today,
-              },
+    const players = payload.online.map((player) => {
+      const before = previousByUuid.get(player.uuid);
+      const continuing =
+        before &&
+        Number(before.last_seen) > 0 &&
+        now - Number(before.last_seen) <= sessionGap &&
+        Number(before.session_start) > 0;
+      const sessionStart = continuing ? Number(before.session_start) : now;
+      return {
+        updateOne: {
+          filter: { server_id: server.id, uuid: player.uuid },
+          update: {
+            $set: { name: player.name, last_seen: now, session_start: sessionStart },
+            $setOnInsert: {
+              server_id: server.id,
+              uuid: player.uuid,
+              first_seen: now,
+              first_day: today,
             },
-            upsert: true,
           },
-        };
-      }),
-      { ordered: false },
-    );
+          upsert: true,
+        },
+      };
+    });
 
     // One row per play session, extended while the player keeps appearing in
     // consecutive samples. Gaps longer than the session window start a new one.
@@ -782,21 +881,12 @@ export async function recordIngest(
         },
       };
     });
-    await db.collection("player_sessions").bulkWrite(sessions, { ordered: false });
 
-    await db.collection("player_days").bulkWrite(
-      payload.online.map((player) => ({
-        updateOne: {
-          filter: { server_id: server.id, uuid: player.uuid, day: today },
-          update: {
-            $set: { name: player.name, last_seen: now },
-            $setOnInsert: { server_id: server.id, uuid: player.uuid, day: today },
-          },
-          upsert: true,
-        },
-      })),
-      { ordered: false },
-    );
+    await Promise.all([
+      db.collection("players").bulkWrite(players, { ordered: false }),
+      db.collection("player_sessions").bulkWrite(sessions, { ordered: false }),
+      insertPresence(db, Array.from(newPresence.values())),
+    ]);
   }
 
   // Remember where each distinct player was last seen so the geolocation tab can
