@@ -16,7 +16,11 @@ export function parseIngestPayload(value: unknown): IngestPayload {
   }
 
   const server = isObject(value.server) ? value.server : {};
-  const timestamp = finite(value.timestamp, Date.now(), 0, Date.now() + 5 * 60 * 1000);
+  // A sample is never dated in the future: a plugin whose clock runs ahead is
+  // pinned to now rather than writing far-future rows that would then make
+  // every genuine sample look stale.
+  const now = Date.now();
+  const timestamp = finite(value.timestamp, now, 0, now);
 
   return {
     timestamp: Math.round(timestamp),
