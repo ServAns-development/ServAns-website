@@ -43,8 +43,7 @@
       "roadmap": "Roadmap",
       "announcements": "Announcements",
       "usage": "Usage & health",
-      "finance": "Finance",
-      "settings": "Settings"
+      "finance": "Finance"
     },
     "plan": {
       "owner": "Owner access",
@@ -71,13 +70,6 @@
     "interfaceLanguage": "Interface language"
   },
   "admin": {
-    "settings": {
-      "eyebrow": "Admin",
-      "title": "Settings",
-      "subtitle": "Manage how the admin panel looks and which language it uses.",
-      "sectionTitle": "Admin preferences",
-      "sectionText": "Choose the theme and language used across ServAns."
-    },
     "overview": {
       "eyebrow": "Instance",
       "title": "Admin",
@@ -105,9 +97,7 @@
       "usageTitle": "Usage & health",
       "usageText": "Sample volume, growth, stale servers and database storage.",
       "financeTitle": "Finance",
-      "financeText": "Stripe revenue, refunds, payouts and Premium conversion. Owner only.",
-      "settingsTitle": "Settings",
-      "settingsText": "Choose the admin panel theme and interface language."
+      "financeText": "Stripe revenue, refunds, payouts and Premium conversion. Owner only."
     }
   },
   "dashboard": {

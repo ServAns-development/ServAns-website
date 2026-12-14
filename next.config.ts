@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
         destination: "https://discord.gg/zSnxhBAwR7",
         permanent: false,
       },
+      {
+        // The admin panel used to have its own settings page that only showed
+        // the shared appearance and language preferences. They now live in the
+        // account settings page for everyone.
+        source: "/admin/settings",
+        destination: "/dashboard/settings",
+        permanent: false,
+      },
     ];
   },
 };

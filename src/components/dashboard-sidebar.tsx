@@ -125,7 +125,6 @@ const ADMIN_TABS: Array<{
   { href: "/admin/announcements", labelKey: "nav.adminTabs.announcements", icon: Megaphone },
   { href: "/admin/usage", labelKey: "nav.adminTabs.usage", icon: Activity },
   { href: "/admin/finance", labelKey: "nav.adminTabs.finance", icon: Wallet, ownerOnly: true },
-  { href: "/admin/settings", labelKey: "nav.adminTabs.settings", icon: Settings },
 ];
 
 function serverBase(id: string) {

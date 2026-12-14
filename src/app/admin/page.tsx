@@ -9,7 +9,6 @@ import {
   Link2,
   Megaphone,
   Server,
-  Settings,
   Shield,
   Users,
   Wallet,
@@ -117,12 +116,6 @@ export default async function AdminPage() {
             icon={Activity}
             title={t("admin.overview.usageTitle")}
             text={t("admin.overview.usageText")}
-          />
-          <AdminCard
-            href="/admin/settings"
-            icon={Settings}
-            title={t("admin.overview.settingsTitle")}
-            text={t("admin.overview.settingsText")}
           />
           {user.owner && (
             <AdminCard

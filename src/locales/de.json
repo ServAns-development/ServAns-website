@@ -43,8 +43,7 @@
       "roadmap": "Roadmap",
       "announcements": "Ankündigungen",
       "usage": "Nutzung & Zustand",
-      "finance": "Finanzen",
-      "settings": "Einstellungen"
+      "finance": "Finanzen"
     },
     "plan": {
       "owner": "Besitzerzugriff",
@@ -71,13 +70,6 @@
     "interfaceLanguage": "Sprache der Oberfläche"
   },
   "admin": {
-    "settings": {
-      "eyebrow": "Admin",
-      "title": "Einstellungen",
-      "subtitle": "Verwalte das Aussehen des Admin-Bereichs und die verwendete Sprache.",
-      "sectionTitle": "Admin-Einstellungen",
-      "sectionText": "Wähle das Design und die Sprache für ganz ServAns."
-    },
     "overview": {
       "eyebrow": "Instanz",
       "title": "Admin",
@@ -105,9 +97,7 @@
       "usageTitle": "Nutzung & Zustand",
       "usageText": "Messvolumen, Wachstum, inaktive Server und Datenbankspeicher.",
       "financeTitle": "Finanzen",
-      "financeText": "Stripe-Umsatz, Erstattungen, Auszahlungen und Premium-Konvertierung. Nur für Besitzer.",
-      "settingsTitle": "Einstellungen",
-      "settingsText": "Design und Sprache des Admin-Bereichs wählen."
+      "financeText": "Stripe-Umsatz, Erstattungen, Auszahlungen und Premium-Konvertierung. Nur für Besitzer."
     }
   },
   "dashboard": {

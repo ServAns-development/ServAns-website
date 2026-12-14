@@ -43,8 +43,7 @@
       "roadmap": "Teekaart",
       "announcements": "Teadaanded",
       "usage": "Kasutus ja tervis",
-      "finance": "Finants",
-      "settings": "Seaded"
+      "finance": "Finants"
     },
     "plan": {
       "owner": "Omaniku juurdepääs",
@@ -71,13 +70,6 @@
     "interfaceLanguage": "Liidese keel"
   },
   "admin": {
-    "settings": {
-      "eyebrow": "Admin",
-      "title": "Seaded",
-      "subtitle": "Halda, kuidas admin-paneel välja näeb ja mis keeles see on.",
-      "sectionTitle": "Admini eelistused",
-      "sectionText": "Vali kogu ServAnsis kasutatav teema ja keel."
-    },
     "overview": {
       "eyebrow": "Instants",
       "title": "Admin",
@@ -105,9 +97,7 @@
       "usageTitle": "Kasutus ja tervis",
       "usageText": "Mõõtmiste maht, kasv, aegunud serverid ja andmebaasi maht.",
       "financeTitle": "Finants",
-      "financeText": "Stripe'i tulud, tagastused, väljamaksed ja Premiumi konversioon. Ainult omanikule.",
-      "settingsTitle": "Seaded",
-      "settingsText": "Vali admin-paneeli teema ja liidese keel."
+      "financeText": "Stripe'i tulud, tagastused, väljamaksed ja Premiumi konversioon. Ainult omanikule."
     }
   },
   "dashboard": {
