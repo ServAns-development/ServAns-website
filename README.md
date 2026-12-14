@@ -37,6 +37,7 @@ Open http://localhost:3000, register an account, and create a server.
 | `ADMIN_EMAILS` | Comma separated emails that automatically become admins. |
 | `MONGODB_URI` | MongoDB connection string. Defaults to `mongodb://127.0.0.1:27017`. |
 | `MONGODB_DB` | Optional database name override. Otherwise taken from the URI, or `servans`. |
+| `GITHUB_TOKEN` | Optional GitHub token for the live repository roadmap. Without it the unauthenticated API rate limit applies. |
 | `STRIPE_SECRET_KEY` | Optional Stripe secret key for the owner-only Finance section. Read-only usage. |
 | `DISCORD_TOKEN` | Optional bot token used to sync the Premium Discord role. |
 | `DISCORD_GUILD_ID` | Discord server where the Premium role is synced. |
@@ -207,6 +208,7 @@ The website is designed to run on Vercel:
 | `ADMIN_EMAILS` | Your admin email(s), comma separated |
 | `MONGODB_URI` | The Atlas connection string, e.g. `mongodb+srv://user:pass@cluster.mongodb.net/servans` |
 | `MONGODB_DB` | Optional database name override |
+| `GITHUB_TOKEN` | Optional: raises the GitHub API limit used by the live repository roadmap |
 | `DISCORD_CLIENT_ID` | Client ID from the Discord developer portal |
 | `DISCORD_CLIENT_SECRET` | Client secret from the Discord developer portal |
 | `DISCORD_PUBLIC_KEY` | Public key (used for future Discord interactions) |
@@ -299,17 +301,16 @@ on GitHub.
 The feature list and the repository universe share the single `/roadmap` page. The old
 `/roadmap/features` and `/roadmap/universe` URLs redirect there.
 
-The view is static: no GitHub API calls happen at runtime. The data in
-`src/lib/roadmap-universe.ts` is generated from `scripts/servans-commits.csv` (the
-real commit history of all five repositories) and the layer grouping in
-`scripts/build-roadmap-universe.mjs`.
+The commit history is read live from the public GitHub API, so the roadmap follows the
+repositories instead of a checked-in snapshot. `src/lib/roadmap-universe.ts` lists the
+repositories, colours and taglines; `src/lib/roadmap-universe-live.ts` fetches their
+commits and groups them into the three stages. The result is cached for 15 minutes and
+falls back to an "unavailable" message per repository if GitHub cannot be reached.
 
-```bash
-npm run universe:build
-```
-
-The build fails if a commit is missing from the mapping, appears twice, or no longer
-exists in the repository data, so the universe cannot drift from the real history.
+Classification is automatic: the oldest commits of each repository form the foundations,
+subjects that start like a fix, docs or cleanup change go to polish and fixes, and
+everything else is a main feature. Set `GITHUB_TOKEN` to raise the unauthenticated GitHub
+API rate limit.
 
 ## API
 

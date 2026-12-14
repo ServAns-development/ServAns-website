@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GitCommitHorizontal, Layers, Orbit, RefreshCw } from "lucide-react";
 import { readPublicRoadmap } from "@/lib/roadmap-store";
-import { UNIVERSE, UNIVERSE_TOTALS } from "@/lib/roadmap-universe";
+import { readPublicUniverse } from "@/lib/roadmap-universe-live";
 import { Copyright } from "@/components/copyright";
 import { PublicHeader } from "@/components/public-header";
 import { RoadmapBrowser } from "@/components/roadmap/roadmap-browser";
@@ -23,8 +23,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RoadmapPage() {
-  const roadmap = await readPublicRoadmap();
+  const [roadmap, universe] = await Promise.all([readPublicRoadmap(), readPublicUniverse()]);
   const stats = roadmap.stats;
+  const universeCommits = universe.reduce((sum, body) => sum + body.totalCommits, 0);
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -133,15 +134,15 @@ export default async function RoadmapPage() {
                 </h2>
                 <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-400">
                   Every repository is a body orbiting the website star. Pick one to slice it open
-                  and read the real commits behind it.
+                  and read the real commits behind it — synced automatically from GitHub.
                 </p>
               </div>
               <span className="badge">
                 <GitCommitHorizontal className="h-3 w-3" />
-                {UNIVERSE_TOTALS.repositories} repositories · {UNIVERSE_TOTALS.commits} commits
+                {universe.length} repositories · {universeCommits} commits synced from GitHub
               </span>
             </div>
-            <UniverseExplorer bodies={UNIVERSE} />
+            <UniverseExplorer bodies={universe} />
           </section>
 
           <RoadmapChangelog history={roadmap.history.slice(0, 12)} />

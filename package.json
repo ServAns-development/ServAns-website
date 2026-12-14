@@ -7,8 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "promote": "node scripts/promote.mjs",
-    "universe:build": "node scripts/build-roadmap-universe.mjs"
+    "promote": "node scripts/promote.mjs"
   },
   "dependencies": {
     "@svg-maps/world": "^2.0.0",

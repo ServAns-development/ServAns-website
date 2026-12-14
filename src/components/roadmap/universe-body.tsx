@@ -59,7 +59,7 @@ export function UniverseBody({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="badge">
             <GitBranch className="h-3 w-3" />
-            {body.totalCommits} commits
+            {body.unavailable ? "Commit history unavailable" : `${body.totalCommits} commits`}
           </span>
           {latest && (
             <span className="badge">Latest commit {formatRoadmapDate(latest)}</span>
@@ -67,69 +67,76 @@ export function UniverseBody({
         </div>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-4">
-          <div className="card p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-medium text-fg">Cross-section</h3>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-ink-600">
-                Center → edge
-              </span>
+      {body.unavailable ? (
+        <p className="card p-6 text-sm leading-6 text-ink-400">
+          GitHub could not be reached for this repository right now, so its history is not
+          available. Try again in a few minutes.
+        </p>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
+          <div className="space-y-4">
+            <div className="card p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-medium text-fg">Cross-section</h3>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink-600">
+                  Center → edge
+                </span>
+              </div>
+              <CrossSection body={body} layerId={layerId} onSelect={setLayerId} />
+              <p className="mt-3 text-center text-[11px] leading-5 text-ink-500">
+                Center is the foundations, the outer ring is the polish and fixes.
+                Select a layer to read its commits.
+              </p>
             </div>
-            <CrossSection body={body} layerId={layerId} onSelect={setLayerId} />
-            <p className="mt-3 text-center text-[11px] leading-5 text-ink-500">
-              Center is the foundations, the outer ring is the polish and fixes.
-              Select a layer to read its commits.
-            </p>
+
+            <div className="space-y-2" role="group" aria-label="Repository layers">
+              {LAYER_ORDER.map((id) => {
+                const entry = body.layers.find((candidate) => candidate.id === id);
+                if (!entry) return null;
+                const selected = id === layerId;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLayerId(id)}
+                    aria-pressed={selected}
+                    className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                      selected
+                        ? "bg-overlay/[0.05]"
+                        : "border-line/[0.08] bg-ink-900/60 hover:border-line/20 hover:bg-ink-850"
+                    }`}
+                    style={selected ? { borderColor: `${body.accent}66` } : undefined}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{
+                        background: body.accent,
+                        opacity: 1 - LAYER_ORDER.indexOf(id) * 0.22,
+                      }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-medium text-fg">
+                          {LAYER_META[id].label}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-ink-400">
+                          {entry.commits.length}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-[11px] leading-4 text-ink-500">
+                        {entry.summary}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-2" role="group" aria-label="Repository layers">
-            {LAYER_ORDER.map((id) => {
-              const entry = body.layers.find((candidate) => candidate.id === id);
-              if (!entry) return null;
-              const selected = id === layerId;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setLayerId(id)}
-                  aria-pressed={selected}
-                  className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
-                    selected
-                      ? "bg-overlay/[0.05]"
-                      : "border-line/[0.08] bg-ink-900/60 hover:border-line/20 hover:bg-ink-850"
-                  }`}
-                  style={selected ? { borderColor: `${body.accent}66` } : undefined}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{
-                      background: body.accent,
-                      opacity: 1 - LAYER_ORDER.indexOf(id) * 0.22,
-                    }}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-medium text-fg">
-                        {LAYER_META[id].label}
-                      </span>
-                      <span className="shrink-0 font-mono text-[10px] text-ink-400">
-                        {entry.commits.length}
-                      </span>
-                    </span>
-                    <span className="mt-1 block text-[11px] leading-4 text-ink-500">
-                      {entry.summary}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <CommitPanel body={body} layerId={layerId} />
         </div>
-
-        <CommitPanel body={body} layerId={layerId} />
-      </div>
+      )}
     </div>
   );
 }
