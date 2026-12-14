@@ -45,17 +45,18 @@ export async function POST(request: Request) {
   }
 
   const stored = await findUserByEmail(user.email);
-  if (!stored || !verifyPassword(currentPassword, stored.password_hash)) {
+  if (!stored || !(await verifyPassword(currentPassword, stored.password_hash))) {
     return jsonError("Current password is incorrect", 403);
   }
 
   const changedAt = Date.now();
+  const passwordHash = await hashPassword(newPassword);
   const db = await getDb();
   const result = await db.collection("users").updateOne(
     { id: user.id },
     {
       $set: {
-        password_hash: hashPassword(newPassword),
+        password_hash: passwordHash,
         password_changed_at: changedAt,
       },
     },

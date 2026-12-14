@@ -42,11 +42,12 @@ export async function POST(request: Request, { params }: Params) {
 
   const db = await getDb();
   const changedAt = Date.now();
+  const passwordHash = await hashPassword(password);
   const result = await db.collection("users").updateOne(
     { id },
     {
       $set: {
-        password_hash: hashPassword(password),
+        password_hash: passwordHash,
         password_changed_at: changedAt,
       },
     },

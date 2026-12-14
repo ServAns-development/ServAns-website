@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { createSessionToken, isAdminEmail, verifyPassword } from "@/lib/auth";
+import { createSessionToken, isAdminEmail, MAX_PASSWORD_LENGTH, verifyPassword } from "@/lib/auth";
 import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { findUserByLogin } from "@/lib/session";
 import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
@@ -27,6 +27,9 @@ export async function POST(request: Request) {
   if (!identifier.trim() || !password) {
     return jsonError("Email or account name and password are required");
   }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return jsonError("Invalid email, account name or password", 401);
+  }
 
   const ip = clientIp(request) ?? "unknown";
   const ipLimit = rateLimit(`login:ip:${ip}`, 30, 15 * 60 * 1000);
@@ -52,7 +55,7 @@ export async function POST(request: Request) {
     );
   }
   const user = lookup.status === "found" ? lookup.user : null;
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  if (!user || !(await verifyPassword(password, user.password_hash))) {
     return jsonError("Invalid email, account name or password", 401);
   }
 

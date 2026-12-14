@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     id,
     email,
     name,
-    password_hash: hashPassword(password),
+    password_hash: await hashPassword(password),
     role,
     plan,
     created_at: Date.now(),

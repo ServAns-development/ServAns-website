@@ -1,8 +1,17 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 
 export const SESSION_COOKIE_NAME = "servans_session";
 export const ACCOUNTS_COOKIE_NAME = "servans_accounts";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+/** Longest password accepted anywhere (registration, reset and sign-in). */
+export const MAX_PASSWORD_LENGTH = 200;
+
+const scryptAsync = promisify(scrypt) as (
+  password: string | Buffer,
+  salt: string | Buffer,
+  keylen: number,
+) => Promise<Buffer>;
 
 function secret(): string {
   const value = process.env.SESSION_SECRET?.trim();
@@ -17,18 +26,18 @@ function secret(): string {
   return "servans-local-development-secret-change-me";
 }
 
-export function hashPassword(password: string): string {
+export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
-  return `scrypt$${salt}$${hash}`;
+  const hash = await scryptAsync(password, salt, 64);
+  return `scrypt$${salt}$${hash.toString("hex")}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [scheme, salt, expected] = stored.split("$");
   if (scheme !== "scrypt" || !salt || !expected) {
     return false;
   }
-  const actual = scryptSync(password, salt, 64);
+  const actual = await scryptAsync(password, salt, 64);
   const expectedBuffer = Buffer.from(expected, "hex");
   if (actual.length !== expectedBuffer.length) {
     return false;
