@@ -1,3 +1,4 @@
+import type { AnyBulkWriteOperation, Collection, Document } from "mongodb";
 import { getDb } from "./db";
 import { dayKey } from "./player-insights";
 import { processSampleAlerts } from "./alerts";
@@ -489,6 +490,78 @@ export async function findByKey(key: string): Promise<ServerRecord | null> {
   return toServer(row as Record<string, unknown> | null);
 }
 
+/**
+ * Replaces a server's current-state rows in one collection.
+ *
+ * The previous delete-then-insert pattern had a window in which two samples
+ * for the same server arriving together both deleted and then both inserted,
+ * so the second insert hit the unique (server_id, key) index and the request
+ * failed 500 with the rows possibly left deleted. Upserting each row and then
+ * pruning keys that are no longer reported never leaves the collection empty
+ * and is safe to run concurrently.
+ */
+async function replaceState<T>(
+  collection: Collection<Document>,
+  serverId: string,
+  keyField: "world" | "name" | "uuid",
+  items: T[],
+  keyOf: (item: T) => string,
+  toDocument: (item: T) => Document,
+): Promise<void> {
+  const documents = new Map<string, Document>();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (key && !documents.has(key)) {
+      documents.set(key, toDocument(item));
+    }
+  }
+
+  if (documents.size > 0) {
+    const operations: AnyBulkWriteOperation<Document>[] = Array.from(
+      documents,
+      ([key, document]) => ({
+        updateOne: {
+          filter: { server_id: serverId, [keyField]: key },
+          update: { $set: { ...document, [keyField]: key } },
+          upsert: true,
+        },
+      }),
+    );
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await collection.bulkWrite(operations, { ordered: false });
+        break;
+      } catch (error) {
+        // Upserts racing on the same unique key can still lose with E11000;
+        // the retry turns the loser into a plain update.
+        if (!isDuplicateKeyWrite(error) || attempt >= 3) {
+          throw error;
+        }
+      }
+    }
+  }
+
+  const stale =
+    documents.size > 0
+      ? { server_id: serverId, [keyField]: { $nin: Array.from(documents.keys()) } }
+      : { server_id: serverId };
+  await collection.deleteMany(stale);
+}
+
+function isDuplicateKeyWrite(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+  const candidate = error as {
+    code?: unknown;
+    writeErrors?: Array<{ code?: unknown }>;
+  };
+  if (candidate.code === 11000) {
+    return true;
+  }
+  return Array.isArray(candidate.writeErrors) && candidate.writeErrors.some((entry) => entry?.code === 11000);
+}
+
 export type IngestPayload = {
   timestamp: number;
   players: number;
@@ -594,58 +667,55 @@ export async function recordIngest(
     created_at: Date.now(),
   });
 
-  await db.collection("world_samples").deleteMany({ server_id: server.id });
-  if (payload.worlds.length > 0) {
-    await db.collection("world_samples").insertMany(
-      payload.worlds.map((world) => ({
-        server_id: server.id,
-        world: world.world,
-        chunks: world.chunks,
-        entities: world.entities,
-        players: world.players,
-        mspt: world.mspt,
-        time: world.time,
-        updated_at: now,
-      })),
-      { ordered: false },
-    );
-  }
+  await replaceState(
+    db.collection("world_samples"),
+    server.id,
+    "world",
+    worldSnapshot,
+    (world) => world.world,
+    (world) => ({
+      chunks: world.chunks,
+      entities: world.entities,
+      players: world.players,
+      mspt: world.mspt,
+      time: world.time,
+      updated_at: now,
+    }),
+  );
 
   if (payload.plugins) {
-    await db.collection("plugins").deleteMany({ server_id: server.id });
-    if (payload.plugins.length > 0) {
-      await db.collection("plugins").insertMany(
-        payload.plugins.map((plugin) => ({
-          server_id: server.id,
-          name: plugin.name,
-          version: plugin.version,
-          ...(plugin.apiVersion !== null ? { api_version: plugin.apiVersion } : {}),
-          website: plugin.website,
-          author: plugin.author,
-          description: plugin.description,
-          updated_at: now,
-        })),
-        { ordered: false },
-      );
-    }
-  }
-
-  await db.collection("online_players").deleteMany({ server_id: server.id });
-  if (payload.online.length > 0) {
-    await db.collection("online_players").insertMany(
-      payload.online.map((player) => ({
-        server_id: server.id,
-        uuid: player.uuid,
-        name: player.name,
-        world: player.world,
-        ping: player.ping,
-        // Only persist an address when the server has opted in to IP storage.
-        ...(storeIps && player.ip ? { ip: player.ip } : {}),
+    await replaceState(
+      db.collection("plugins"),
+      server.id,
+      "name",
+      payload.plugins,
+      (plugin) => plugin.name,
+      (plugin) => ({
+        version: plugin.version,
+        ...(plugin.apiVersion !== null ? { api_version: plugin.apiVersion } : {}),
+        website: plugin.website,
+        author: plugin.author,
+        description: plugin.description,
         updated_at: now,
-      })),
-      { ordered: false },
+      }),
     );
   }
+
+  await replaceState(
+    db.collection("online_players"),
+    server.id,
+    "uuid",
+    payload.online,
+    (player) => player.uuid,
+    (player) => ({
+      name: player.name,
+      world: player.world,
+      ping: player.ping,
+      // Only persist an address when the server has opted in to IP storage.
+      ...(storeIps && player.ip ? { ip: player.ip } : {}),
+      updated_at: now,
+    }),
+  );
 
   // Track player identity and daily presence even when IP storage is off. This
   // powers the new-vs-returning and retention views without extra plugin data.
