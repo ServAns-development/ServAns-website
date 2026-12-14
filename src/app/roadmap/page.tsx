@@ -3,7 +3,7 @@ import { GitCommitHorizontal, Layers, Orbit, RefreshCw } from "lucide-react";
 import { readPublicRoadmap } from "@/lib/roadmap-store";
 import { UNIVERSE, UNIVERSE_TOTALS } from "@/lib/roadmap-universe";
 import { Copyright } from "@/components/copyright";
-import { PublicRoadmapHeader } from "@/components/roadmap/public-header";
+import { PublicHeader } from "@/components/public-header";
 import { RoadmapBrowser } from "@/components/roadmap/roadmap-browser";
 import { RoadmapChangelog } from "@/components/roadmap/roadmap-changelog";
 import { UniverseExplorer } from "@/components/roadmap/universe-explorer";
@@ -28,7 +28,7 @@ export default async function RoadmapPage() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <PublicRoadmapHeader />
+      <PublicHeader active="roadmap" />
 
       <main>
         <section className="relative overflow-hidden border-b border-line/[0.07]">
