@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
         destination: "/dashboard/settings",
         permanent: false,
       },
+      {
+        // The feature roadmap and the repository universe are now one page.
+        source: "/roadmap/features",
+        destination: "/roadmap",
+        permanent: false,
+      },
     ];
   },
 };

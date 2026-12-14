@@ -353,6 +353,7 @@ a {
   pointer-events: none;
 }
 
+.universe-stage:hover .universe-orbit-spin,
 .universe-stage:focus-within .universe-orbit-spin {
   animation-play-state: paused;
 }

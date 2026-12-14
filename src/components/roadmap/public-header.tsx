@@ -3,11 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
 import { Logo } from "@/components/logo";
 
-export async function PublicRoadmapHeader({
-  active = "roadmap",
-}: {
-  active?: "roadmap" | "features";
-}) {
+export async function PublicRoadmapHeader() {
   const user = await getCurrentUser();
 
   return (
@@ -28,21 +24,8 @@ export async function PublicRoadmapHeader({
             <Link href="/apply" className="transition-colors hover:text-fg">
               Apply
             </Link>
-            <Link
-              href="/roadmap"
-              className={active === "roadmap" ? "text-fg" : "transition-colors hover:text-fg"}
-              aria-current={active === "roadmap" ? "page" : undefined}
-            >
+            <Link href="/roadmap" className="text-fg" aria-current="page">
               Roadmap
-            </Link>
-            <Link
-              href="/roadmap/features"
-              className={`hidden lg:inline ${
-                active === "features" ? "text-fg" : "transition-colors hover:text-fg"
-              }`}
-              aria-current={active === "features" ? "page" : undefined}
-            >
-              Feature roadmap
             </Link>
           </nav>
         </div>

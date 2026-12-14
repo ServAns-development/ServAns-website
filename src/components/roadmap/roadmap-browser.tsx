@@ -136,9 +136,9 @@ export function RoadmapBrowser({ entries }: { entries: RoadmapEntry[] }) {
               aria-label="Search the roadmap"
             />
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:w-[520px] lg:shrink-0">
             <select
-              className="select sm:min-w-[160px]"
+              className="select"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               aria-label="Filter by category"
@@ -151,7 +151,7 @@ export function RoadmapBrowser({ entries }: { entries: RoadmapEntry[] }) {
               ))}
             </select>
             <select
-              className="select sm:min-w-[140px]"
+              className="select"
               value={tag}
               onChange={(event) => setTag(event.target.value)}
               aria-label="Filter by tag"
@@ -164,7 +164,7 @@ export function RoadmapBrowser({ entries }: { entries: RoadmapEntry[] }) {
               ))}
             </select>
             <select
-              className="select sm:min-w-[160px]"
+              className="select"
               value={sort}
               onChange={(event) => setSort(event.target.value as SortMode)}
               aria-label="Sort roadmap entries"

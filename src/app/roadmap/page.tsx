@@ -1,33 +1,34 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, GitCommitHorizontal, Orbit, Sparkles } from "lucide-react";
+import { GitCommitHorizontal, Layers, Orbit, RefreshCw } from "lucide-react";
+import { readPublicRoadmap } from "@/lib/roadmap-store";
+import { UNIVERSE, UNIVERSE_TOTALS } from "@/lib/roadmap-universe";
 import { Copyright } from "@/components/copyright";
 import { PublicRoadmapHeader } from "@/components/roadmap/public-header";
+import { RoadmapBrowser } from "@/components/roadmap/roadmap-browser";
+import { RoadmapChangelog } from "@/components/roadmap/roadmap-changelog";
 import { UniverseExplorer } from "@/components/roadmap/universe-explorer";
-import {
-  LAYER_META,
-  LAYER_ORDER,
-  UNIVERSE,
-  UNIVERSE_TOTALS,
-} from "@/lib/roadmap-universe";
+import { formatRoadmapDateTime } from "@/components/roadmap/meta";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Roadmap",
   description:
-    "Explore the ServAns roadmap as a solar system: five real repositories, each with Core, Mantle and Crust commits from its actual history.",
+    "Explore the ServAns roadmap: planned features, work in progress, completed improvements and the repositories behind them.",
   openGraph: {
     title: "Roadmap · ServAns",
     description:
-      "Explore the ServAns roadmap as a solar system: five real repositories, each with Core, Mantle and Crust commits from its actual history.",
+      "Explore the ServAns roadmap: planned features, work in progress, completed improvements and the repositories behind them.",
   },
 };
 
-export default function RoadmapUniversePage() {
+export default async function RoadmapPage() {
+  const roadmap = await readPublicRoadmap();
+  const stats = roadmap.stats;
+
   return (
     <div className="min-h-screen bg-canvas">
-      <PublicRoadmapHeader active="roadmap" />
+      <PublicRoadmapHeader />
 
       <main>
         <section className="relative overflow-hidden border-b border-line/[0.07]">
@@ -37,99 +38,113 @@ export default function RoadmapUniversePage() {
           <div className="container-page relative py-10 sm:py-14">
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-end">
               <div>
-                <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-ink-500">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  ServAns · Repository roadmap
+                <p className="text-xs font-medium uppercase tracking-wider text-ink-500">
+                  ServAns · Roadmap
                 </p>
                 <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-                  Every repository, one solar system
+                  What we're building
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-400 sm:text-base">
-                  The website is the star; the plugin, bot, assets and organisation files orbit
-                  around it. Open a body to slice it open and read its history from the core
-                  outward — foundations first, then the big features, and finally the polish on the
-                  surface.
+                  Planned features, work in progress and everything that has already shipped —
+                  along with the repositories that make it all.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-2">
                   <span className="badge">
-                    <Orbit className="h-3 w-3" />
-                    {UNIVERSE_TOTALS.repositories} repositories
+                    <RefreshCw className="h-3 w-3" />
+                    {roadmap.lastUpdated
+                      ? `Last updated ${formatRoadmapDateTime(roadmap.lastUpdated)}`
+                      : "No updates yet"}
                   </span>
                   <span className="badge">
-                    <GitCommitHorizontal className="h-3 w-3" />
-                    {UNIVERSE_TOTALS.commits} real commits
+                    <Layers className="h-3 w-3" />
+                    {stats.total} public {stats.total === 1 ? "feature" : "features"}
                   </span>
-                  <Link
-                    href="/roadmap/features"
-                    className="badge transition-colors hover:border-line/20 hover:text-fg"
-                  >
-                    Feature roadmap
-                    <ArrowRight className="h-3 w-3" />
-                  </Link>
                 </div>
               </div>
 
               <div className="card p-5 shadow-glow">
                 <p className="text-xs font-medium uppercase tracking-wider text-ink-500">
-                  System composition
+                  Roadmap progress
                 </p>
-                <div className="mt-3 flex items-end gap-2">
+                <div className="mt-2 flex items-end gap-2">
                   <span className="font-mono text-4xl font-medium tracking-tight text-fg">
-                    {UNIVERSE_TOTALS.repositories}
+                    {stats.completion}%
                   </span>
-                  <span className="pb-1 text-xs text-ink-500">repositories</span>
+                  <span className="pb-1 text-xs text-ink-500">complete</span>
                 </div>
-                <p className="mt-1 text-[11px] text-ink-500">
-                  1 star · {UNIVERSE_TOTALS.planets} planets
-                </p>
-                <ul className="mt-4 space-y-2 border-t border-line/[0.07] pt-4">
-                  {UNIVERSE.map((body) => (
-                    <li key={body.id} className="flex items-center gap-2.5 text-xs">
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ background: body.accent, boxShadow: `0 0 8px ${body.accent}80` }}
-                      />
-                      <span className="min-w-0 flex-1 truncate text-ink-300">{body.name}</span>
-                      <span className="truncate font-mono text-[10px] text-ink-500">
-                        {body.repo}
-                      </span>
-                      <span className="font-mono text-[10px] text-ink-400">
-                        {body.totalCommits}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div
+                  className="mt-4 h-2 overflow-hidden rounded-full bg-overlay/[0.06]"
+                  role="progressbar"
+                  aria-label="Overall roadmap completion"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={stats.completion}
+                >
+                  <div
+                    className="h-full rounded-full bg-accent"
+                    style={{ width: `${stats.completion}%` }}
+                  />
+                </div>
+                <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line/[0.07] pt-4 text-xs">
+                  <div>
+                    <dt className="text-ink-500">Planned</dt>
+                    <dd className="mt-0.5 font-mono text-lg text-ink-200">{stats.planned}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-500">In progress</dt>
+                    <dd className="mt-0.5 font-mono text-lg text-ink-200">{stats.inProgress}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-ink-500">Completed</dt>
+                    <dd className="mt-0.5 font-mono text-lg text-ink-200">{stats.completed}</dd>
+                  </div>
+                </dl>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="container-page space-y-6 py-8 sm:py-10">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {LAYER_ORDER.map((id, index) => (
-              <div key={id} className="card flex items-start gap-3 p-4">
-                <span className="font-mono text-[10px] text-ink-600">0{index + 1}</span>
-                <div>
-                  <p className="text-xs font-medium text-fg">
-                    {LAYER_META[id].label}{" "}
-                    <span className="font-normal text-ink-500">· {LAYER_META[id].depth}</span>
-                  </p>
-                  <p className="mt-1 text-[11px] leading-4 text-ink-500">
-                    {LAYER_META[id].description}
-                  </p>
-                </div>
+        <div className="container-page space-y-12 py-8 sm:py-10">
+          <section aria-labelledby="features-title" className="space-y-5">
+            <div>
+              <h2 id="features-title" className="text-xl font-semibold tracking-tight text-fg">
+                Features
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-400">
+                Follow what is planned, what is being built and what is already done. Open a card
+                for details.
+              </p>
+            </div>
+            <RoadmapBrowser entries={roadmap.entries} />
+          </section>
+
+          <section aria-labelledby="universe-title" className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-ink-500">
+                  Under the hood
+                </p>
+                <h2
+                  id="universe-title"
+                  className="mt-1 flex items-center gap-2 text-xl font-semibold tracking-tight text-fg"
+                >
+                  <Orbit className="h-5 w-5 text-ink-400" />
+                  The ServAns solar system
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-ink-400">
+                  Every repository is a body orbiting the website star. Pick one to slice it open
+                  and read the real commits behind it.
+                </p>
               </div>
-            ))}
-          </div>
+              <span className="badge">
+                <GitCommitHorizontal className="h-3 w-3" />
+                {UNIVERSE_TOTALS.repositories} repositories · {UNIVERSE_TOTALS.commits} commits
+              </span>
+            </div>
+            <UniverseExplorer bodies={UNIVERSE} />
+          </section>
 
-          <UniverseExplorer bodies={UNIVERSE} />
-
-          <p className="text-center text-[11px] leading-5 text-ink-600">
-            Generated from the real commit history of the ServAns-development repositories. Every
-            commit appears exactly once, in the layer it helped build.
-          </p>
-
+          <RoadmapChangelog history={roadmap.history.slice(0, 12)} />
           <Copyright className="border-t border-line/[0.07] pt-5" />
         </div>
       </main>

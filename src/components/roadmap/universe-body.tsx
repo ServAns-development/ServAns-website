@@ -1,14 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  ExternalLink,
-  GitBranch,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink, GitBranch, Sparkles } from "lucide-react";
 import {
   LAYER_META,
   LAYER_ORDER,
@@ -62,9 +55,6 @@ export function UniverseBody({
           <span className="badge">
             <GitBranch className="h-3 w-3" />
             {body.totalCommits} commits
-          </span>
-          <span className="badge">
-            <Layers className="h-3 w-3" />3 layers
           </span>
           {latest && (
             <span className="badge">Latest commit {formatRoadmapDate(latest)}</span>
@@ -133,7 +123,7 @@ export function UniverseBody({
           </div>
         </div>
 
-        <CommitPanel body={body} layerId={layerId} onSelect={setLayerId} />
+        <CommitPanel body={body} layerId={layerId} />
       </div>
     </div>
   );
@@ -311,11 +301,9 @@ function CrossSection({
 function CommitPanel({
   body,
   layerId,
-  onSelect,
 }: {
   body: CelestialBody;
   layerId: UniverseLayerId;
-  onSelect: (id: UniverseLayerId) => void;
 }) {
   const layer = body.layers.find((entry) => entry.id === layerId) ?? body.layers[0];
 
@@ -339,29 +327,6 @@ function CommitPanel({
           </span>
         </div>
         <p className="mt-2 text-xs leading-5 text-ink-400">{layer.summary}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Switch layer">
-          {LAYER_ORDER.map((id) => {
-            const entry = body.layers.find((candidate) => candidate.id === id);
-            if (!entry) return null;
-            const selected = id === layerId;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onSelect(id)}
-                aria-pressed={selected}
-                className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
-                  selected
-                    ? "border-transparent bg-overlay/10 text-fg"
-                    : "border-line/10 text-ink-400 hover:border-line/20 hover:text-fg"
-                }`}
-              >
-                {LAYER_META[id].label}{" "}
-                <span className="font-mono text-[10px] text-ink-500">{entry.commits.length}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {layer.commits.length === 0 ? (
