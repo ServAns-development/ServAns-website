@@ -5,7 +5,16 @@ export const ACCOUNTS_COOKIE_NAME = "servans_accounts";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 function secret(): string {
-  return process.env.SESSION_SECRET?.trim() || "servans-local-development-secret-change-me";
+  const value = process.env.SESSION_SECRET?.trim();
+  if (value) {
+    return value;
+  }
+  if (process.env.NODE_ENV === "production") {
+    // Fail closed: the development fallback is public, so using it in production
+    // would let anyone forge a session for any account.
+    throw new Error("SESSION_SECRET is not set. Refusing to sign sessions with the development secret.");
+  }
+  return "servans-local-development-secret-change-me";
 }
 
 export function hashPassword(password: string): string {
