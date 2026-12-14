@@ -112,4 +112,24 @@ async function createIndexes(db: Db): Promise<void> {
     db.collection("roadmap_history").createIndex({ featureId: 1, at: -1 }),
     db.collection("roadmap_history").createIndex({ at: -1 }),
   ]);
+
+  // Account names are unique case-insensitively, matching isNameTaken(). This
+  // is created on its own because a database that already contains duplicate
+  // names would reject it; log and keep starting rather than taking the whole
+  // app down, and let callers still report duplicate-key errors.
+  try {
+    await db
+      .collection("users")
+      .createIndex({ name: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
+  } catch (error) {
+    console.warn(
+      "[db] Could not create the unique users.name index. Resolve duplicate account names and restart.",
+      error,
+    );
+  }
+}
+
+/** True for a MongoDB duplicate-key write error (unique index violation). */
+export function isDuplicateKeyError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === 11000;
 }

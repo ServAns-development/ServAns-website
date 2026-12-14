@@ -61,7 +61,7 @@ export async function POST(request: Request, { params }: Params) {
     }
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === 11000) {
-      return jsonError("An account with that email already exists", 409);
+      return jsonError("An account with that email or account name already exists", 409);
     }
     throw error;
   }

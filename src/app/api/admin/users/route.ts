@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, isAdmin, findUserByEmail, isNameTaken } from "@/lib/session";
-import { getDb } from "@/lib/db";
+import { getDb, isDuplicateKeyError } from "@/lib/db";
 import { hashPassword, isAdminEmail } from "@/lib/auth";
 import { jsonError, readJson } from "@/lib/http";
 import { newId } from "@/lib/keys";
@@ -48,15 +48,22 @@ export async function POST(request: Request) {
   const id = newId();
   const role = isAdminEmail(email) ? "admin" : requestedRole;
   const db = await getDb();
-  await db.collection("users").insertOne({
-    id,
-    email,
-    name,
-    password_hash: await hashPassword(password),
-    role,
-    plan,
-    created_at: Date.now(),
-  });
+  try {
+    await db.collection("users").insertOne({
+      id,
+      email,
+      name,
+      password_hash: await hashPassword(password),
+      role,
+      plan,
+      created_at: Date.now(),
+    });
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      return jsonError("An account with that email or account name already exists", 409);
+    }
+    throw error;
+  }
 
   return NextResponse.json({
     ok: true,

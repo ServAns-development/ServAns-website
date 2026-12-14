@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import { getDb, isDuplicateKeyError } from "@/lib/db";
 import { createSessionToken, hashPassword, isAdminEmail } from "@/lib/auth";
 import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { findUserByEmail, isNameTaken } from "@/lib/session";
@@ -53,15 +53,24 @@ export async function POST(request: Request) {
   const role = isAdminEmail(email) ? "admin" : "user";
   const plan = "free";
   const db = await getDb();
-  await db.collection("users").insertOne({
-    id,
-    email,
-    name,
-    password_hash: await hashPassword(password),
-    role,
-    plan,
-    created_at: Date.now(),
-  });
+  try {
+    await db.collection("users").insertOne({
+      id,
+      email,
+      name,
+      password_hash: await hashPassword(password),
+      role,
+      plan,
+      created_at: Date.now(),
+    });
+  } catch (error) {
+    // The pre-checks above are not atomic; a concurrent signup can claim the
+    // same email or name between the check and the insert.
+    if (isDuplicateKeyError(error)) {
+      return jsonError("An account with that email or account name already exists", 409);
+    }
+    throw error;
+  }
 
   const { sessionToken, tokens } = await readAccountCookie();
   const token = createSessionToken(id);
