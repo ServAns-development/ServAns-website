@@ -45,6 +45,19 @@ export async function POST(request: Request) {
 
   try {
     const payload = parseIngestPayload(body);
+    // Samples must move forward. A plugin with a lagging clock (or a replayed
+    // request) must not be able to insert history behind samples we already
+    // have, which would skew session and daily-presence bookkeeping.
+    const lastSeen = server.last_seen_at ?? 0;
+    if (lastSeen > 0 && payload.timestamp <= lastSeen) {
+      return NextResponse.json(
+        {
+          error:
+            "Sample timestamp is not newer than the last accepted sample. Check the server clock.",
+        },
+        { status: 409 },
+      );
+    }
     await recordIngest(server, payload, hostIp);
     return NextResponse.json({
       ok: true,
