@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, isAdmin } from "@/lib/session";
+import { findUserById, getCurrentUser, isAdmin } from "@/lib/session";
 import { getDb } from "@/lib/db";
 import { createSessionToken, hashPassword } from "@/lib/auth";
 import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
@@ -17,6 +17,16 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   const { id } = await params;
+  const target = await findUserById(id);
+  if (!target) {
+    return jsonError("User not found", 404);
+  }
+  // Owner accounts (ADMIN_EMAILS) gate finance and other company-level data.
+  // Staff admins must not be able to take one over by resetting its password.
+  if (target.owner && target.id !== user.id) {
+    return jsonError("Only the instance owner can change this account's password", 403);
+  }
+
   const body = await readJson(request);
   const password =
     body && typeof body === "object" && typeof (body as Record<string, unknown>).password === "string"
