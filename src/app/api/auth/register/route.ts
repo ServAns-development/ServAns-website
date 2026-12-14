@@ -5,10 +5,21 @@ import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/
 import { findUserByEmail, isNameTaken } from "@/lib/session";
 import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 import { newId } from "@/lib/keys";
+import { clientIp } from "@/lib/client-ip";
+import { rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const registerLimit = rateLimit(
+    `register:ip:${clientIp(request) ?? "unknown"}`,
+    10,
+    60 * 60 * 1000,
+  );
+  if (!registerLimit.ok) {
+    return rateLimitedResponse(registerLimit.retryAfterSeconds);
+  }
+
   const body = await readJson(request);
   if (!body || typeof body !== "object") {
     return jsonError("Invalid request body");

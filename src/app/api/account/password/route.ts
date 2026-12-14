@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { createSessionToken, hashPassword, verifyPassword } from "@/lib/auth";
 import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
+import { rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,12 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return jsonError("Sign in required", 401);
+  }
+
+  // A signed-in attacker must not be able to brute-force the current password.
+  const passwordLimit = rateLimit(`password:user:${user.id}`, 10, 15 * 60 * 1000);
+  if (!passwordLimit.ok) {
+    return rateLimitedResponse(passwordLimit.retryAfterSeconds);
   }
 
   const body = await readJson(request);

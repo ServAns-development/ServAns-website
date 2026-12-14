@@ -4,6 +4,8 @@ import { createSessionToken, isAdminEmail, verifyPassword } from "@/lib/auth";
 import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { findUserByLogin } from "@/lib/session";
 import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
+import { clientIp } from "@/lib/client-ip";
+import { rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -24,6 +26,22 @@ export async function POST(request: Request) {
 
   if (!identifier.trim() || !password) {
     return jsonError("Email or account name and password are required");
+  }
+
+  const ip = clientIp(request) ?? "unknown";
+  const ipLimit = rateLimit(`login:ip:${ip}`, 30, 15 * 60 * 1000);
+  if (!ipLimit.ok) {
+    return rateLimitedResponse(ipLimit.retryAfterSeconds);
+  }
+  // Per-source-and-account throttle: enough attempts for typos, far short of
+  // what guessing a password needs.
+  const accountLimit = rateLimit(
+    `login:account:${ip}:${identifier.trim().toLowerCase()}`,
+    10,
+    15 * 60 * 1000,
+  );
+  if (!accountLimit.ok) {
+    return rateLimitedResponse(accountLimit.retryAfterSeconds);
   }
 
   const lookup = await findUserByLogin(identifier);
