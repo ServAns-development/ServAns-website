@@ -71,7 +71,6 @@ const BODIES = [
       "The central star. Accounts, dashboards, analytics and the admin tools that hold the whole ecosystem together.",
     layers: {
       core: {
-        name: "Stellar core",
         summary:
           "Initial scaffolding, Vercel hosting, branding, accounts, plans, Discord sign-in and multi-account sessions.",
         commits: [
@@ -80,7 +79,6 @@ const BODIES = [
         ],
       },
       mantle: {
-        name: "Radiative mantle",
         summary:
           "Server administration, analytics, player insights, geolocation maps, sharing, applications and the public roadmap.",
         commits: [
@@ -93,7 +91,6 @@ const BODIES = [
         ],
       },
       crust: {
-        name: "Photosphere",
         summary:
           "Badges, footer links, OpenGraph previews, copy tweaks and the small surface patches that finish a release.",
         commits: [
@@ -116,18 +113,15 @@ const BODIES = [
       "The inner rocky world. A lightweight Java plugin streaming live telemetry from every Minecraft server to the star.",
     layers: {
       core: {
-        name: "Iron core",
         summary: "Repository genesis and the plugin's startup and shutdown lifecycle.",
         commits: ["b36a2ae", "4873677", "939f436"],
       },
       mantle: {
-        name: "Magma mantle",
         summary:
           "Telemetry payloads, opt-in IP reporting, API version handshakes and the 1.1-alpha feature release.",
         commits: ["6657aad", "90118e8", "ab32586", "692abdc"],
       },
       crust: {
-        name: "Basalt crust",
         summary: "Quick field patches and small surface adjustments.",
         commits: ["924c81c", "80ba63c"],
       },
@@ -144,7 +138,6 @@ const BODIES = [
       "The ringed world. Tickets, live web chat and moderation, bridging Discord threads with the dashboard.",
     layers: {
       core: {
-        name: "Tectonic core",
         summary:
           "Bot scaffolding, MongoDB configuration, private-thread tickets, hosting and interaction handling.",
         commits: [
@@ -153,7 +146,6 @@ const BODIES = [
         ],
       },
       mantle: {
-        name: "Convective mantle",
         summary:
           "Ticket workflows, claims and transfers, transcripts, the container editor, snippets, audit logs, moderation and slash commands.",
         commits: [
@@ -165,7 +157,6 @@ const BODIES = [
         ],
       },
       crust: {
-        name: "Atmospheric crust",
         summary:
           "Badge rules, responsive polish, hierarchy tweaks, reverts and command clean-ups.",
         commits: [
@@ -187,17 +178,14 @@ const BODIES = [
       "A crystalline world. Logos, banners and teaser videos that give ServAns its face.",
     layers: {
       core: {
-        name: "Crystal core",
         summary: "The first vector logos, icons and banners.",
         commits: ["7e5b0f6", "f3f1b81"],
       },
       mantle: {
-        name: "Media mantle",
         summary: "Teaser videos one through five, tracked with Git LFS.",
         commits: ["efc6382", "d094ff8", "05e0e71"],
       },
       crust: {
-        name: "Surface crust",
         summary: "Reorganising exports into clean svg/ and png/ directories.",
         commits: ["8071603"],
       },
@@ -214,17 +202,14 @@ const BODIES = [
       "The outer guardian. Organisation profile docs, issue forms and community templates.",
     layers: {
       core: {
-        name: "Foundation core",
         summary: "The first upload of organisation-wide community files.",
         commits: ["751cefc"],
       },
       mantle: {
-        name: "Template mantle",
         summary: "The bug report issue form.",
         commits: ["09d47be"],
       },
       crust: {
-        name: "Orbital crust",
         summary: "Moving config, feature requests and the profile README into GitHub's expected paths.",
         commits: ["070294a", "5a26d62", "cea1bcd"],
       },
@@ -268,7 +253,7 @@ for (const body of BODIES) {
       });
     }
     resolved.sort((a, b) => b.date.localeCompare(a.date));
-    layers.push({ id: layerId, name: layer.name, summary: layer.summary, commits: resolved });
+    layers.push({ id: layerId, summary: layer.summary, commits: resolved });
   }
 
   const totalMapped = layers.reduce((sum, layer) => sum + layer.commits.length, 0);
@@ -313,7 +298,6 @@ function layerLiteral(layer) {
   return [
     `      {`,
     `        id: ${JSON.stringify(layer.id)},`,
-    `        name: ${JSON.stringify(layer.name)},`,
     `        summary: ${JSON.stringify(layer.summary)},`,
     `        commits: [`,
     ...layer.commits.map(commitLiteral),
@@ -345,9 +329,9 @@ const header = `/**
  * The ServAns repository universe.
  *
  * Generated from the real commit history of the five ServAns-development
- * repositories (130 commits) and the Core / Mantle / Crust grouping supplied
- * for the roadmap. Regenerate this file from GitHub commit data rather than
- * editing it by hand, so the roadmap never invents history:
+ * repositories (130 commits), grouped into the foundations, main features and
+ * polish stages of each repository. Regenerate this file from GitHub commit
+ * data rather than editing it by hand, so the roadmap never invents history:
  *
  *   npm run universe:build
  *
@@ -370,8 +354,6 @@ export type UniverseCommit = {
 
 export type UniverseLayer = {
   id: UniverseLayerId;
-  /** Geological name for this layer, e.g. "Stellar core". */
-  name: string;
   /** What lives in this layer. */
   summary: string;
   /** Newest first. */
@@ -399,22 +381,19 @@ export const LAYER_ORDER: UniverseLayerId[] = ["core", "mantle", "crust"];
 
 export const LAYER_META: Record<
   UniverseLayerId,
-  { label: string; depth: string; description: string }
+  { label: string; description: string }
 > = {
   core: {
-    label: "Core",
-    depth: "Innermost",
-    description: "The foundations everything else is built on.",
+    label: "Foundations",
+    description: "Setup, scaffolding and the basics everything else is built on.",
   },
   mantle: {
-    label: "Mantle",
-    depth: "Middle",
-    description: "The large features and systems between core and surface.",
+    label: "Main features",
+    description: "The larger features and systems added once the foundation was in place.",
   },
   crust: {
-    label: "Crust",
-    depth: "Surface",
-    description: "Polish, hotfixes and small changes on the surface.",
+    label: "Polish & fixes",
+    description: "Smaller tweaks, fixes and cleanup on top of the finished work.",
   },
 };
 

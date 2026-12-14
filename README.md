@@ -290,12 +290,14 @@ hand-written.
 `/roadmap` is the interactive repository roadmap. It maps the five ServAns-development
 repositories as a solar system: `ServAns-website` is the central star; `ServAns`,
 `ServAns-discord-bot`, `assets` and `.github` orbit around it. Selecting a body opens a
-Core → Mantle → Crust cross-section: the core holds foundations, the mantle holds the
-large features, and the crust holds polish and hotfixes. Every ring lists its real commits
-with the hash, author, date and message, linking to the commit on GitHub.
+cross-section grouped into three plain stages: **Foundations** in the centre (setup and
+scaffolding), **Main features** in the middle, and **Polish & fixes** on the outer ring
+(smaller tweaks and cleanup). The diagram and the layer cards use the same names, and every
+layer lists its real commits with the hash, author, date and message, linking to the commit
+on GitHub.
 
-The previous feature roadmap lives at `/roadmap/features`, and `/roadmap/universe`
-redirects to `/roadmap`.
+The feature list and the repository universe share the single `/roadmap` page. The old
+`/roadmap/features` and `/roadmap/universe` URLs redirect there.
 
 The view is static: no GitHub API calls happen at runtime. The data in
 `src/lib/roadmap-universe.ts` is generated from `scripts/servans-commits.csv` (the

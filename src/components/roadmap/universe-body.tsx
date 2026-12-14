@@ -17,7 +17,13 @@ export function UniverseBody({
   body: CelestialBody;
   onBack: () => void;
 }) {
-  const [layerId, setLayerId] = useState<UniverseLayerId>("core");
+  const [layerId, setLayerId] = useState<UniverseLayerId>(() => {
+    const largest = body.layers.reduce(
+      (best, layer) => (layer.commits.length > best.commits.length ? layer : best),
+      body.layers[0],
+    );
+    return largest.id;
+  });
   const latest = body.layers
     .flatMap((entry) => entry.commits)
     .reduce((newest, commit) => (commit.date > newest ? commit.date : newest), "");
@@ -67,16 +73,17 @@ export function UniverseBody({
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-medium text-fg">Cross-section</h3>
               <span className="font-mono text-[10px] uppercase tracking-wider text-ink-600">
-                Core → Crust
+                Center → edge
               </span>
             </div>
             <CrossSection body={body} layerId={layerId} onSelect={setLayerId} />
-            <p className="mt-3 text-center text-[11px] text-ink-500">
-              Select a layer to read the commits that built it.
+            <p className="mt-3 text-center text-[11px] leading-5 text-ink-500">
+              Center is the foundations, the outer ring is the polish and fixes.
+              Select a layer to read its commits.
             </p>
           </div>
 
-          <div className="space-y-2" role="group" aria-label="Planetary layers">
+          <div className="space-y-2" role="group" aria-label="Repository layers">
             {LAYER_ORDER.map((id) => {
               const entry = body.layers.find((candidate) => candidate.id === id);
               if (!entry) return null;
@@ -105,8 +112,7 @@ export function UniverseBody({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-xs font-medium text-fg">
-                        {LAYER_META[id].label}{" "}
-                        <span className="text-ink-500">· {LAYER_META[id].depth}</span>
+                        {LAYER_META[id].label}
                       </span>
                       <span className="shrink-0 font-mono text-[10px] text-ink-400">
                         {entry.commits.length}
@@ -178,7 +184,7 @@ function CrossSection({
         viewBox="0 0 400 400"
         className="relative h-full w-full"
         role="group"
-        aria-label={`${body.name} cross-section: core, mantle and crust`}
+        aria-label={`${body.name} layers: foundations, main features, polish and fixes`}
       >
         <defs>
           <radialGradient id={`u-core-${body.id}`} cx="36%" cy="30%" r="80%">
@@ -257,7 +263,7 @@ function CrossSection({
             letterSpacing="2.4"
             fill="rgba(255,255,255,0.72)"
           >
-            Crust · {counts.crust}
+            Polish &amp; fixes · {counts.crust}
           </text>
           <text
             x="200"
@@ -267,18 +273,18 @@ function CrossSection({
             letterSpacing="2.4"
             fill="rgba(255,255,255,0.78)"
           >
-            Mantle · {counts.mantle}
+            Main features · {counts.mantle}
           </text>
           <text
             x="200"
             y="198"
             textAnchor="middle"
-            fontSize="15"
+            fontSize="13"
             fontWeight="600"
-            letterSpacing="3"
+            letterSpacing="2"
             fill={coreInk}
           >
-            CORE
+            FOUNDATIONS
           </text>
           <text
             x="200"
@@ -312,10 +318,10 @@ function CommitPanel({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="text-[10px] font-medium uppercase tracking-wider text-ink-500">
-              {LAYER_META[layer.id].depth} layer
+              Selected layer
             </p>
             <h3 id="universe-layer-title" className="mt-0.5 text-lg font-medium text-fg">
-              {layer.name}
+              {LAYER_META[layer.id].label}
             </h3>
           </div>
           <span

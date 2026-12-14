@@ -2,9 +2,9 @@
  * The ServAns repository universe.
  *
  * Generated from the real commit history of the five ServAns-development
- * repositories (130 commits) and the Core / Mantle / Crust grouping supplied
- * for the roadmap. Regenerate this file from GitHub commit data rather than
- * editing it by hand, so the roadmap never invents history:
+ * repositories (130 commits), grouped into the foundations, main features and
+ * polish stages of each repository. Regenerate this file from GitHub commit
+ * data rather than editing it by hand, so the roadmap never invents history:
  *
  *   npm run universe:build
  *
@@ -27,8 +27,6 @@ export type UniverseCommit = {
 
 export type UniverseLayer = {
   id: UniverseLayerId;
-  /** Geological name for this layer, e.g. "Stellar core". */
-  name: string;
   /** What lives in this layer. */
   summary: string;
   /** Newest first. */
@@ -56,22 +54,19 @@ export const LAYER_ORDER: UniverseLayerId[] = ["core", "mantle", "crust"];
 
 export const LAYER_META: Record<
   UniverseLayerId,
-  { label: string; depth: string; description: string }
+  { label: string; description: string }
 > = {
   core: {
-    label: "Core",
-    depth: "Innermost",
-    description: "The foundations everything else is built on.",
+    label: "Foundations",
+    description: "Setup, scaffolding and the basics everything else is built on.",
   },
   mantle: {
-    label: "Mantle",
-    depth: "Middle",
-    description: "The large features and systems between core and surface.",
+    label: "Main features",
+    description: "The larger features and systems added once the foundation was in place.",
   },
   crust: {
-    label: "Crust",
-    depth: "Surface",
-    description: "Polish, hotfixes and small changes on the surface.",
+    label: "Polish & fixes",
+    description: "Smaller tweaks, fixes and cleanup on top of the finished work.",
   },
 };
 
@@ -89,7 +84,6 @@ export const UNIVERSE: CelestialBody[] = [
     layers: [
       {
         id: "core",
-        name: "Stellar core",
         summary: "Initial scaffolding, Vercel hosting, branding, accounts, plans, Discord sign-in and multi-account sessions.",
         commits: [
           { hash: "ef57e733c65c29a15d7ca7acb6916a9af79ab65c", short: "ef57e73", author: "MatuMaKa", date: "2026-11-30T18:22:30.000Z", subject: "Add time-limited Premium trials" },
@@ -108,7 +102,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "mantle",
-        name: "Radiative mantle",
         summary: "Server administration, analytics, player insights, geolocation maps, sharing, applications and the public roadmap.",
         commits: [
           { hash: "69277c58db2448eba5921d9c921f051acea435a9", short: "69277c5", author: "garfieldontop", date: "2026-12-09T22:21:14.000Z", subject: "Add public roadmap with protected admin management" },
@@ -146,7 +139,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "crust",
-        name: "Photosphere",
         summary: "Badges, footer links, OpenGraph previews, copy tweaks and the small surface patches that finish a release.",
         commits: [
           { hash: "3447d9a3f3ace44b815d063e3aaa4a08cdea4c97", short: "3447d9a", author: "MatuMaKa", date: "2026-12-08T20:18:33.000Z", subject: "Add sorting to admin application submissions" },
@@ -188,7 +180,6 @@ export const UNIVERSE: CelestialBody[] = [
     layers: [
       {
         id: "core",
-        name: "Iron core",
         summary: "Repository genesis and the plugin's startup and shutdown lifecycle.",
         commits: [
           { hash: "939f4362a5e5277f58946e4db468671954399d83", short: "939f436", author: "MatuMaKa", date: "2026-12-02T14:07:35.000Z", subject: "Disable only ServAns when no dashboard key is configured" },
@@ -198,7 +189,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "mantle",
-        name: "Magma mantle",
         summary: "Telemetry payloads, opt-in IP reporting, API version handshakes and the 1.1-alpha feature release.",
         commits: [
           { hash: "692abdcb084da23d9a8e12b00f59abee2d39373d", short: "692abdc", author: "MatuMaKa", date: "2026-12-07T20:09:43.000Z", subject: "Report plugin api-version for compatibility checks" },
@@ -209,7 +199,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "crust",
-        name: "Basalt crust",
         summary: "Quick field patches and small surface adjustments.",
         commits: [
           { hash: "80ba63cd58da10767166fd16c8badc21ee908e08", short: "80ba63c", author: "MatuMaKa", date: "2026-12-01T18:36:50.000Z", subject: "A few more changes UwU" },
@@ -231,7 +220,6 @@ export const UNIVERSE: CelestialBody[] = [
     layers: [
       {
         id: "core",
-        name: "Tectonic core",
         summary: "Bot scaffolding, MongoDB configuration, private-thread tickets, hosting and interaction handling.",
         commits: [
           { hash: "aeec09cf1ad1a2f6fa7da302ce6d748b865c2a5e", short: "aeec09c", author: "MatuMaKa", date: "2026-12-02T19:56:27.000Z", subject: "Log the bot's storage backend and database name at startup" },
@@ -245,7 +233,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "mantle",
-        name: "Convective mantle",
         summary: "Ticket workflows, claims and transfers, transcripts, the container editor, snippets, audit logs, moderation and slash commands.",
         commits: [
           { hash: "a4c873efdc32545c9171b94385462ebde72257b9", short: "a4c873e", author: "MatuMaKa", date: "2026-12-08T20:25:10.000Z", subject: "Add public /faq slash command from config snippets" },
@@ -277,7 +264,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "crust",
-        name: "Atmospheric crust",
         summary: "Badge rules, responsive polish, hierarchy tweaks, reverts and command clean-ups.",
         commits: [
           { hash: "9cf982b337eda89ce7a8d4a20bc82ea552caaf37", short: "9cf982b", author: "MatuMaKa", date: "2026-12-04T15:10:53.000Z", subject: "Remove claim, unclaim, transfer and awaiting slash commands" },
@@ -310,7 +296,6 @@ export const UNIVERSE: CelestialBody[] = [
     layers: [
       {
         id: "core",
-        name: "Crystal core",
         summary: "The first vector logos, icons and banners.",
         commits: [
           { hash: "f3f1b8147250c75bdebbee6f2cff1e00052ce77b", short: "f3f1b81", author: "MatuMaKa", date: "2026-11-26T16:12:24.000Z", subject: "Add ServAns SVG assets (banner, icons, logo)" },
@@ -319,7 +304,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "mantle",
-        name: "Media mantle",
         summary: "Teaser videos one through five, tracked with Git LFS.",
         commits: [
           { hash: "05e0e714bbcc05543c6a3db8b9389e3d2f8c11e4", short: "05e0e71", author: "MatuMaKa", date: "2026-12-07T20:41:14.000Z", subject: "Add ServAns teaser video 5" },
@@ -329,7 +313,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "crust",
-        name: "Surface crust",
         summary: "Reorganising exports into clean svg/ and png/ directories.",
         commits: [
           { hash: "8071603d9e7c2f7c099ada899d79d26d03ef6149", short: "8071603", author: "MatuMaKa", date: "2026-11-26T16:17:45.000Z", subject: "Reorganize assets into svg/ and png/ directories" },
@@ -350,7 +333,6 @@ export const UNIVERSE: CelestialBody[] = [
     layers: [
       {
         id: "core",
-        name: "Foundation core",
         summary: "The first upload of organisation-wide community files.",
         commits: [
           { hash: "751cefc54f3087e3f231884cbaf6af094e22249d", short: "751cefc", author: "MatuMaKa", date: "2026-11-29T11:05:46.000Z", subject: "Add files via upload" },
@@ -358,7 +340,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "mantle",
-        name: "Template mantle",
         summary: "The bug report issue form.",
         commits: [
           { hash: "09d47be9fd7e171a3147d10a37b1c090f071be09", short: "09d47be", author: "MatuMaKa", date: "2026-11-29T11:06:56.000Z", subject: "Update bug report template" },
@@ -366,7 +347,6 @@ export const UNIVERSE: CelestialBody[] = [
       },
       {
         id: "crust",
-        name: "Orbital crust",
         summary: "Moving config, feature requests and the profile README into GitHub's expected paths.",
         commits: [
           { hash: "cea1bcd7a7dd18be7a4808f06fedd6c2fb0982fd", short: "cea1bcd", author: "MatuMaKa", date: "2026-11-29T11:07:39.000Z", subject: "Rename README.md to profile/README.md" },
