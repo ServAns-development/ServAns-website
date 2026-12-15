@@ -28,6 +28,7 @@ const YOUTUBE_CHANNEL = "https://www.youtube.com/@ServAns-development";
 const VIDEOS = [
   { id: "kFp711p_wzA", title: "ServAns Teaser 1" },
   { id: "NyrAe-x-7us", title: "ServAns Teaser 2" },
+  { id: "LCEEUS6u_4I", title: "ServAns Teaser 3" },
 ];
 
 export default async function HomePage() {
