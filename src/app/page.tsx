@@ -19,8 +19,27 @@ import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { Copyright } from "@/components/copyright";
 import { Logo } from "@/components/logo";
+import { VideoShowcase } from "@/components/video-showcase";
+import { YoutubeIcon } from "@/components/youtube-icon";
 
 export const dynamic = "force-dynamic";
+
+const YOUTUBE_CHANNEL = "https://www.youtube.com/@ServAns-development";
+const FEATURED_VIDEO = {
+  id: "kFp711p_wzA",
+  title: "ServAns Teaser 1",
+  blurb:
+    "A quick look at the dashboard you get after pairing a server: live tick health, player history and the worlds behind them.",
+  highlights: ["TPS, MSPT and player history", "Worlds, chunks and entity counts", "Server and plugin health"],
+};
+
+const SECONDARY_VIDEO = {
+  id: "NyrAe-x-7us",
+  title: "ServAns Teaser 2",
+  blurb:
+    "Discover how ServAns gives you complete visibility into your Minecraft server without running it yourself.",
+  highlights: ["Real-time metrics dashboard", "Player activity tracking", "World and chunk visualization"],
+};
 
 export default async function HomePage() {
   const [user, announcement] = await Promise.all([getCurrentUser(), getAnnouncement()]);
@@ -236,6 +255,35 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <section id="videos" className="border-b border-line/[0.07] py-20 sm:py-28">
+          <div className="container-page">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-medium uppercase tracking-wider text-ink-500">On YouTube</p>
+                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+                  See ServAns in motion.
+                </h2>
+                <p className="mt-4 text-sm leading-6 text-ink-400">
+                  Teasers and walkthroughs from the ServAns channel, showing the analytics you get from a
+                  single plugin key.
+                </p>
+              </div>
+              <a
+                href={YOUTUBE_CHANNEL}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-secondary h-10 shrink-0 self-start px-4 sm:self-auto"
+              >
+                <YoutubeIcon className="h-4 w-4" />
+                Visit the channel
+              </a>
+            </div>
+
+            <VideoShowcase video={FEATURED_VIDEO} channelUrl={YOUTUBE_CHANNEL} />
+            <VideoShowcase video={SECONDARY_VIDEO} channelUrl={YOUTUBE_CHANNEL} />
+          </div>
+        </section>
+
         <section id="pricing" className="border-b border-line/[0.07] py-20 sm:py-28">
           <div className="container-page">
             <div className="mx-auto max-w-2xl text-center">
@@ -349,6 +397,9 @@ export default async function HomePage() {
             <div className="flex items-center gap-5 text-xs text-ink-500">
               <a href="#features" className="hover:text-fg">
                 Features
+              </a>
+              <a href="#videos" className="hover:text-fg">
+                Videos
               </a>
               <a href="#pricing" className="hover:text-fg">
                 Pricing
