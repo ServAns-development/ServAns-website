@@ -1,109 +1,169 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { ArrowUpRight, Check, Play } from "lucide-react";
-import { YoutubeIcon } from "@/components/youtube-icon";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 
 type Video = {
   id: string;
   title: string;
-  blurb: string;
-  highlights: string[];
 };
 
-// Click-to-play keeps YouTube off the critical path: the page only loads a
-// thumbnail until someone actually wants to watch the video.
+const PAGE_SIZE = 2;
+const ROTATE_MS = 6000;
+
+// A rotating window of two videos. Auto-advance stops for good as soon as
+// someone plays a video or takes over with the controls, so playback never
+// gets pulled out from under them.
 export function VideoShowcase({
-  video,
+  videos,
   channelUrl,
 }: {
-  video: Video;
+  videos: Video[];
   channelUrl: string;
 }) {
-  const [playing, setPlaying] = useState(false);
+  const [page, setPage] = useState(0);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [autoRotate, setAutoRotate] = useState(true);
+
+  const pageCount = Math.max(1, Math.ceil(videos.length / PAGE_SIZE));
+  const safePage = page % pageCount;
+  const visible = videos.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+
+  useEffect(() => {
+    if (!autoRotate || pageCount < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timer = window.setInterval(() => {
+      setPage((current) => (current + 1) % pageCount);
+    }, ROTATE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [autoRotate, pageCount]);
+
+  function goTo(nextPage: number) {
+    setPlayingId(null);
+    setAutoRotate(false);
+    setPage((nextPage + pageCount) % pageCount);
+  }
+
+  function play(id: string) {
+    setPlayingId(id);
+    setAutoRotate(false);
+  }
+
+  if (videos.length === 0) return null;
 
   return (
-    <div className="card mt-10 overflow-hidden lg:grid lg:grid-cols-[1.55fr_1fr]">
-      <div className="relative aspect-video bg-ink-950">
-        {playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
-            title={video.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-            className="absolute inset-0 h-full w-full"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPlaying(true)}
-            aria-label={`Play ${video.title}`}
-            className="group absolute inset-0 block h-full w-full"
-          >
-            <Image
-              src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 660px, 100vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <span className="absolute inset-0 grid place-items-center">
-              <span className="grid h-14 w-14 place-items-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-transform duration-200 group-hover:scale-110">
-                <Play className="ml-0.5 h-5 w-5 fill-current" />
-              </span>
-            </span>
-            <span className="absolute bottom-4 left-4 rounded-md border border-white/15 bg-black/50 px-2 py-1 font-mono text-[11px] text-white/80 backdrop-blur">
-              {video.title}
-            </span>
-          </button>
-        )}
+    <div
+      className="mt-10"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="ServAns videos"
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        {visible.map((video) => {
+          const playing = playingId === video.id;
+
+          return (
+            <div key={video.id} className="card group overflow-hidden">
+              <div className="relative aspect-video bg-ink-950">
+                {playing ? (
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
+                    title={video.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => play(video.id)}
+                    aria-label={`Play ${video.title}`}
+                    className="absolute inset-0 block h-full w-full"
+                  >
+                    <Image
+                      src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
+                      alt=""
+                      fill
+                      sizes="(min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                    <span className="absolute inset-0 grid place-items-center">
+                      <span className="grid h-12 w-12 place-items-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur transition-transform duration-200 group-hover:scale-110">
+                        <Play className="ml-0.5 h-5 w-5 fill-current" />
+                      </span>
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                <span className="truncate text-sm font-medium text-fg">{video.title}</span>
+                <a
+                  href={`https://www.youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-400 transition-colors hover:text-fg"
+                >
+                  YouTube <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="flex flex-col p-6 sm:p-7">
-        <span className="badge self-start border-accent/20 bg-accent/10 text-accent">
-          <YoutubeIcon className="h-3 w-3" /> Official teaser
-        </span>
-        <h3 className="mt-4 text-lg font-medium tracking-tight text-fg">{video.title}</h3>
-        <p className="mt-2 text-sm leading-6 text-ink-400">{video.blurb}</p>
-
-        <ul className="mt-5 space-y-2.5 text-sm text-ink-300">
-          {video.highlights.map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-              {item}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-7 text-xs">
+      {pageCount > 1 ? (
+        <div className="mt-5 flex items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => setPlaying(true)}
-            className="inline-flex items-center gap-1.5 font-medium text-fg transition-colors hover:text-accent"
+            onClick={() => goTo(safePage - 1)}
+            aria-label="Show previous videos"
+            className="btn-secondary h-9 w-9 justify-center p-0"
           >
-            <Play className="h-3.5 w-3.5 fill-current" /> Play here
+            <ChevronLeft className="h-4 w-4" />
           </button>
-          <a
-            href={`https://www.youtube.com/watch?v=${video.id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-ink-400 transition-colors hover:text-fg"
+
+          <div className="flex items-center gap-1.5">
+            {Array.from({ length: pageCount }, (_, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => goTo(index)}
+                aria-label={`Show videos ${index * PAGE_SIZE + 1} to ${Math.min(
+                  (index + 1) * PAGE_SIZE,
+                  videos.length,
+                )}`}
+                aria-current={index === safePage ? "true" : undefined}
+                className={`h-1.5 rounded-full transition-all ${
+                  index === safePage ? "w-6 bg-accent" : "w-1.5 bg-line/30 hover:bg-line/60"
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => goTo(safePage + 1)}
+            aria-label="Show next videos"
+            className="btn-secondary h-9 w-9 justify-center p-0"
           >
-            Watch on YouTube <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-          <a
-            href={channelUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-ink-400 transition-colors hover:text-fg"
-          >
-            <YoutubeIcon className="h-3.5 w-3.5" /> Subscribe
-          </a>
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
-      </div>
+      ) : null}
+
+      <p className="mt-4 text-center text-xs text-ink-500">
+        More on{" "}
+        <a href={channelUrl} target="_blank" rel="noreferrer" className="text-ink-400 hover:text-fg">
+          YouTube
+        </a>
+        .
+      </p>
     </div>
   );
 }
