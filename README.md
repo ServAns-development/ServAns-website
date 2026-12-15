@@ -1,8 +1,15 @@
 # ServAns Website
 
+![ServAns banner](https://raw.githubusercontent.com/ServAns-development/assets/main/png/banner.png)
+
+[![CI](https://github.com/ServAns-development/ServAns-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ServAns-development/ServAns-website/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 The central dashboard for ServAns. It owns accounts, server records, API keys, per-server settings,
 analytics history and the public roadmap. Minecraft servers connect to it from the outside; nothing
 in this repository runs inside a game server.
+
+Live instance: <https://servans.matumaka.com>
 
 This is the main repository of the ServAns ecosystem:
 
@@ -165,6 +172,20 @@ ServAns is designed so users can see exactly what the hosted service stores. The
 The privacy page at `/privacy` is the authoritative user-facing version of this policy for the
 hosted instance.
 
+## Data requests
+
+- **Delete a server yourself** from its page in the dashboard. This removes its samples, world
+  snapshots, plugin inventory, online-player records, player history, alerts and shares.
+- **Request an account export, correction or deletion** from MatuMaKa through the
+  [Discord server](https://discord.gg/zSnxhBAwR7) or Yapin. Include the account email and whether you
+  want an export, a correction or deletion.
+- We confirm receipt and respond within one month at the latest, usually sooner. Account deletion
+  removes the account record and the servers owned by that account. Do not send your password; no
+  support request needs it.
+
+Privacy questions and requests use the same contact route. See `/privacy` for the full list of
+rights and the exact data involved.
+
 ## Data model
 
 Collections created automatically on first database use:
@@ -218,9 +239,8 @@ public/assets/         Brand files copied from the assets repository
 
 The website is built on Next.js, React, MongoDB, Tailwind CSS, Recharts, lucide-react, Geist and
 `@svg-maps/world`. Their source code remains under their respective licenses. The map geometry is
-CC BY 4.0. The ServAns plugin in the sibling repository is MIT licensed. This repository does not
-currently include its own license file; add one and review the branding before publishing a
-distribution or fork.
+CC BY 4.0. The ServAns plugin in the sibling repository is MIT licensed. This repository is also MIT
+licensed; see [LICENSE](LICENSE).
 
 ## Forking and self-hosting
 
@@ -316,4 +336,4 @@ docker run -d -p 3000:3000 \
 - Set your own `MONGODB_URI`, `SESSION_SECRET` and `ADMIN_EMAILS`.
 - If you keep the public roadmap, set `GITHUB_TOKEN` and update `src/lib/roadmap-universe.ts` to your
   own repositories.
-- Add a license file if you plan to distribute the fork.
+- Keep the MIT license notice if you distribute a modified copy.

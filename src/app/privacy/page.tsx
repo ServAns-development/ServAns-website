@@ -266,6 +266,23 @@ export default function PrivacyPage() {
         To exercise any of these rights, contact the site administrator. Requests are handled without undue
         delay.
       </p>
+      <h3>How to make a request</h3>
+      <ol>
+        <li>
+          Delete any server you own from its page in the dashboard. This removes that server&apos;s samples,
+          player history, alerts and shares immediately.
+        </li>
+        <li>
+          For an account export, correction or deletion, contact MatuMaKa on{" "}
+          <Link href="/discord">Discord</Link> or Yapin. Include the account email and state whether you
+          want an export, a correction or deletion.
+        </li>
+        <li>
+          We confirm receipt and respond within one month at the latest, usually sooner. Account deletion
+          removes the account record and the servers owned by that account. Never send your password; no
+          privacy request needs it.
+        </li>
+      </ol>
 
       <h2>Complaints</h2>
       <p>
