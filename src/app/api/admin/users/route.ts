@@ -57,6 +57,8 @@ export async function POST(request: Request) {
       role,
       plan,
       created_at: Date.now(),
+      // Admin-created accounts are trusted; only self-registration needs confirmation.
+      email_verified: true,
     });
   } catch (error) {
     if (isDuplicateKeyError(error)) {

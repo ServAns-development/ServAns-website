@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,6 +25,11 @@ export function AuthForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [unverifiedEmail, setUnverifiedEmail] = useState("");
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
+  const [resendMessage, setResendMessage] = useState("");
+  const [resendError, setResendError] = useState("");
 
   const isRegister = mode === "register";
 
@@ -35,10 +40,43 @@ export function AuthForm({
     return `${href}${href.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}`;
   }
 
+  async function resendConfirmation(target: string) {
+    setResendState("sending");
+    setResendMessage("");
+    setResendError("");
+    try {
+      const response = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: target }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+      };
+      if (!response.ok) {
+        setResendError(data.error ?? "We could not resend the email. Try again in a moment.");
+        setResendState("idle");
+        return;
+      }
+      setResendMessage(
+        data.message ?? "If that address belongs to an unconfirmed account, a new link is on its way.",
+      );
+      setResendState("sent");
+    } catch {
+      setResendError("Could not reach the dashboard. Check your connection and try again.");
+      setResendState("idle");
+    }
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     setError("");
+    setUnverifiedEmail("");
+    setResendState("idle");
+    setResendMessage("");
+    setResendError("");
     try {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
@@ -47,9 +85,22 @@ export function AuthForm({
           isRegister ? { name, email, password } : { identifier: email, password },
         ),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        code?: string;
+        email?: string;
+        verificationRequired?: boolean;
+      };
       if (!response.ok) {
+        if (data.code === "email_unverified") {
+          setUnverifiedEmail(data.email ?? email.trim().toLowerCase());
+        }
         setError(data.error ?? "Something went wrong");
+        return;
+      }
+      if (data.verificationRequired) {
+        setPendingEmail(data.email ?? email.trim().toLowerCase());
+        setPassword("");
         return;
       }
       router.push(target);
@@ -73,18 +124,90 @@ export function AuthForm({
             <span className="text-xl font-semibold tracking-tight text-fg">ServAns</span>
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-fg">
-            {adding ? "Add another account" : isRegister ? "Create your account" : "Sign in to ServAns"}
+            {pendingEmail
+              ? "Check your inbox"
+              : adding
+                ? "Add another account"
+                : isRegister
+                  ? "Create your account"
+                  : "Sign in to ServAns"}
           </h1>
           <p className="mt-2 text-sm text-ink-400">
-            {adding
-              ? "Sign in to a second account without signing out of this one."
-              : isRegister
-                ? "Connect your Minecraft servers in a couple of minutes."
-                : "Welcome back. Your servers are waiting."}
+            {pendingEmail
+              ? "One more step: confirm your email address to activate your account."
+              : adding
+                ? "Sign in to a second account without signing out of this one."
+                : isRegister
+                  ? "Connect your Minecraft servers in a couple of minutes."
+                  : "Welcome back. Your servers are waiting."}
           </p>
         </div>
 
-        <form onSubmit={submit} className="card space-y-4 p-5 shadow-glow sm:p-6">
+        {pendingEmail ? (
+          <div className="card space-y-4 p-5 shadow-glow sm:p-6">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-300">
+                <MailCheck className="h-6 w-6" />
+              </span>
+              <p className="text-sm leading-6 text-ink-300">
+                We sent a confirmation link to{" "}
+                <span className="font-medium break-all text-fg">{pendingEmail}</span>. Open it to
+                activate your account, then sign in.
+              </p>
+              <p className="text-[11px] leading-5 text-ink-500">
+                The link expires in 24 hours. If it has not arrived within a minute, check your
+                spam folder or resend it below.
+              </p>
+            </div>
+
+            {resendMessage && (
+              <p className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
+                {resendMessage}
+              </p>
+            )}
+            {resendError && (
+              <p className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                {resendError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="btn-primary w-full"
+              onClick={() => resendConfirmation(pendingEmail)}
+              disabled={resendState === "sending"}
+            >
+              {resendState === "sending" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <MailCheck className="h-4 w-4" />
+              )}
+              {resendState === "sending" ? "Sending…" : "Resend confirmation email"}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary w-full"
+              onClick={() => {
+                setPendingEmail("");
+                setResendState("idle");
+                setResendMessage("");
+                setResendError("");
+              }}
+            >
+              Use a different email
+            </button>
+            <p className="text-center text-xs text-ink-500">
+              Already confirmed?{" "}
+              <Link
+                href={withNext("/login")}
+                className="text-ink-200 underline decoration-line/20 hover:text-fg"
+              >
+                Sign in
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="card space-y-4 p-5 shadow-glow sm:p-6">
           {isRegister && (
             <div>
               <label className="label" htmlFor="name">
@@ -143,6 +266,34 @@ export function AuthForm({
             </p>
           )}
 
+          {unverifiedEmail && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                className="btn-secondary w-full"
+                onClick={() => resendConfirmation(unverifiedEmail)}
+                disabled={resendState === "sending"}
+              >
+                {resendState === "sending" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <MailCheck className="h-4 w-4" />
+                )}
+                {resendState === "sending" ? "Sending…" : "Resend confirmation email"}
+              </button>
+              {resendMessage && (
+                <p className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">
+                  {resendMessage}
+                </p>
+              )}
+              {resendError && (
+                <p className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                  {resendError}
+                </p>
+              )}
+            </div>
+          )}
+
           <button type="submit" className="btn-primary w-full" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {loading ? "Please wait…" : isRegister ? "Create account" : "Sign in"}
@@ -183,6 +334,7 @@ export function AuthForm({
             </p>
           )}
         </form>
+        )}
 
         <p className="mt-5 text-center text-[11px] leading-5 text-ink-500">
           Free for up to 3 servers. Premium is $4.99 once for unlimited servers. No Minecraft ports to open.

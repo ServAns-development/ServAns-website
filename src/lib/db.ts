@@ -64,6 +64,14 @@ async function createIndexes(db: Db): Promise<void> {
       { "connections.discord.id": 1 },
       { unique: true, sparse: true },
     ),
+    db
+      .collection("email_verifications")
+      .createIndex({ token_hash: 1 }, { unique: true }),
+    db.collection("email_verifications").createIndex({ user_id: 1, created_at: -1 }),
+    // MongoDB removes expired confirmation links on its own.
+    db
+      .collection("email_verifications")
+      .createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 }),
     db.collection("servers").createIndex({ id: 1 }, { unique: true }),
     db.collection("servers").createIndex({ user_id: 1 }),
     db.collection("servers").createIndex({ key_hash: 1 }, { unique: true }),

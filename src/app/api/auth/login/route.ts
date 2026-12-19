@@ -58,6 +58,17 @@ export async function POST(request: Request) {
   if (!user || !(await verifyPassword(password, user.password_hash))) {
     return jsonError("Invalid email, account name or password", 401);
   }
+  if (!user.email_verified) {
+    return NextResponse.json(
+      {
+        error:
+          "Confirm your email address before signing in. Check your inbox for the link, or request a new one.",
+        code: "email_unverified",
+        email: user.email,
+      },
+      { status: 403 },
+    );
+  }
 
   let role = user.role;
   if (isAdminEmail(user.email) && role !== "admin") {
