@@ -7,19 +7,25 @@ import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 import { newId } from "@/lib/keys";
 import { clientIp } from "@/lib/client-ip";
 import { rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
+import { durableRateLimit } from "@/lib/durable-rate-limit";
 import { emailConfigured } from "@/lib/email";
-import { issueVerificationEmail } from "@/lib/email-verification";
+import {
+  issueVerificationEmail,
+  unverifiedAccountExpiry,
+} from "@/lib/email-verification";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const registerLimit = rateLimit(
-    `register:ip:${clientIp(request) ?? "unknown"}`,
-    10,
-    60 * 60 * 1000,
-  );
+  const ip = clientIp(request) ?? "unknown";
+  const registerLimit = rateLimit(`register:ip:${ip}`, 10, 60 * 60 * 1000);
   if (!registerLimit.ok) {
     return rateLimitedResponse(registerLimit.retryAfterSeconds);
+  }
+  // Shared across serverless instances so rotating instances does not reset the cap.
+  const durableLimit = await durableRateLimit(`register:ip:${ip}`, 10, 60 * 60 * 1000);
+  if (!durableLimit.ok) {
+    return rateLimitedResponse(durableLimit.retryAfterSeconds);
   }
 
   const body = await readJson(request);
@@ -53,8 +59,23 @@ export async function POST(request: Request) {
       503,
     );
   }
-  if (await findUserByEmail(email)) {
-    return jsonError("An account with that email already exists", 409);
+
+  const db = await getDb();
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    if (existing.email_verified) {
+      return jsonError("An account with that email already exists", 409);
+    }
+    // An unconfirmed signup does not reserve the address. Let a new signup
+    // replace it, otherwise anyone could squat an email they do not control.
+    // The filter guarantees a concurrent successful confirmation is never deleted.
+    const removed = await db
+      .collection("users")
+      .deleteOne({ id: existing.id, email_verified: false });
+    if (removed.deletedCount === 0) {
+      return jsonError("An account with that email already exists", 409);
+    }
+    await db.collection("email_verifications").deleteMany({ user_id: existing.id });
   }
   if (await isNameTaken(name)) {
     return jsonError("That account name is already in use. Choose a different one.", 409);
@@ -63,7 +84,6 @@ export async function POST(request: Request) {
   const id = newId();
   const role = isAdminEmail(email) ? "admin" : "user";
   const plan = "free";
-  const db = await getDb();
   try {
     await db.collection("users").insertOne({
       id,
@@ -76,6 +96,8 @@ export async function POST(request: Request) {
       // Development without Resend skips confirmation instead of locking the
       // local account out; production has already refused above.
       email_verified: !canSendEmail,
+      // Partial TTL index cleans up accounts that are never confirmed.
+      ...(canSendEmail ? { unverified_expires_at: unverifiedAccountExpiry() } : {}),
     });
   } catch (error) {
     // The pre-checks above are not atomic; a concurrent signup can claim the
@@ -95,6 +117,9 @@ export async function POST(request: Request) {
         db.collection("users").deleteOne({ id }),
         db.collection("email_verifications").deleteMany({ user_id: id }),
       ]);
+      if (issued.reason !== "send") {
+        return rateLimitedResponse(issued.retryAfterSeconds);
+      }
       return jsonError(
         "We could not send the confirmation email. Please try again in a moment.",
         502,

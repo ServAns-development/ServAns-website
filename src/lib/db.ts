@@ -67,11 +67,25 @@ async function createIndexes(db: Db): Promise<void> {
     db
       .collection("email_verifications")
       .createIndex({ token_hash: 1 }, { unique: true }),
+    // Exactly one active confirmation link per account.
+    db
+      .collection("email_verifications")
+      .createIndex({ user_id: 1 }, { unique: true }),
     db.collection("email_verifications").createIndex({ user_id: 1, created_at: -1 }),
     // MongoDB removes expired confirmation links on its own.
     db
       .collection("email_verifications")
       .createIndex({ expires_at: 1 }, { expireAfterSeconds: 0 }),
+    db.collection("rate_limits").createIndex({ reset_at: 1 }, { expireAfterSeconds: 0 }),
+    // Unconfirmed signups that were never verified expire instead of holding
+    // on to their email and account name forever.
+    db.collection("users").createIndex(
+      { unverified_expires_at: 1 },
+      {
+        expireAfterSeconds: 0,
+        partialFilterExpression: { email_verified: false },
+      },
+    ),
     db.collection("servers").createIndex({ id: 1 }, { unique: true }),
     db.collection("servers").createIndex({ user_id: 1 }),
     db.collection("servers").createIndex({ key_hash: 1 }, { unique: true }),

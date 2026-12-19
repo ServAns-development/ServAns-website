@@ -78,7 +78,8 @@ export async function sendVerificationEmail(input: {
   name: string;
   verificationUrl: string;
 }): Promise<SendEmailResult> {
-  const name = escapeHtml(input.name || "there");
+  const plainName = (input.name || "there").replace(/[\r\n\t]+/g, " ").trim() || "there";
+  const name = escapeHtml(plainName);
   const email = escapeHtml(input.to);
   const url = escapeHtml(input.verificationUrl);
 
@@ -116,7 +117,7 @@ export async function sendVerificationEmail(input: {
   </body>
 </html>`;
 
-  const text = `Hi ${input.name || "there"},
+  const text = `Hi ${plainName},
 
 Confirm your ServAns email address (${input.to}) by opening this link:
 

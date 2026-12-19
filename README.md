@@ -279,6 +279,7 @@ collections and indexes are created automatically.
 | `STRIPE_SECRET_KEY` | Optional restricted key for the owner-only Finance section |
 | `RESEND_API_KEY` | Resend API key used only for account confirmation emails |
 | `RESEND_FROM_EMAIL` | Verified Resend sender, e.g. `ServAns <no-reply@your-domain>` |
+| `EMAIL_HOURLY_SEND_LIMIT` | Optional instance-wide cap on confirmation emails per hour (default 200) |
 | `DISCORD_TOKEN` | Optional bot token used by Premium role sync |
 | `DISCORD_GUILD_ID` | Discord guild used by role sync |
 | `DISCORD_ROLE_PREMIUM_IDS` | Comma-separated Premium role IDs; only these are managed |
