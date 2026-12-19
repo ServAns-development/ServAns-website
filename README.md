@@ -280,6 +280,9 @@ collections and indexes are created automatically.
 | `RESEND_API_KEY` | Resend API key used only for account confirmation emails |
 | `RESEND_FROM_EMAIL` | Verified Resend sender, e.g. `ServAns <no-reply@your-domain>` |
 | `EMAIL_HOURLY_SEND_LIMIT` | Optional instance-wide cap on confirmation emails per hour (default 200) |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID for "Continue with Google" |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `GOOGLE_REDIRECT_URI` | Optional callback override (defaults to `<APP_URL>/api/auth/google/callback`) |
 | `DISCORD_TOKEN` | Optional bot token used by Premium role sync |
 | `DISCORD_GUILD_ID` | Discord guild used by role sync |
 | `DISCORD_ROLE_PREMIUM_IDS` | Comma-separated Premium role IDs; only these are managed |

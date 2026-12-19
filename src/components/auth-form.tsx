@@ -6,24 +6,31 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BrandMark } from "./brand-mark";
 import { Copyright } from "./copyright";
+import { GoogleIcon } from "./google-icon";
 import { safeNextPath } from "@/lib/next-path";
 
 export function AuthForm({
   mode,
   adding = false,
   next,
+  googleEnabled = false,
+  initialError = "",
 }: {
   mode: "login" | "register";
   adding?: boolean;
   /** Where to go after signing in, such as an invite link. */
   next?: string;
+  /** Whether Google OAuth credentials are configured on the server. */
+  googleEnabled?: boolean;
+  initialError?: string;
 }) {
   const router = useRouter();
-  const target = safeNextPath(next) ?? "/dashboard";
+  const safeNext = safeNextPath(next);
+  const target = safeNext ?? "/dashboard";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [loading, setLoading] = useState(false);
   const [pendingEmail, setPendingEmail] = useState("");
   const [unverifiedEmail, setUnverifiedEmail] = useState("");
@@ -32,6 +39,11 @@ export function AuthForm({
   const [resendError, setResendError] = useState("");
 
   const isRegister = mode === "register";
+  const googleQuery = new URLSearchParams({ from: mode });
+  if (safeNext) {
+    googleQuery.set("next", safeNext);
+  }
+  const googleHref = `/api/auth/google/start?${googleQuery.toString()}`;
 
   function withNext(href: string): string {
     if (!next) {
@@ -208,6 +220,19 @@ export function AuthForm({
           </div>
         ) : (
           <form onSubmit={submit} className="card space-y-4 p-5 shadow-glow sm:p-6">
+            {googleEnabled && (
+              <>
+                <a href={googleHref} className="btn-secondary w-full">
+                  <GoogleIcon className="h-4 w-4" />
+                  Continue with Google
+                </a>
+                <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-ink-500">
+                  <span className="h-px flex-1 bg-line/10" />
+                  <span>or</span>
+                  <span className="h-px flex-1 bg-line/10" />
+                </div>
+              </>
+            )}
           {isRegister && (
             <div>
               <label className="label" htmlFor="name">
