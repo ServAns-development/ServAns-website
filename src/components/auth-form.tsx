@@ -13,15 +13,12 @@ export function AuthForm({
   mode,
   adding = false,
   next,
-  googleEnabled = false,
   initialError = "",
 }: {
   mode: "login" | "register";
   adding?: boolean;
   /** Where to go after signing in, such as an invite link. */
   next?: string;
-  /** Whether Google OAuth credentials are configured on the server. */
-  googleEnabled?: boolean;
   initialError?: string;
 }) {
   const router = useRouter();
@@ -220,19 +217,15 @@ export function AuthForm({
           </div>
         ) : (
           <form onSubmit={submit} className="card space-y-4 p-5 shadow-glow sm:p-6">
-            {googleEnabled && (
-              <>
-                <a href={googleHref} className="btn-secondary w-full">
-                  <GoogleIcon className="h-4 w-4" />
-                  Continue with Google
-                </a>
-                <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-ink-500">
-                  <span className="h-px flex-1 bg-line/10" />
-                  <span>or</span>
-                  <span className="h-px flex-1 bg-line/10" />
-                </div>
-              </>
-            )}
+            <a href={googleHref} className="btn-secondary w-full">
+              <GoogleIcon className="h-4 w-4" />
+              Continue with Google
+            </a>
+            <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-ink-500">
+              <span className="h-px flex-1 bg-line/10" />
+              <span>or</span>
+              <span className="h-px flex-1 bg-line/10" />
+            </div>
           {isRegister && (
             <div>
               <label className="label" htmlFor="name">
