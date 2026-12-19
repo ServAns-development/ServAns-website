@@ -24,6 +24,8 @@ export type SessionUser = {
   created_at: number;
   /** False only for self-registered accounts that have not confirmed their email. */
   email_verified: boolean;
+  /** False for accounts created through Google that have not set a password yet. */
+  has_password: boolean;
 };
 
 function normalizePlan(value: unknown): Plan {
@@ -46,6 +48,7 @@ export async function findUserById(id: string): Promise<SessionUser | null> {
         password_changed_at: 1,
         created_at: 1,
         email_verified: 1,
+        password_hash: 1,
       },
     },
   );
@@ -64,6 +67,7 @@ export async function findUserById(id: string): Promise<SessionUser | null> {
     created_at: Number(row.created_at),
     // Accounts created before email confirmation existed are trusted.
     email_verified: row.email_verified !== false,
+    has_password: Boolean(row.password_hash),
   };
 }
 
@@ -112,7 +116,8 @@ export async function findUserByEmail(
     password_changed_at: Number(row.password_changed_at) || 0,
     created_at: Number(row.created_at),
     email_verified: row.email_verified !== false,
-    password_hash: String(row.password_hash),
+    has_password: typeof row.password_hash === "string" && row.password_hash.length > 0,
+    password_hash: typeof row.password_hash === "string" ? row.password_hash : "",
   };
 }
 
@@ -164,7 +169,8 @@ export async function findUserByLogin(identifier: string): Promise<LoginLookup> 
       password_changed_at: Number(row.password_changed_at) || 0,
       created_at: Number(row.created_at),
       email_verified: row.email_verified !== false,
-      password_hash: String(row.password_hash),
+      has_password: typeof row.password_hash === "string" && row.password_hash.length > 0,
+      password_hash: typeof row.password_hash === "string" ? row.password_hash : "",
     },
   };
 }

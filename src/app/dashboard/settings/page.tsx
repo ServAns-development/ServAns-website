@@ -65,7 +65,7 @@ export default async function PersonalSettingsPage({
         <div className="space-y-6">
           <AppearanceSettings />
           <PersonalProfileForm name={user.name} email={user.email} />
-          <PersonalPasswordForm />
+          <PersonalPasswordForm hasPassword={user.has_password} />
         </div>
 
         <aside className="h-fit space-y-4 lg:sticky lg:top-6">

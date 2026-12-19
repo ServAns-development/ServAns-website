@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { findUserByEmail, getCurrentUser } from "@/lib/session";
 import { getDb } from "@/lib/db";
-import { createSessionToken, hashPassword, verifyPassword } from "@/lib/auth";
+import { createSessionToken, hashPassword, MAX_PASSWORD_LENGTH, verifyPassword } from "@/lib/auth";
 import { jsonError, readJson, setAccountsCookie, withSessionToken } from "@/lib/http";
 import { mergeAccountTokens, readAccountCookie } from "@/lib/accounts";
 import { rateLimit, rateLimitedResponse } from "@/lib/rate-limit";
+import { durableRateLimit } from "@/lib/durable-rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +21,14 @@ export async function POST(request: Request) {
   if (!passwordLimit.ok) {
     return rateLimitedResponse(passwordLimit.retryAfterSeconds);
   }
+  const durablePasswordLimit = await durableRateLimit(
+    `password:user:${user.id}`,
+    10,
+    15 * 60 * 1000,
+  );
+  if (!durablePasswordLimit.ok) {
+    return rateLimitedResponse(durablePasswordLimit.retryAfterSeconds);
+  }
 
   const body = await readJson(request);
   if (!body || typeof body !== "object") {
@@ -31,23 +40,32 @@ export async function POST(request: Request) {
     typeof input.currentPassword === "string" ? input.currentPassword : "";
   const newPassword = typeof input.newPassword === "string" ? input.newPassword : "";
 
-  if (!currentPassword) {
-    return jsonError("Enter your current password");
-  }
   if (newPassword.length < 8) {
     return jsonError("Password must be at least 8 characters");
   }
-  if (newPassword.length > 200) {
+  if (newPassword.length > MAX_PASSWORD_LENGTH) {
     return jsonError("Password is too long");
-  }
-  if (newPassword === currentPassword) {
-    return jsonError("Choose a password you have not used before");
   }
 
   const stored = await findUserByEmail(user.email);
-  if (!stored || !(await verifyPassword(currentPassword, stored.password_hash))) {
-    return jsonError("Current password is incorrect", 403);
+  if (!stored) {
+    return jsonError("Account not found", 404);
   }
+
+  const hadPassword = stored.password_hash.length > 0;
+  if (hadPassword) {
+    if (!currentPassword) {
+      return jsonError("Enter your current password");
+    }
+    if (newPassword === currentPassword) {
+      return jsonError("Choose a password you have not used before");
+    }
+    if (!(await verifyPassword(currentPassword, stored.password_hash))) {
+      return jsonError("Current password is incorrect", 403);
+    }
+  }
+  // Accounts created through Google have no password yet: the signed-in
+  // session is enough to set the first one, so currentPassword is not required.
 
   const changedAt = Date.now();
   const passwordHash = await hashPassword(newPassword);
@@ -65,7 +83,7 @@ export async function POST(request: Request) {
     return jsonError("Account not found", 404);
   }
 
-  const response = NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true, hadPassword });
   // Keep this browser signed in while invalidating every other session.
   const token = createSessionToken(user.id, changedAt);
   withSessionToken(response, token);
