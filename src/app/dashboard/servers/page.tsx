@@ -5,6 +5,7 @@ import { accessForServer, isOnline, listAccessibleServers } from "@/lib/servers"
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 import { ServersTable } from "@/components/servers-table";
 import { ServerScopeToggle, type ServerScope } from "@/components/server-scope-toggle";
+import { CreateMenu } from "@/components/create-menu";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function ServersPage({
   searchParams: Promise<{ scope?: string }>;
 }) {
   const user = await requireUser();
+  const admin = isAdmin(user);
   const scope: ServerScope = (await searchParams).scope === "all" ? "all" : "mine";
   const allServers = await listAccessibleServers(user);
   const owned = allServers.filter((server) => server.user_id === user.id);
@@ -47,9 +49,7 @@ export default async function ServersPage({
           {atLimit ? (
             <span className="badge">Limit reached</span>
           ) : (
-            <Link href="/dashboard/servers/new" className="btn-primary">
-              <Plus className="h-4 w-4" /> Add server
-            </Link>
+            <CreateMenu canCreateNetwork={admin} />
           )}
         </div>
       </div>

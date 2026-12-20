@@ -15,6 +15,7 @@ import { listAccessibleNetworks } from "@/lib/networks";
 import { isNetworkActive, isNetworkOnline } from "@/lib/network-membership";
 import { formatInt, formatNumber, formatUptime, timeAgo } from "@/lib/format";
 import { ServerScopeToggle, type ServerScope } from "@/components/server-scope-toggle";
+import { CreateMenu } from "@/components/create-menu";
 
 export const dynamic = "force-dynamic";
 
@@ -79,9 +80,7 @@ export default async function DashboardPage({
           {atLimit ? (
             <span className="badge">Server limit reached</span>
           ) : (
-            <Link href="/dashboard/servers/new" className="btn-primary">
-              <Plus className="h-4 w-4" /> Add server
-            </Link>
+            <CreateMenu canCreateNetwork={admin} />
           )}
         </div>
       </div>

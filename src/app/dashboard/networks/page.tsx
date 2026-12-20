@@ -5,6 +5,7 @@ import { listAccessibleNetworks } from "@/lib/networks";
 import { isNetworkActive, isNetworkOnline } from "@/lib/network-membership";
 import { isOnline, listServersByNetwork } from "@/lib/servers";
 import { formatInt, timeAgo } from "@/lib/format";
+import { CreateMenu } from "@/components/create-menu";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Networks" };
@@ -53,9 +54,7 @@ export default async function NetworksPage() {
         {atLimit ? (
           <span className="badge">Network limit reached</span>
         ) : (
-          <Link href="/dashboard/networks/new" className="btn-primary">
-            <Plus className="h-4 w-4" /> Create network
-          </Link>
+          <CreateMenu canCreateNetwork />
         )}
       </div>
 
