@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ClipboardList,
   Crown,
+  Download,
   Gauge,
   Globe,
   Layers,
@@ -371,6 +372,15 @@ export function DashboardSidebar({
           <Plus className="h-4 w-4" />
           {t("nav.addServer")}
         </Link>
+
+        <a
+          href="/download/plugin"
+          className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-300 transition-colors hover:bg-overlay/[0.04] hover:text-fg"
+          title="Download the latest ServAns plugin jar"
+        >
+          <Download className="h-4 w-4" />
+          {t("nav.downloadPlugin")}
+        </a>
       </nav>
 
       <div className="mt-auto space-y-3">
@@ -463,6 +473,7 @@ export function MobileNav({
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]
       : []),
     { href: "/dashboard/servers/new", labelKey: "nav.add", icon: Plus },
+    { href: "/download/plugin", labelKey: "nav.downloadPlugin", icon: Download },
   ];
 
   return (
@@ -472,14 +483,19 @@ export function MobileNav({
           const Icon = item.icon;
           const isActive =
             item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
+          const className = `flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+            isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
+          }`;
+          if (item.href === "/download/plugin") {
+            return (
+              <a key={item.href} href={item.href} className={className}>
+                <Icon className="h-3.5 w-3.5" />
+                {t(item.labelKey)}
+              </a>
+            );
+          }
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
-                isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
-              }`}
-            >
+            <Link key={item.href} href={item.href} className={className}>
               <Icon className="h-3.5 w-3.5" />
               {t(item.labelKey)}
             </Link>

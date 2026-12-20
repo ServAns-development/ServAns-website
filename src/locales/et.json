@@ -8,6 +8,7 @@
     "servers": "Serverid",
     "networks": "Võrgud",
     "addServer": "Lisa server",
+    "downloadPlugin": "Laadi plugin alla",
     "add": "Lisa",
     "settings": "Seaded",
     "admin": "Admin",

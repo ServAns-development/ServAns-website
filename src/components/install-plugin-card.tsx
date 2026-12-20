@@ -12,22 +12,24 @@ export function InstallPluginCard() {
           <p className="text-[11px] font-medium uppercase tracking-wider text-ink-500">Step 1</p>
           <h2 className="mt-0.5 text-base font-semibold text-fg">Install the plugin</h2>
           <p className="mt-1.5 max-w-prose text-sm leading-6 text-ink-400">
-            Download the latest ServAns release, then put the <code className="kbd">.jar</code> in your
-            server&apos;s <code className="kbd">plugins</code> folder and restart it. Paper, Purpur and
-            Folia are supported.
+            Download the latest ServAns plugin jar, then put it in your server&apos;s{" "}
+            <code className="kbd">plugins</code> folder and restart it. Paper, Purpur and Folia are
+            supported.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
+            <a href="/download/plugin" className="btn-primary">
+              <Download className="h-4 w-4" />
+              Download latest plugin (.jar)
+            </a>
             <a
               href="https://github.com/ServAns-development/ServAns/releases"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary"
+              className="inline-flex items-center gap-1 text-[11px] text-ink-500 transition-colors hover:text-fg"
             >
-              <Download className="h-4 w-4" />
-              Download plugin
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              All releases on GitHub
+              <ArrowUpRight className="h-3 w-3" />
             </a>
-            <span className="text-[11px] text-ink-500">Latest release on GitHub</span>
           </div>
         </div>
       </div>
