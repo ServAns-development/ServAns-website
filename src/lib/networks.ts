@@ -27,6 +27,7 @@ import {
 } from "./session";
 import {
   listAccessibleServers,
+  listAllUsers,
   listServersByNetwork,
   type ServerRecord,
 } from "./servers";
@@ -560,4 +561,84 @@ export async function getNetworkOverview(
 
 function isOnlineServer(server: Pick<ServerRecord, "last_seen_at">): boolean {
   return Boolean(server.last_seen_at && Date.now() - server.last_seen_at < 120_000);
+}
+
+export type AdminNetworkRow = NetworkRecord & {
+  owner_email: string;
+  owner_name: string;
+  active: boolean;
+  proxy_online: boolean;
+  server_count: number;
+  online_server_count: number;
+  linked_players: number;
+};
+
+/**
+ * Every network on the instance with owner and linked-backend totals, for the
+ * admin network list. Mirrors listAllServers() so both admin sections read the
+ * same way while keeping network-specific columns.
+ */
+export async function listAllNetworks(): Promise<AdminNetworkRow[]> {
+  const db = await getDb();
+  const cutoff = Date.now() - 120_000;
+  const [rows, users, stats] = await Promise.all([
+    db.collection("networks").find({}).sort({ created_at: 1, id: 1 }).toArray(),
+    listAllUsers(),
+    db
+      .collection("servers")
+      .aggregate([
+        { $match: { network_id: { $type: "string" } } },
+        {
+          $group: {
+            _id: "$network_id",
+            servers: { $sum: 1 },
+            online: {
+              $sum: { $cond: [{ $gte: ["$last_seen_at", cutoff] }, 1, 0] },
+            },
+            players: {
+              $sum: {
+                $cond: [
+                  { $gte: ["$last_seen_at", cutoff] },
+                  { $ifNull: ["$last_players", 0] },
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      ])
+      .toArray(),
+  ]);
+
+  const owners = new Map(users.map((entry) => [entry.id, entry]));
+  const statsByNetwork = new Map(
+    stats.map((row) => [
+      String(row._id),
+      {
+        servers: Number(row.servers) || 0,
+        online: Number(row.online) || 0,
+        players: Number(row.players) || 0,
+      },
+    ]),
+  );
+  const networks = rows
+    .map((row) => toNetwork(row as Record<string, unknown>))
+    .filter((network): network is NetworkRecord => network !== null);
+
+  return Promise.all(
+    networks.map(async (network) => {
+      const owner = owners.get(network.user_id);
+      const counts = statsByNetwork.get(network.id);
+      return {
+        ...network,
+        owner_email: owner?.email ?? "Unknown account",
+        owner_name: owner?.name ?? "Unknown account",
+        active: await isNetworkActive(network),
+        proxy_online: isNetworkOnline(network),
+        server_count: counts?.servers ?? 0,
+        online_server_count: counts?.online ?? 0,
+        linked_players: counts?.players ?? 0,
+      };
+    }),
+  );
 }

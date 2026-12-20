@@ -8,6 +8,7 @@ import {
   Globe2,
   Link2,
   Megaphone,
+  Network,
   Server,
   Shield,
   Users,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { requireAdmin } from "@/lib/session";
 import { listAllServers, listAllUsers, countSamples, isOnline } from "@/lib/servers";
+import { listAllNetworks } from "@/lib/networks";
 import { listDiscordConnections } from "@/lib/connections";
 import { getTranslator } from "@/lib/i18n-server";
 
@@ -25,9 +27,15 @@ export default async function AdminPage() {
   const user = await requireAdmin();
   const { t } = await getTranslator();
   const users = await listAllUsers();
-  const servers = await listAllServers();
+  const [servers, networks, sampleCount] = await Promise.all([
+    listAllServers(),
+    listAllNetworks(),
+    countSamples(),
+  ]);
   const online = servers.filter(isOnline).length;
-  const sampleCount = await countSamples();
+  const proxiesOnline = networks.filter(
+    (network) => network.active && network.proxy_online,
+  ).length;
   const discordConnections = await listDiscordConnections();
   const now = Date.now();
   const premiumCount = users.filter(
@@ -47,7 +55,7 @@ export default async function AdminPage() {
         <p className="mt-1 text-sm text-ink-400">{t("admin.overview.subtitle")}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <Stat icon={Users} label={t("admin.overview.users")} value={String(users.length)} />
         <Stat icon={Crown} label={t("admin.overview.premium")} value={String(premiumCount)} />
         <Stat
@@ -56,19 +64,27 @@ export default async function AdminPage() {
           value={String(users.filter((entry) => entry.role === "admin").length)}
         />
         <Stat
+          icon={Link2}
+          label={t("admin.overview.discord")}
+          value={String(discordConnections.length)}
+        />
+        <Stat
           icon={Server}
           label={t("admin.overview.servers")}
           value={t("admin.overview.serversValue", { total: servers.length, online })}
         />
         <Stat
+          icon={Network}
+          label={t("admin.overview.networks")}
+          value={t("admin.overview.networksValue", {
+            total: networks.length,
+            online: proxiesOnline,
+          })}
+        />
+        <Stat
           icon={Database}
           label={t("admin.overview.samples")}
           value={sampleCount.toLocaleString("en-US")}
-        />
-        <Stat
-          icon={Link2}
-          label={t("admin.overview.discord")}
-          value={String(discordConnections.length)}
         />
       </div>
 
@@ -86,6 +102,12 @@ export default async function AdminPage() {
             icon={Server}
             title={t("admin.overview.serversTitle")}
             text={t("admin.overview.serversText")}
+          />
+          <AdminCard
+            href="/admin/networks"
+            icon={Network}
+            title={t("admin.overview.networksTitle")}
+            text={t("admin.overview.networksText")}
           />
           <AdminCard
             href="/admin/network"

@@ -10,11 +10,13 @@ export function NetworkActions({
   networkName,
   appUrl,
   disabled = false,
+  redirectTo = "/dashboard/networks",
 }: {
   networkId: string;
   networkName: string;
   appUrl: string;
   disabled?: boolean;
+  redirectTo?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"rename" | "delete" | "rotate" | null>(null);
@@ -80,7 +82,7 @@ export function NetworkActions({
       setBusy(null);
       return;
     }
-    router.push("/dashboard/networks");
+    router.push(redirectTo);
     router.refresh();
   }
 

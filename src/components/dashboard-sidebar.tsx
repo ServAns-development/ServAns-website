@@ -123,7 +123,8 @@ const ADMIN_TABS: Array<{
   { href: "/admin", labelKey: "nav.adminTabs.overview", icon: LayoutGrid },
   { href: "/admin/accounts", labelKey: "nav.adminTabs.accounts", icon: Users },
   { href: "/admin/servers", labelKey: "nav.adminTabs.servers", icon: Server },
-  { href: "/admin/network", labelKey: "nav.adminTabs.network", icon: Network },
+  { href: "/admin/networks", labelKey: "nav.adminTabs.networks", icon: Network },
+  { href: "/admin/network", labelKey: "nav.adminTabs.locations", icon: Globe },
   { href: "/admin/connections", labelKey: "nav.adminTabs.connections", icon: Link2 },
   { href: "/admin/applications", labelKey: "nav.adminTabs.applications", icon: ClipboardList },
   { href: "/admin/roadmap", labelKey: "nav.adminTabs.roadmap", icon: Map },
@@ -344,7 +345,10 @@ export function DashboardSidebar({
             {adminActive && (
               <div className="ml-4 mt-1 space-y-0.5 border-l border-line/[0.07] pl-2">
                 {ADMIN_TABS.filter((tab) => !tab.ownerOnly || isOwner).map((tab) => {
-                  const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
+                  const isActive =
+                    tab.href === "/admin"
+                      ? pathname === tab.href
+                      : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
                   return (
                     <SubLink
                       key={tab.href}
@@ -548,7 +552,10 @@ export function MobileNav({
       {adminActive && (
         <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
           {ADMIN_TABS.filter((tab) => !tab.ownerOnly || owner).map((tab) => {
-            const isActive = tab.href === "/admin" ? pathname === tab.href : pathname.startsWith(tab.href);
+            const isActive =
+              tab.href === "/admin"
+                ? pathname === tab.href
+                : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
             const Icon = tab.icon;
             return (
               <Link
