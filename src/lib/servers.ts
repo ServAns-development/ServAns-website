@@ -1279,7 +1279,6 @@ export function publicServer(server: ServerRecord, access?: ServerAccess | null)
     id: server.id,
     name: server.name,
     keyPrefix: access?.canManage ? server.key_prefix : null,
-    networkId: server.network_id,
     createdAt: server.created_at,
     lastSeenAt: server.last_seen_at,
     software: server.software,

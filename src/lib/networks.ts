@@ -107,32 +107,30 @@ export async function listOwnedNetworks(userId: string): Promise<NetworkRecord[]
 export async function listAccessibleNetworks(
   user: SessionUser,
 ): Promise<NetworkRecord[]> {
-  if (isAdmin(user)) {
-    const db = await getDb();
-    const rows = await db
-      .collection("networks")
-      .find({})
-      .sort({ created_at: 1, id: 1 })
-      .toArray();
-    return rows
-      .map((row) => toNetwork(row as Record<string, unknown>))
-      .filter((network): network is NetworkRecord => network !== null);
+  // Networks are an admin-only preview for now. Keep this gate in the data
+  // layer too so no non-staff caller can read networks by accident.
+  if (!isAdmin(user)) {
+    return [];
   }
-  return listOwnedNetworks(user.id);
+  const db = await getDb();
+  const rows = await db
+    .collection("networks")
+    .find({})
+    .sort({ created_at: 1, id: 1 })
+    .toArray();
+  return rows
+    .map((row) => toNetwork(row as Record<string, unknown>))
+    .filter((network): network is NetworkRecord => network !== null);
 }
 
 export async function getNetworkForUser(
   id: string,
   user: SessionUser,
 ): Promise<NetworkRecord | null> {
-  const network = await findNetworkById(id);
-  if (!network) {
+  if (!isAdmin(user)) {
     return null;
   }
-  if (network.user_id === user.id || isAdmin(user)) {
-    return network;
-  }
-  return null;
+  return findNetworkById(id);
 }
 
 export async function createNetwork(
