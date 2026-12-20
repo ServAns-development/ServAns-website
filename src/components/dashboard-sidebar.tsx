@@ -224,7 +224,7 @@ export function DashboardSidebar({
   const pathname = usePathname();
   const { t } = useSitePreferences();
   const isOwner = user.owner;
-  const isAdmin = user.role === "admin";
+  const isAdmin = user.role === "admin" || user.owner;
   const isPremium = user.plan === "premium";
   const unlimited = isAdmin || isPremium;
   const selectedServer = findSelectedServer(servers, pathname);
@@ -463,13 +463,13 @@ export function MobileNav({
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
-    ...(role === "admin"
+    ...(role === "admin" || owner
       ? [
           { href: "/dashboard/networks", labelKey: "nav.networks", icon: Network },
           { href: "/admin", labelKey: "nav.admin", icon: Shield },
         ]
       : []),
-    ...(role !== "admin" && plan !== "premium"
+    ...(role !== "admin" && !owner && plan !== "premium"
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]
       : []),
     { href: "/dashboard/servers/new", labelKey: "nav.add", icon: Plus },

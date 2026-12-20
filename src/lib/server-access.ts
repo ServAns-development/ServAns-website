@@ -107,7 +107,7 @@ export function normalizeServerShares(value: unknown): ServerShare[] {
 
 export function getServerAccess(
   server: { user_id: string; shares?: ServerShare[] },
-  user: { id: string; role: string },
+  user: { id: string; role: string; owner?: boolean },
 ): ServerAccess | null {
   if (server.user_id === user.id) {
     return {
@@ -118,7 +118,7 @@ export function getServerAccess(
       permissions: [...SERVER_SECTIONS],
     };
   }
-  if (user.role === "admin") {
+  if (user.role === "admin" || user.owner === true) {
     return {
       canManage: true,
       isOwner: false,

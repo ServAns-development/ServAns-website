@@ -406,6 +406,9 @@ export default async function HomePage() {
               <a href="#pricing" className="hover:text-fg">
                 Pricing
               </a>
+              <a href="/download/plugin" className="text-accent hover:text-fg">
+                Download plugin
+              </a>
               <Link href="/privacy" className="hover:text-fg">
                 Privacy
               </Link>

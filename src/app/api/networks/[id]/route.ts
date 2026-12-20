@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, isAdmin, isPremium } from "@/lib/session";
+import { getCurrentUser, isAdmin } from "@/lib/session";
 import {
   deleteNetwork,
   getNetworkForUser,
@@ -26,7 +26,7 @@ export async function PATCH(request: Request, { params }: Params) {
   if (!network) {
     return jsonError("Network not found", 404);
   }
-  if (!(await isNetworkActive(network)) && !isPremium(user) && user.role !== "admin") {
+  if (!(await isNetworkActive(network)) && !isAdmin(user)) {
     return jsonError(
       "This network is paused on the Free plan. Upgrade to Premium to edit it.",
       403,

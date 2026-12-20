@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Crown, Shield, Sparkles } from "lucide-react";
-import { isPremium, isPremiumTrial, requireUser } from "@/lib/session";
+import { isAdmin, isPremium, isPremiumTrial, requireUser } from "@/lib/session";
 import { formatDate } from "@/lib/format";
 import { getConnections } from "@/lib/connections";
 import { discordRoleSyncConfigured } from "@/lib/discord-roles";
@@ -115,7 +115,7 @@ export default async function PersonalSettingsPage({
               </div>
             </dl>
 
-            {!premium && user.role !== "admin" && (
+            {!premium && !isAdmin(user) && (
               <Link
                 href="/upgrade"
                 className="mt-5 inline-flex items-center gap-1 text-xs text-accent hover:text-fg"

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "./db";
-import { findUserById } from "./session";
+import { findUserById, isAdmin } from "./session";
 import {
   normalizeServerSections,
   MAX_ACTIVE_INVITES,
@@ -206,7 +206,7 @@ export async function acceptServerInvite(
   if (!server) {
     return { ok: false, error: "This server no longer exists.", status: 404 };
   }
-  if (server.user_id === user.id || user.role === "admin") {
+  if (server.user_id === user.id || isAdmin(user)) {
     return { ok: true, serverId: server.id };
   }
 

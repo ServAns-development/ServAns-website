@@ -85,7 +85,7 @@ export async function premiumStatusForUsers(ids: string[]): Promise<Map<string, 
     .collection("users")
     .find(
       { id: { $in: unique } },
-      { projection: { _id: 0, id: 1, role: 1, plan: 1, premium_until: 1 } },
+      { projection: { _id: 0, id: 1, email: 1, role: 1, plan: 1, premium_until: 1 } },
     )
     .toArray();
   for (const row of rows) {
@@ -94,7 +94,8 @@ export async function premiumStatusForUsers(ids: string[]): Promise<Map<string, 
       plan: normalizePlan(row.plan),
       premium_until: Number(row.premium_until) || 0,
     };
-    status.set(String(row.id), account.role === "admin" || isPremium(account));
+    const owner = isOwnerEmail(String(row.email));
+    status.set(String(row.id), owner || account.role === "admin" || isPremium(account));
   }
   return status;
 }
@@ -239,8 +240,12 @@ export async function requireOwner(): Promise<SessionUser> {
   return user;
 }
 
-export function isAdmin(user: Pick<SessionUser, "role"> | null | undefined): boolean {
-  return user?.role === "admin";
+export function isAdmin(
+  user: (Pick<SessionUser, "role"> & { owner?: boolean }) | null | undefined,
+): boolean {
+  // Instance owners (ADMIN_EMAILS) always count as staff, even if their stored
+  // role has not been upgraded to "admin" yet.
+  return user?.role === "admin" || user?.owner === true;
 }
 
 export function isPremium(
