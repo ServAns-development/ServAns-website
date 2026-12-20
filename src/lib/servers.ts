@@ -3,6 +3,7 @@ import { getDb } from "./db";
 import { dayKey } from "./player-insights";
 import { processSampleAlerts } from "./alerts";
 import { generateServerKey, hashServerKey, keyDisplayPrefix, newId } from "./keys";
+import { findNetworkByKey, isNetworkActive } from "./network-membership";
 import {
   findUserById,
   inviteLimit,
@@ -34,6 +35,13 @@ export type ServerRecord = {
   shares: ServerShare[];
   key_prefix: string;
   created_at: number;
+  /** Network this server joined by presenting a network key, or null. */
+  network_id: string | null;
+  /** Name the backend uses in the proxy's server list. */
+  network_server_name: string | null;
+  /** Local id and name last reported by the backend plugin. */
+  local_id: string | null;
+  local_name: string | null;
   last_seen_at: number | null;
   /** Public address the plugin last uploaded from, used to locate the host. */
   host_ip: string | null;
@@ -117,6 +125,13 @@ function toServer(doc: Record<string, unknown> | null | undefined): ServerRecord
   const { _id: _ignored, ...rest } = doc;
   return {
     ...(rest as unknown as ServerRecord),
+    network_id: typeof rest.network_id === "string" && rest.network_id ? rest.network_id : null,
+    network_server_name:
+      typeof rest.network_server_name === "string" && rest.network_server_name
+        ? rest.network_server_name
+        : null,
+    local_id: typeof rest.local_id === "string" && rest.local_id ? rest.local_id : null,
+    local_name: typeof rest.local_name === "string" && rest.local_name ? rest.local_name : null,
     host_ip: typeof rest.host_ip === "string" && rest.host_ip ? rest.host_ip : null,
     shares: normalizeServerShares(rest.shares),
     settings: normalizeServerSettings(rest.settings, DEFAULT_SERVER_SETTINGS),
@@ -158,6 +173,16 @@ export async function getServer(id: string): Promise<ServerRecord | null> {
   const db = await getDb();
   const row = await db.collection("servers").findOne({ id });
   return toServer(row as Record<string, unknown> | null);
+}
+
+export async function listServersByNetwork(networkId: string): Promise<ServerRecord[]> {
+  const db = await getDb();
+  const rows = await db
+    .collection("servers")
+    .find({ network_id: networkId })
+    .sort({ created_at: 1 })
+    .toArray();
+  return rows.map((row) => toServer(row as Record<string, unknown>) as ServerRecord);
 }
 
 export async function getServerForUser(
@@ -659,6 +684,8 @@ export type IngestPayload = {
   worlds: WorldRecord[];
   plugins?: PluginRecord[];
   online: OnlinePlayerRecord[];
+  /** Present when the backend is configured with a network key. */
+  network?: { key: string; server: string };
 };
 
 export async function recordIngest(
@@ -698,9 +725,33 @@ export async function recordIngest(
     serverUpdate.last_disk_total = payload.diskTotal;
   }
   // Absent optional metadata must not overwrite values stored by an earlier sample.
+  if (payload.server.localId) serverUpdate.local_id = payload.server.localId;
+  if (payload.server.name) serverUpdate.local_name = payload.server.name;
   if (payload.server.software) serverUpdate.software = payload.server.software;
   if (payload.server.version) serverUpdate.version = payload.server.version;
   if (payload.server.maxPlayers) serverUpdate.max_players = payload.server.maxPlayers;
+
+  // A backend joins a network by presenting the shared network key on its
+  // telemetry request. The server key still identifies the server itself; the
+  // network key only proves membership and can never move a server out of a
+  // network it already belongs to.
+  if (payload.network) {
+    const network = await findNetworkByKey(payload.network.key);
+    const canJoin =
+      network &&
+      (server.network_id === null || server.network_id === network.id) &&
+      (await isNetworkActive(network));
+    if (network && canJoin) {
+      serverUpdate.network_id = network.id;
+      const proxyServerName = payload.network.server || payload.server.name || "";
+      if (proxyServerName) {
+        serverUpdate.network_server_name = proxyServerName;
+      }
+      if (server.network_id !== network.id) {
+        serverUpdate.network_joined_at = Date.now();
+      }
+    }
+  }
 
   await db.collection("servers").updateOne({ id: server.id }, { $set: serverUpdate });
 
@@ -1228,6 +1279,7 @@ export function publicServer(server: ServerRecord, access?: ServerAccess | null)
     id: server.id,
     name: server.name,
     keyPrefix: access?.canManage ? server.key_prefix : null,
+    networkId: server.network_id,
     createdAt: server.created_at,
     lastSeenAt: server.last_seen_at,
     software: server.software,

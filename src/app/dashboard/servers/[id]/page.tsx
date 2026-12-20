@@ -13,6 +13,7 @@ import {
   HardDrive,
   KeyRound,
   Layers,
+  Network,
   Puzzle,
   Search,
   Settings,
@@ -23,6 +24,7 @@ import {
 import { findUserById, isAdmin, isPremium, requireUser } from "@/lib/session";
 import { getServerForUser, isOnline } from "@/lib/servers";
 import { getServerAlertView } from "@/lib/alerts";
+import { getNetworkForUser } from "@/lib/networks";
 import { getLagInsights } from "@/lib/lag-insights";
 import {
   canViewSection,
@@ -64,6 +66,12 @@ export default async function ServerDetailPage({
   const premium = isAdmin(owner) || isPremium(owner);
 
   const appUrl = await getAppUrl();
+  // Networks are an admin-only preview for now; other owners do not see the link.
+  const canSeeNetwork = isAdmin(user);
+  const network =
+    canSeeNetwork && server.network_id
+      ? await getNetworkForUser(server.network_id, user)
+      : null;
   const onlineNow = isOnline(server);
   const hasData = Boolean(server.last_seen_at);
   const ramPercent =
@@ -369,6 +377,23 @@ export default async function ServerDetailPage({
               <span className="text-ink-400">Key</span>
               <span className="font-mono text-xs text-ink-200">{server.key_prefix}…</span>
             </div>
+            {canSeeNetwork && server.network_id && (
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line/[0.06] pt-3">
+                <span className="flex items-center gap-1.5 text-ink-400">
+                  <Network className="h-3.5 w-3.5" /> Network
+                </span>
+                {network ? (
+                  <Link
+                    href={`/dashboard/networks/${network.id}`}
+                    className="text-xs text-ink-200 hover:text-fg hover:underline"
+                  >
+                    {network.name}
+                  </Link>
+                ) : (
+                  <span className="text-xs text-ink-400">Linked to a network</span>
+                )}
+              </div>
+            )}
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-line/[0.06] pt-3">
               <span className="text-ink-400">Created</span>
               <span className="text-xs text-ink-200">{formatDateTime(server.created_at)}</span>

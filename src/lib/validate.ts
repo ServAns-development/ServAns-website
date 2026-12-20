@@ -47,7 +47,21 @@ export function parseIngestPayload(value: unknown): IngestPayload {
     worlds: array(value.worlds, 100).map(parseWorld),
     plugins: value.plugins === undefined ? undefined : array(value.plugins, 500).map(parsePlugin),
     online: array(value.online, 500).map(parseOnline),
+    network: parseNetwork(value.network),
   };
+}
+
+function parseNetwork(value: unknown):
+  | { key: string; server: string }
+  | undefined {
+  if (!isObject(value)) {
+    return undefined;
+  }
+  const key = shortText(value.key, 256);
+  if (!key) {
+    return undefined;
+  }
+  return { key, server: shortText(value.server, 128) ?? "" };
 }
 
 function parseWorld(value: unknown): WorldRecord {

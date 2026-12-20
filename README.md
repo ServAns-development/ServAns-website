@@ -62,6 +62,35 @@ before use, and a server can have at most four active links at once. Only a SHA-
 invite token is stored. Free accounts can share a server with two people; Premium and staff have no
 invite limit.
 
+### Networks
+
+A network links a Velocity or BungeeCord proxy with any number of backend servers through one shared
+network key (`svn_…`). The proxy plugin posts heartbeats to `POST /api/network/ingest` with the key as
+a bearer token and the backend plugins include the same key on their normal uploads to join.
+
+**Availability:** networks are an admin-only preview for now. Only staff accounts (`role: admin`)
+see the Networks navigation item, network cards, network links on server pages and the network
+APIs; everyone else is redirected from network pages and gets `403` from `/api/networks`. The
+key-based ingest endpoints stay reachable for proxies and backends, and the upgrade page does not
+advertise networks yet.
+
+- **Network overview** at `/dashboard/networks/[id]` — network-wide player count, online players
+  with their current backend, per-server health (online state, players, TPS), backend player totals,
+  average TPS and shared-IP groups.
+- **Proxy-only servers** — servers the proxy reports but no backend plugin has linked yet are listed
+  separately so setup gaps are visible.
+- **Identity** — players are tracked across servers by Mojang UUID. Player IPs from proxy heartbeats
+  are stored only for players whose current backend has IP storage enabled, and shared-IP groups are
+  derived only from those stored addresses.
+- **Keys** — the plain network key is shown once at creation or rotation; only its SHA-256 hash and
+  a 12-character prefix are stored. Rotating invalidates the old key immediately.
+- **Plans** — Free includes 1 active network. If a Premium account drops back to Free, the oldest
+  network stays active and any extra networks are paused and read-only (proxy heartbeats are
+  rejected, new backends cannot join) until Premium is restored; nothing is deleted. Premium and
+  staff have unlimited networks. A network can hold unlimited servers, and member servers still count
+  toward their owner's own 3-server Free limit. Networks are managed by their owner (staff can view
+  and manage all of them).
+
 ### Public pages
 
 - **Landing page** with the product tour and rotating teaser videos.
@@ -83,7 +112,9 @@ invite limit.
   configured Premium Discord role.
 - Appearance and language settings. The interface ships in English, Estonian and German.
 - Plan limits: **Free** includes 3 servers and 2 invites per server. **Premium** is a one-time
-  $4.99 upgrade with unlimited servers and invites. Staff are not capped. Premium can also be granted
+  $4.99 upgrade with unlimited servers and invites. Staff are not capped. Networks are currently
+  limited to staff accounts as an admin preview; the plan limits for them are already implemented
+  for general availability. Premium can also be granted
   as a time-limited trial (1–365 days); when it ends the account falls back to Free automatically.
   Checkout is not connected yet, so an administrator grants Premium manually.
 
@@ -128,9 +159,14 @@ The dashboard also prunes its own raw samples per server using that server's `ra
    `POST /api/ingest` with `Authorization: Bearer <key>`.
 3. The dashboard looks the key up by its SHA-256 hash, validates the payload and writes the sample.
 4. The plugin fetches `GET /api/plugin/settings` at startup and every five minutes with the same key.
+5. For a network, the same backend upload also carries the shared network key and proxy server name
+   under `network`; the proxy plugin sends its own heartbeat to `POST /api/network/ingest` with the
+   network key. A backend joins the matching active network once and is never moved to a different
+   network automatically.
 
-Ingest is rate-limited per source address and per server. Samples must move forward in time, so a
-plugin with a lagging clock cannot insert history behind samples the dashboard already has.
+Ingest is rate-limited per source address and per server; network ingest is rate-limited per source
+address and per network. Samples must move forward in time, so a plugin with a lagging clock cannot
+insert history behind samples the dashboard already has.
 
 ## Stack
 
@@ -193,7 +229,9 @@ Collections created automatically on first database use:
 | Collection | Contents |
 | --- | --- |
 | `users` | Accounts, roles, plan, premium expiry, Discord link |
-| `servers` | Server records, hashed keys, settings, shares |
+| `servers` | Server records, hashed keys, settings, shares, optional network link |
+| `networks` | Network records owned by accounts, hashed network keys, last proxy heartbeat |
+| `network_players`, `network_servers` | Latest proxy-observed player snapshot and per-server counts |
 | `samples`, `world_samples` | Raw performance samples and per-world snapshots |
 | `plugins`, `online_players` | Latest plugin inventory and current player snapshot |
 | `players`, `player_days`, `player_sessions`, `player_locations` | Player history, presence and optional IPs |
@@ -214,7 +252,8 @@ Collections created automatically on first database use:
 | Server keys and settings | `POST /api/servers/:id/rotate`; `GET/PATCH /api/servers/:id/settings` |
 | Sharing | `GET/POST/PATCH/DELETE /api/servers/:id/shares`; `POST/DELETE /api/servers/:id/invites`; `POST /api/invites/:token/accept` |
 | Applications | `POST /api/applications/:id` (submit) |
-| Plugin | `GET /api/plugin/settings` and `POST /api/ingest` (server key required) |
+| Networks | `GET/POST /api/networks`; `PATCH/DELETE /api/networks/:id`; `POST /api/networks/:id/rotate` |
+| Plugin | `GET /api/plugin/settings` and `POST /api/ingest` (server key required); `POST /api/network/ingest` (network key required) |
 | Roadmap | `GET /api/roadmap`; `GET/POST /api/roadmap/admin`; `PATCH/DELETE /api/roadmap/admin/:id` |
 | Admin accounts | `POST /api/admin/users`; `POST /api/admin/users/:id/role`, `/plan`, `/profile`, `/password` |
 | Admin servers and connections | `POST /api/admin/servers/:id/owner`; `POST /api/admin/connections/discord/:id/disconnect` |

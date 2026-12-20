@@ -6,6 +6,7 @@
   "nav": {
     "overview": "Overview",
     "servers": "Servers",
+    "networks": "Networks",
     "addServer": "Add server",
     "add": "Add",
     "settings": "Settings",
@@ -52,6 +53,8 @@
       "free": "Free plan",
       "noCap": "No server cap",
       "serversUsed": "{count} of {limit} servers used",
+      "networksUsed": "{count} of {limit} networks used",
+      "unlimitedNetworks": "Unlimited networks.",
       "fullAccess": "Full access to every server.",
       "unlimited": "Unlimited servers.",
       "upgrade": "Upgrade to Premium"

@@ -6,6 +6,7 @@
   "nav": {
     "overview": "Ülevaade",
     "servers": "Serverid",
+    "networks": "Võrgud",
     "addServer": "Lisa server",
     "add": "Lisa",
     "settings": "Seaded",
@@ -52,6 +53,8 @@
       "free": "Tasuta plaan",
       "noCap": "Serverite piirang puudub",
       "serversUsed": "{count} / {limit} serverit kasutusel",
+      "networksUsed": "{count} / {limit} võrku kasutusel",
+      "unlimitedNetworks": "Piiramatu arv võrke.",
       "fullAccess": "Täielik juurdepääs kõigile serveritele.",
       "unlimited": "Piiramatu arv servereid.",
       "upgrade": "Uuenda Premiumile"

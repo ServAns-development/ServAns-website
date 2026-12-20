@@ -90,6 +90,18 @@ async function createIndexes(db: Db): Promise<void> {
     db.collection("servers").createIndex({ id: 1 }, { unique: true }),
     db.collection("servers").createIndex({ user_id: 1 }),
     db.collection("servers").createIndex({ key_hash: 1 }, { unique: true }),
+    db.collection("servers").createIndex({ network_id: 1 }),
+    db.collection("networks").createIndex({ id: 1 }, { unique: true }),
+    db.collection("networks").createIndex({ user_id: 1 }),
+    db.collection("networks").createIndex({ key_hash: 1 }, { unique: true }),
+    db.collection("network_players").createIndex(
+      { network_id: 1, uuid: 1 },
+      { unique: true },
+    ),
+    db.collection("network_servers").createIndex(
+      { network_id: 1, name: 1 },
+      { unique: true },
+    ),
     db.collection("samples").createIndex({ server_id: 1, ts: 1 }),
     db.collection("world_samples").createIndex({ server_id: 1, world: 1 }, { unique: true }),
     db.collection("plugins").createIndex({ server_id: 1, name: 1 }, { unique: true }),

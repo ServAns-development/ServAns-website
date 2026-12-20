@@ -53,9 +53,15 @@ type SidebarServer = {
   premium: boolean;
 };
 
-const nav = [
+const nav: Array<{
+  href: string;
+  labelKey: string;
+  icon: typeof LayoutGrid;
+  adminOnly?: boolean;
+}> = [
   { href: "/dashboard", labelKey: "nav.overview", icon: LayoutGrid },
   { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
+  { href: "/dashboard/networks", labelKey: "nav.networks", icon: Network, adminOnly: true },
 ];
 
 const SERVER_TABS: Array<{
@@ -201,12 +207,16 @@ export function DashboardSidebar({
   accounts,
   serverCount,
   limit,
+  networkCount,
+  networkLimit,
   servers,
 }: {
   user: SidebarUser;
   accounts: AccountOption[];
   serverCount: number;
   limit: number | null;
+  networkCount: number;
+  networkLimit: number | null;
   servers: SidebarServer[];
 }) {
   const pathname = usePathname();
@@ -236,7 +246,7 @@ export function DashboardSidebar({
       </div>
 
       <nav className="space-y-0.5">
-        {nav.map((item) => {
+        {nav.filter((item) => !item.adminOnly || isAdmin).map((item) => {
           const Icon = item.icon;
           return (
             <Link
@@ -388,6 +398,13 @@ export function DashboardSidebar({
               ? t("nav.plan.noCap")
               : t("nav.plan.serversUsed", { count: serverCount, limit: limit ?? 3 })}
           </p>
+          {isAdmin && (
+            <p className="mt-0.5 text-xs text-ink-400">
+              {networkLimit === null
+                ? t("nav.plan.unlimitedNetworks")
+                : t("nav.plan.networksUsed", { count: networkCount, limit: networkLimit })}
+            </p>
+          )}
           {!unlimited && (
             <>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-overlay/10">
@@ -432,7 +449,12 @@ export function MobileNav({
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
-    ...(role === "admin" ? [{ href: "/admin", labelKey: "nav.admin", icon: Shield }] : []),
+    ...(role === "admin"
+      ? [
+          { href: "/dashboard/networks", labelKey: "nav.networks", icon: Network },
+          { href: "/admin", labelKey: "nav.admin", icon: Shield },
+        ]
+      : []),
     ...(role !== "admin" && plan !== "premium"
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]
       : []),

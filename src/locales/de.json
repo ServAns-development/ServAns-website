@@ -6,6 +6,7 @@
   "nav": {
     "overview": "Übersicht",
     "servers": "Server",
+    "networks": "Netzwerke",
     "addServer": "Server hinzufügen",
     "add": "Hinzufügen",
     "settings": "Einstellungen",
@@ -52,6 +53,8 @@
       "free": "Kostenloser Tarif",
       "noCap": "Keine Serverbegrenzung",
       "serversUsed": "{count} von {limit} Servern genutzt",
+      "networksUsed": "{count} von {limit} Netzwerken genutzt",
+      "unlimitedNetworks": "Unbegrenzte Netzwerke.",
       "fullAccess": "Voller Zugriff auf alle Server.",
       "unlimited": "Unbegrenzte Server.",
       "upgrade": "Auf Premium upgraden"

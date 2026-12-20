@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { accessForServer, listAccessibleServers } from "@/lib/servers";
-import { isAdmin, isPremium, premiumStatusForUsers, requireUser, serverLimit } from "@/lib/session";
+import { isAdmin, isPremium, networkLimit, premiumStatusForUsers, requireUser, serverLimit } from "@/lib/session";
+import { listOwnedNetworks } from "@/lib/networks";
 import { listSwitchableAccounts, toAccountOptions } from "@/lib/accounts";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { Settings } from "lucide-react";
@@ -29,14 +30,27 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
     };
   });
   const count = allServers.filter((server) => server.user_id === user.id).length;
+  // Networks are an admin-only preview for now; skip the lookup for everyone else.
+  const canUseNetworks = isAdmin(user);
+  const ownedNetworks = canUseNetworks ? await listOwnedNetworks(user.id) : [];
   const premium = isPremium(user);
   const plan = premium ? "premium" : "free";
   const limit = isAdmin(user) || premium ? null : serverLimit(user);
+  const networkLimitValue = networkLimit(user);
+  const maxNetworks = Number.isFinite(networkLimitValue) ? networkLimitValue : null;
   const announcement = announcementFor(await getAnnouncement(), "dashboard");
 
   return (
     <div className="min-h-screen bg-canvas md:grid md:grid-cols-[248px_minmax(0,1fr)]">
-      <DashboardSidebar user={{ ...user, plan }} accounts={accounts} serverCount={count} limit={limit} servers={servers} />
+      <DashboardSidebar
+        user={{ ...user, plan }}
+        accounts={accounts}
+        serverCount={count}
+        limit={limit}
+        networkCount={ownedNetworks.length}
+        networkLimit={canUseNetworks ? maxNetworks : null}
+        servers={servers}
+      />
       <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-line/[0.07] px-4 py-3 md:hidden">
           <Logo href="/dashboard" />
