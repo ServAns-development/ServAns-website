@@ -16,7 +16,6 @@ import {
   Link2,
   Map,
   Megaphone,
-  Network,
   Plus,
   Puzzle,
   Repeat,
@@ -62,7 +61,6 @@ const nav: Array<{
 }> = [
   { href: "/dashboard", labelKey: "nav.overview", icon: LayoutGrid },
   { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
-  { href: "/dashboard/networks", labelKey: "nav.networks", icon: Network, adminOnly: true },
 ];
 
 const SERVER_TABS: Array<{
@@ -124,7 +122,6 @@ const ADMIN_TABS: Array<{
   { href: "/admin", labelKey: "nav.adminTabs.overview", icon: LayoutGrid },
   { href: "/admin/accounts", labelKey: "nav.adminTabs.accounts", icon: Users },
   { href: "/admin/servers", labelKey: "nav.adminTabs.servers", icon: Server },
-  { href: "/admin/networks", labelKey: "nav.adminTabs.networks", icon: Network },
   { href: "/admin/network", labelKey: "nav.adminTabs.locations", icon: Globe },
   { href: "/admin/connections", labelKey: "nav.adminTabs.connections", icon: Link2 },
   { href: "/admin/applications", labelKey: "nav.adminTabs.applications", icon: ClipboardList },
@@ -464,10 +461,7 @@ export function MobileNav({
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
     ...(role === "admin" || owner
-      ? [
-          { href: "/dashboard/networks", labelKey: "nav.networks", icon: Network },
-          { href: "/admin", labelKey: "nav.admin", icon: Shield },
-        ]
+      ? [{ href: "/admin", labelKey: "nav.admin", icon: Shield }]
       : []),
     ...(role !== "admin" && !owner && plan !== "premium"
       ? [{ href: "/upgrade", labelKey: "nav.upgrade", icon: Crown }]

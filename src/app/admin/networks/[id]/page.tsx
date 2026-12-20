@@ -42,10 +42,10 @@ export default async function AdminNetworkPage({
     <div className="space-y-8">
       <div>
         <Link
-          href="/admin/networks"
+          href="/admin/servers#networks"
           className="inline-flex items-center gap-1 text-xs text-ink-400 hover:text-fg"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> All networks
+          <ArrowLeft className="h-3.5 w-3.5" /> Servers
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
@@ -318,7 +318,7 @@ export default async function AdminNetworkPage({
                 networkId={network.id}
                 networkName={network.name}
                 appUrl={appUrl}
-                redirectTo="/admin/networks"
+                redirectTo="/admin/servers#networks"
               />
             </div>
           </div>

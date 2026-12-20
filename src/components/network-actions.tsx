@@ -10,7 +10,7 @@ export function NetworkActions({
   networkName,
   appUrl,
   disabled = false,
-  redirectTo = "/dashboard/networks",
+  redirectTo = "/dashboard/servers#networks",
 }: {
   networkId: string;
   networkName: string;

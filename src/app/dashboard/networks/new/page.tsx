@@ -19,7 +19,7 @@ export default async function NewNetworkPage() {
     return (
       <div className="max-w-xl">
         <Link
-          href="/dashboard/networks"
+          href="/dashboard/servers#networks"
           className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg"
         >
           <ArrowLeft className="h-4 w-4" /> Back
@@ -37,8 +37,8 @@ export default async function NewNetworkPage() {
             <Link href="/upgrade" className="btn-primary">
               Upgrade to Premium
             </Link>
-            <Link href="/dashboard/networks" className="btn-secondary">
-              Manage networks
+            <Link href="/dashboard/servers#networks" className="btn-secondary">
+              Back to servers
             </Link>
             <Link href="/dashboard" className="btn-ghost">
               Overview

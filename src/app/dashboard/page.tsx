@@ -197,7 +197,7 @@ export default async function DashboardPage({
               {scope === "mine" ? "Your networks" : "Networks"}
             </h2>
             <Link
-              href={scope === "mine" ? "/dashboard/networks" : "/dashboard/networks?scope=all"}
+              href="/dashboard/servers#networks"
               className="text-xs text-ink-400 hover:text-fg"
             >
               View all

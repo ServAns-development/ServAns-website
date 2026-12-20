@@ -51,10 +51,10 @@ export default async function NetworkDetailPage({
 
       <div>
         <Link
-          href="/dashboard/networks"
+          href="/dashboard/servers#networks"
           className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg"
         >
-          <ArrowLeft className="h-4 w-4" /> Networks
+          <ArrowLeft className="h-4 w-4" /> Servers
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">

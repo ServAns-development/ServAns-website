@@ -80,8 +80,8 @@ export function CreateNetworkForm({
           <Link href={`/dashboard/networks/${created.id}`} className="btn-primary">
             Open network <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/dashboard/networks" className="btn-secondary">
-            All networks
+          <Link href="/dashboard/servers#networks" className="btn-secondary">
+            Back to servers
           </Link>
         </div>
       </div>
@@ -91,10 +91,10 @@ export function CreateNetworkForm({
   return (
     <div className="max-w-xl">
       <Link
-        href="/dashboard/networks"
+        href="/dashboard/servers#networks"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-400 hover:text-fg"
       >
-        <ArrowLeft className="h-4 w-4" /> Networks
+        <ArrowLeft className="h-4 w-4" /> Servers
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight text-fg">Create a network</h1>
       <p className="mt-1 text-sm text-ink-400">
