@@ -40,19 +40,26 @@ export default async function DashboardPage({
   const atLimit = limit !== null && owned.length >= limit;
   // Networks are an admin-only preview for now.
   const accessibleNetworks = admin ? await listAccessibleNetworks(user) : [];
-  const networks =
+  const networkStates = await Promise.all(
+    accessibleNetworks.map(async (network) => ({
+      network,
+      active: await isNetworkActive(network),
+      proxyOnline: isNetworkOnline(network),
+    })),
+  );
+  const scopedNetworks =
     scope === "mine"
-      ? accessibleNetworks.filter((network) => network.user_id === user.id)
-      : accessibleNetworks;
-  const networkCards = await Promise.all(
-    networks.slice(0, 4).map(async (network) => {
-      const active = await isNetworkActive(network);
-      return {
-        network,
-        active,
-        proxyOnline: isNetworkOnline(network),
-        players: isNetworkOnline(network) ? network.last_players ?? 0 : 0,
-      };
+      ? networkStates.filter(({ network }) => network.user_id === user.id)
+      : networkStates;
+  const networksOnline = scopedNetworks.filter(
+    ({ active, proxyOnline }) => active && proxyOnline,
+  ).length;
+  const networkCards = scopedNetworks.slice(0, 4).map(
+    ({ network, active, proxyOnline }) => ({
+      network,
+      active,
+      proxyOnline,
+      players: proxyOnline ? network.last_players ?? 0 : 0,
     }),
   );
 
@@ -85,12 +92,112 @@ export default async function DashboardPage({
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`grid gap-3 sm:grid-cols-2 ${admin ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         <Summary icon={Server} label="Servers" value={String(servers.length)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `${owned.length} of ${limit} in plan`} />
         <Summary icon={Activity} label="Online" value={String(online.length)} hint={`${servers.length - online.length} offline`} />
+        {admin && (
+          <Summary
+            icon={Network}
+            label="Networks"
+            value={String(scopedNetworks.length)}
+            hint={`${networksOnline} prox${networksOnline === 1 ? "y" : "ies"} online`}
+          />
+        )}
         <Summary icon={Users} label="Players" value={formatInt(players)} hint="across online servers" />
         <Summary icon={Gauge} label="Avg TPS" value={formatNumber(avgTps, 2)} hint="online servers" />
       </div>
+
+      {admin && (
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-medium text-ink-300">
+              {scope === "mine" ? "Your networks" : "Networks"}
+            </h2>
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard/networks/new" className="text-xs text-ink-400 hover:text-fg">
+                Create network
+              </Link>
+              <Link href="/dashboard/servers#networks" className="text-xs text-ink-400 hover:text-fg">
+                View all
+              </Link>
+            </div>
+          </div>
+          {networkCards.length === 0 ? (
+            <div className="card p-8 text-center">
+              <Network className="mx-auto h-6 w-6 text-ink-500" />
+              <p className="mt-3 text-sm text-ink-300">No networks yet.</p>
+              <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-ink-500">
+                Create a network to see cross-server players, network player counts and proxy
+                health on your overview.
+              </p>
+              <Link href="/dashboard/networks/new" className="btn-primary mt-5">
+                <Plus className="h-4 w-4" /> Create network
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-3 lg:grid-cols-2">
+              {networkCards.map(({ network, active, proxyOnline, players }) => (
+                <Link
+                  key={network.id}
+                  href={`/dashboard/networks/${network.id}`}
+                  className="card card-hover group block p-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          !active
+                            ? "bg-amber-400"
+                            : proxyOnline
+                              ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]"
+                              : "bg-ink-500"
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate font-medium text-fg">{network.name}</p>
+                          {!active && <span className="badge">Paused</span>}
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-ink-500">
+                          {network.software ?? "Waiting for proxy"}
+                          {network.version ? ` ${network.version}` : ""}
+                          {network.proxy_name ? ` · ${network.proxy_name}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-600 transition-colors group-hover:text-fg" />
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-3 gap-3">
+                    <MiniStat
+                      icon={Users}
+                      label="Network players"
+                      value={proxyOnline ? formatInt(players) : "—"}
+                    />
+                    <MiniStat
+                      icon={Server}
+                      label="Max players"
+                      value={network.max_players ? formatInt(network.max_players) : "—"}
+                    />
+                    <MiniStat
+                      icon={Network}
+                      label="Status"
+                      value={!active ? "Paused" : proxyOnline ? "Online" : "Offline"}
+                    />
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-line/[0.06] pt-3 text-[11px] text-ink-500">
+                    <span className="font-mono">{network.key_prefix}…</span>
+                    <span>
+                      {proxyOnline ? "Proxy just reported" : `Seen ${timeAgo(network.last_seen_at)}`}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {servers.length === 0 ? (
         scope === "mine" ? (
@@ -190,81 +297,6 @@ export default async function DashboardPage({
         </section>
       )}
 
-      {networks.length > 0 && (
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium text-ink-300">
-              {scope === "mine" ? "Your networks" : "Networks"}
-            </h2>
-            <Link
-              href="/dashboard/servers#networks"
-              className="text-xs text-ink-400 hover:text-fg"
-            >
-              View all
-            </Link>
-          </div>
-          <div className="grid gap-3 lg:grid-cols-2">
-            {networkCards.map(({ network, active, proxyOnline, players }) => (
-              <Link
-                key={network.id}
-                href={`/dashboard/networks/${network.id}`}
-                className="card card-hover group block p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${
-                        !active
-                          ? "bg-amber-400"
-                          : proxyOnline
-                            ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]"
-                            : "bg-ink-500"
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate font-medium text-fg">{network.name}</p>
-                        {!active && <span className="badge">Paused</span>}
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-ink-500">
-                        {network.software ?? "Waiting for proxy"}
-                        {network.version ? ` ${network.version}` : ""}
-                        {network.proxy_name ? ` · ${network.proxy_name}` : ""}
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-600 transition-colors group-hover:text-fg" />
-                </div>
-
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  <MiniStat
-                    icon={Users}
-                    label="Network players"
-                    value={proxyOnline ? formatInt(players) : "—"}
-                  />
-                  <MiniStat
-                    icon={Server}
-                    label="Max players"
-                    value={network.max_players ? formatInt(network.max_players) : "—"}
-                  />
-                  <MiniStat
-                    icon={Network}
-                    label="Status"
-                    value={!active ? "Paused" : proxyOnline ? "Online" : "Offline"}
-                  />
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-line/[0.06] pt-3 text-[11px] text-ink-500">
-                  <span className="font-mono">{network.key_prefix}…</span>
-                  <span>
-                    {proxyOnline ? "Proxy just reported" : `Seen ${timeAgo(network.last_seen_at)}`}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

@@ -104,6 +104,12 @@ export default async function AdminPage() {
             text={t("admin.overview.serversText")}
           />
           <AdminCard
+            href="/admin/servers#networks"
+            icon={Network}
+            title={t("admin.overview.networksTitle")}
+            text={t("admin.overview.networksText")}
+          />
+          <AdminCard
             href="/admin/network"
             icon={Globe2}
             title={t("admin.overview.networkTitle")}
