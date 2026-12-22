@@ -1,13 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Crown, Loader2, RotateCcw } from "lucide-react";
+import {
+  Bell,
+  Check,
+  Crown,
+  Database,
+  HardDrive,
+  Loader2,
+  Palette,
+  RotateCcw,
+  ShieldCheck,
+  Wrench,
+} from "lucide-react";
 import { useState } from "react";
 import type { ServerSettings } from "@/lib/settings";
 import { isHexColor, safeLogoUrl } from "@/lib/theme";
 import { ThemePreview } from "./theme-preview";
 
 type Update = (settings: ServerSettings) => ServerSettings;
+
+const SETTINGS_TABS = [
+  { id: "collection", label: "Collection", icon: Database },
+  { id: "retention", label: "Retention", icon: HardDrive },
+  { id: "maintenance", label: "Maintenance", icon: Wrench },
+  { id: "privacy", label: "Privacy & diagnostics", icon: ShieldCheck },
+  { id: "alerts", label: "Alerts & storage", icon: Bell },
+  { id: "theme", label: "Theme", icon: Palette },
+] as const;
+
+type SettingsTabId = (typeof SETTINGS_TABS)[number]["id"];
 
 export function ServerSettingsForm({
   serverId,
@@ -22,6 +44,7 @@ export function ServerSettingsForm({
   premium: boolean;
 }) {
   const [settings, setSettings] = useState<ServerSettings>(initialSettings);
+  const [activeTab, setActiveTab] = useState<SettingsTabId>("collection");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -76,6 +99,57 @@ export function ServerSettingsForm({
 
   return (
     <form onSubmit={save} className="space-y-6">
+      <div
+        role="tablist"
+        aria-label="Server settings sections"
+        className="flex gap-1 overflow-x-auto rounded-xl border border-line/[0.08] bg-ink-900/70 p-1"
+      >
+        {SETTINGS_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const selected = tab.id === activeTab;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`server-settings-tab-${tab.id}`}
+              aria-selected={selected}
+              aria-controls={`server-settings-panel-${tab.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
+                  return;
+                }
+                event.preventDefault();
+                const index = SETTINGS_TABS.findIndex((item) => item.id === activeTab);
+                const nextIndex =
+                  event.key === "ArrowRight"
+                    ? (index + 1) % SETTINGS_TABS.length
+                    : (index - 1 + SETTINGS_TABS.length) % SETTINGS_TABS.length;
+                const next = SETTINGS_TABS[nextIndex].id;
+                setActiveTab(next);
+                document.getElementById(`server-settings-tab-${next}`)?.focus();
+              }}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line/40 ${
+                selected
+                  ? "bg-overlay/[0.08] text-fg"
+                  : "text-ink-400 hover:bg-overlay/[0.04] hover:text-fg"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        role="tabpanel"
+        id="server-settings-panel-collection"
+        aria-labelledby="server-settings-tab-collection"
+        hidden={activeTab !== "collection"}
+      >
       <Section
         title="Collection"
         description="How often the plugin samples the server and which data it includes."
@@ -142,7 +216,14 @@ export function ServerSettingsForm({
           />
         </div>
       </Section>
+      </div>
 
+      <div
+        role="tabpanel"
+        id="server-settings-panel-retention"
+        aria-labelledby="server-settings-tab-retention"
+        hidden={activeTab !== "retention"}
+      >
       <Section
         title="Retention"
         description="How long the plugin keeps its local history. The dashboard keeps its own copy."
@@ -186,7 +267,14 @@ export function ServerSettingsForm({
           />
         </div>
       </Section>
+      </div>
 
+      <div
+        role="tabpanel"
+        id="server-settings-panel-maintenance"
+        aria-labelledby="server-settings-tab-maintenance"
+        hidden={activeTab !== "maintenance"}
+      >
       <Section
         title="Maintenance"
         description="How often the plugin rolls up samples and applies retention."
@@ -206,7 +294,14 @@ export function ServerSettingsForm({
           />
         </div>
       </Section>
+      </div>
 
+      <div
+        role="tabpanel"
+        id="server-settings-panel-privacy"
+        aria-labelledby="server-settings-tab-privacy"
+        hidden={activeTab !== "privacy"}
+      >
       <Section
         title="Privacy & diagnostics"
         description="Control what is stored and how much the plugin logs."
@@ -236,7 +331,14 @@ export function ServerSettingsForm({
           />
         </div>
       </Section>
+      </div>
 
+      <div
+        role="tabpanel"
+        id="server-settings-panel-alerts"
+        aria-labelledby="server-settings-tab-alerts"
+        hidden={activeTab !== "alerts"}
+      >
       <Section
         title="Alerts & storage"
         description="Thresholds for the alerts shown on the overview. Discord webhook delivery is Premium-only."
@@ -409,7 +511,14 @@ export function ServerSettingsForm({
           )}
         </div>
       </Section>
+      </div>
 
+      <div
+        role="tabpanel"
+        id="server-settings-panel-theme"
+        aria-labelledby="server-settings-tab-theme"
+        hidden={activeTab !== "theme"}
+      >
       <Section
         title="Theme"
         description="Branding delivered to the plugin alongside the other settings."
@@ -449,6 +558,7 @@ export function ServerSettingsForm({
           serverName={serverName}
         />
       </Section>
+      </div>
 
       {error && (
         <p className="rounded-md border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">

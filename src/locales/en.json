@@ -64,16 +64,43 @@
     }
   },
   "preferences": {
-    "title": "Appearance & language",
-    "description": "Choose how ServAns looks and which language the interface uses.",
-    "appearance": "Appearance",
+    "title": "Design & appearance",
+    "description": "Personalise how ServAns looks, which language it uses and how charts display data.",
+    "appearance": "Theme",
     "appearanceHint": "Pick a theme for the dashboard and admin panel.",
     "dark": "Dark",
     "darkHint": "The default ServAns look.",
     "light": "Light",
     "lightHint": "A brighter, high-contrast view.",
     "language": "Language",
-    "interfaceLanguage": "Interface language"
+    "languageHint": "Choose the language used across the interface.",
+    "interfaceLanguage": "Interface language",
+    "colors": "Custom colors",
+    "colorsHint": "Choose your own highlight and primary chart colors.",
+    "accentColor": "Accent color",
+    "accentColorHint": "Used for links, highlights and active elements.",
+    "chartColor": "Chart color",
+    "chartColorHint": "Used for player charts and the primary data series.",
+    "colorsLocked": "Custom colors are a Premium feature",
+    "colorsLockedHint": "Upgrade to Premium to choose your own accent and chart colors.",
+    "reset": "Reset",
+    "dataDisplay": "Data display",
+    "dataDisplayHint": "Choose how history and player data is visualised.",
+    "chartArea": "Area",
+    "chartAreaHint": "Filled curves for a smooth overview.",
+    "chartLine": "Line",
+    "chartLineHint": "Clean lines without the fill.",
+    "chartBar": "Bar",
+    "chartBarHint": "Columns for discrete sample values.",
+    "chartGrid": "Chart grid",
+    "chartGridHint": "Show horizontal guide lines behind charts.",
+    "smoothCurves": "Smooth curves",
+    "smoothCurvesHint": "Curve the line between samples instead of straight segments.",
+    "compactLayout": "Compact layout",
+    "compactLayoutHint": "Tighter card padding to fit more on screen.",
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHint": "Minimise animations and transitions across the dashboard.",
+    "instantHint": "Design changes apply instantly and are saved to this browser."
   },
   "admin": {
     "overview": {
@@ -114,7 +141,16 @@
     "settings": {
       "eyebrow": "Account",
       "title": "Settings",
-      "subtitle": "Manage your personal profile, connections and sign-in details."
+      "subtitle": "Manage your design preferences, profile, connections and sign-in details.",
+      "account": "Account",
+      "accountHint": "Your role, plan and membership details.",
+      "tabs": {
+        "design": "Design",
+        "profile": "Profile",
+        "security": "Security",
+        "connections": "Connections",
+        "account": "Account"
+      }
     }
   }
 }

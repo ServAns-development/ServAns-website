@@ -1,5 +1,15 @@
 export const DEFAULT_THEME_ACCENT = "#ededed";
 
+/** Convert #rrggbb to the space-separated RGB channels used by CSS variables. */
+export function hexToRgbChannels(value: string): string | null {
+  const match = /^#([0-9a-fA-F]{6})$/.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const number = parseInt(match[1], 16);
+  return `${(number >> 16) & 255} ${(number >> 8) & 255} ${number & 255}`;
+}
+
 /** Accept only http(s) image URLs; anything else is ignored. */
 export function safeLogoUrl(value: string): string | null {
   const trimmed = value.trim();

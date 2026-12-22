@@ -23,7 +23,7 @@ const config: Config = {
           200: "rgb(var(--ink-200) / <alpha-value>)",
           100: "rgb(var(--ink-100) / <alpha-value>)",
         },
-        accent: "#3291ff",
+        accent: "rgb(var(--accent) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],

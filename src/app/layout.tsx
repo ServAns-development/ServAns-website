@@ -1,10 +1,34 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { cookies } from "next/headers";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { SitePreferencesProvider } from "@/components/site-preferences";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n";
-import { DEFAULT_THEME, THEME_COOKIE, normalizeTheme } from "@/lib/preferences";
+import { getCurrentUser, isAdmin, isPremium } from "@/lib/session";
+import {
+  ACCENT_COOKIE,
+  CHART_COLOR_COOKIE,
+  CHART_GRID_COOKIE,
+  CHART_TYPE_COOKIE,
+  COMPACT_LAYOUT_COOKIE,
+  DEFAULT_ACCENT_COLOR,
+  DEFAULT_CHART_COLOR,
+  DEFAULT_CHART_GRID,
+  DEFAULT_CHART_TYPE,
+  DEFAULT_COMPACT_LAYOUT,
+  DEFAULT_REDUCE_MOTION,
+  DEFAULT_SMOOTH_CURVES,
+  DEFAULT_THEME,
+  REDUCE_MOTION_COOKIE,
+  SMOOTH_CURVES_COOKIE,
+  THEME_COOKIE,
+  normalizeChartType,
+  normalizeFlag,
+  normalizeHexColor,
+  normalizeTheme,
+} from "@/lib/preferences";
+import { hexToRgbChannels } from "@/lib/theme";
 import "./globals.css";
 
 function resolveAppUrl(): string {
@@ -65,16 +89,60 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const store = await cookies();
   const locale = normalizeLocale(store.get(LOCALE_COOKIE)?.value ?? DEFAULT_LOCALE);
   const theme = normalizeTheme(store.get(THEME_COOKIE)?.value ?? DEFAULT_THEME);
+  // Custom colors are a Premium feature: ignore stored colors for free accounts.
+  const currentUser = await getCurrentUser();
+  const premiumAccess = Boolean(
+    currentUser && (isAdmin(currentUser) || isPremium(currentUser)),
+  );
+  const accentColor = premiumAccess
+    ? normalizeHexColor(store.get(ACCENT_COOKIE)?.value, DEFAULT_ACCENT_COLOR)
+    : DEFAULT_ACCENT_COLOR;
+  const chartColor = premiumAccess
+    ? normalizeHexColor(store.get(CHART_COLOR_COOKIE)?.value, DEFAULT_CHART_COLOR)
+    : DEFAULT_CHART_COLOR;
+  const chartType = normalizeChartType(store.get(CHART_TYPE_COOKIE)?.value ?? DEFAULT_CHART_TYPE);
+  const chartGrid = normalizeFlag(store.get(CHART_GRID_COOKIE)?.value, DEFAULT_CHART_GRID);
+  const smoothCurves = normalizeFlag(
+    store.get(SMOOTH_CURVES_COOKIE)?.value,
+    DEFAULT_SMOOTH_CURVES,
+  );
+  const compactLayout = normalizeFlag(
+    store.get(COMPACT_LAYOUT_COOKIE)?.value,
+    DEFAULT_COMPACT_LAYOUT,
+  );
+  const reduceMotion = normalizeFlag(
+    store.get(REDUCE_MOTION_COOKIE)?.value,
+    DEFAULT_REDUCE_MOTION,
+  );
+  const accentChannels = hexToRgbChannels(accentColor) ?? "50 145 255";
+  const rootStyle = {
+    "--accent": accentChannels,
+    "--chart-players": chartColor,
+  } as CSSProperties;
 
   return (
     <html
       lang={locale}
       data-theme={theme}
+      data-density={compactLayout ? "compact" : "comfortable"}
+      data-reduce-motion={reduceMotion ? "true" : "false"}
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable}`}
+      style={rootStyle}
     >
       <body className="font-sans">
-        <SitePreferencesProvider initialTheme={theme} initialLocale={locale}>
+        <SitePreferencesProvider
+          premium={premiumAccess}
+          initialTheme={theme}
+          initialLocale={locale}
+          initialAccentColor={accentColor}
+          initialChartColor={chartColor}
+          initialChartType={chartType}
+          initialChartGrid={chartGrid}
+          initialSmoothCurves={smoothCurves}
+          initialCompactLayout={compactLayout}
+          initialReduceMotion={reduceMotion}
+        >
           {children}
         </SitePreferencesProvider>
       </body>

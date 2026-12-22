@@ -64,8 +64,8 @@
     }
   },
   "preferences": {
-    "title": "Darstellung & Sprache",
-    "description": "Wähle aus, wie ServAns aussieht und welche Sprache die Oberfläche verwendet.",
+    "title": "Design & Darstellung",
+    "description": "Passe an, wie ServAns aussieht, welche Sprache die Oberfläche nutzt und wie Diagramme Daten anzeigen.",
     "appearance": "Darstellung",
     "appearanceHint": "Wähle ein Design für Dashboard und Admin-Bereich.",
     "dark": "Dunkel",
@@ -73,7 +73,34 @@
     "light": "Hell",
     "lightHint": "Eine hellere Ansicht mit hohem Kontrast.",
     "language": "Sprache",
-    "interfaceLanguage": "Sprache der Oberfläche"
+    "languageHint": "Wähle die Sprache der Oberfläche.",
+    "interfaceLanguage": "Sprache der Oberfläche",
+    "colors": "Eigene Farben",
+    "colorsHint": "Wähle eigene Akzent- und Diagrammfarben.",
+    "accentColor": "Akzentfarbe",
+    "accentColorHint": "Wird für Links, Hervorhebungen und aktive Elemente verwendet.",
+    "chartColor": "Diagrammfarbe",
+    "chartColorHint": "Wird für Spielerdiagramme und die primäre Datenreihe verwendet.",
+    "colorsLocked": "Eigene Farben sind eine Premium-Funktion",
+    "colorsLockedHint": "Upgrade auf Premium, um eigene Akzent- und Diagrammfarben zu wählen.",
+    "reset": "Zurücksetzen",
+    "dataDisplay": "Datenanzeige",
+    "dataDisplayHint": "Wähle, wie Verlauf und Spielerdaten dargestellt werden.",
+    "chartArea": "Fläche",
+    "chartAreaHint": "Gefüllte Kurven für einen weichen Überblick.",
+    "chartLine": "Linie",
+    "chartLineHint": "Klare Linien ohne Füllung.",
+    "chartBar": "Balken",
+    "chartBarHint": "Säulen für einzelne Messwerte.",
+    "chartGrid": "Diagrammraster",
+    "chartGridHint": "Horizontale Hilfslinien hinter Diagrammen anzeigen.",
+    "smoothCurves": "Weiche Kurven",
+    "smoothCurvesHint": "Messwerte als Kurve statt als gerade Segmente verbinden.",
+    "compactLayout": "Kompaktes Layout",
+    "compactLayoutHint": "Engeres Kartenpolster, damit mehr auf den Bildschirm passt.",
+    "reduceMotion": "Bewegung reduzieren",
+    "reduceMotionHint": "Animationen und Übergänge im Dashboard minimieren.",
+    "instantHint": "Designänderungen werden sofort angewendet und in diesem Browser gespeichert."
   },
   "admin": {
     "overview": {
@@ -114,7 +141,16 @@
     "settings": {
       "eyebrow": "Konto",
       "title": "Einstellungen",
-      "subtitle": "Verwalte dein Profil, deine Verbindungen und deine Anmeldedaten."
+      "subtitle": "Verwalte deine Design-Einstellungen, dein Profil, deine Verbindungen und Anmeldedaten.",
+      "account": "Konto",
+      "accountHint": "Deine Rolle, dein Tarif und deine Mitgliedschaft.",
+      "tabs": {
+        "design": "Design",
+        "profile": "Profil",
+        "security": "Sicherheit",
+        "connections": "Verbindungen",
+        "account": "Konto"
+      }
     }
   }
 }

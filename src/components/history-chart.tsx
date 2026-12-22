@@ -3,7 +3,11 @@
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -11,6 +15,7 @@ import {
 } from "recharts";
 import type { HistoryPoint, RangeKey } from "@/lib/servers";
 import { formatBytes, formatDateTime, formatNumber, formatTime } from "@/lib/format";
+import { useSitePreferences } from "./site-preferences";
 
 type Metric = "players" | "tps" | "mspt" | "ram" | "cpu" | "disk";
 
@@ -74,10 +79,53 @@ export function HistoryChart({
   metric: Metric;
   range: RangeKey;
 }) {
+  const { chartType, chartGrid, smoothCurves } = useSitePreferences();
   const config = METRICS[metric];
   const gradientId = `gradient-${metric}`;
+  const curve = smoothCurves ? "monotone" : "linear";
   const tickFormatter = (value: number) =>
     range === "7d" ? formatDateTime(value).split(",")[0] : formatTime(value);
+
+  const grid = chartGrid ? <CartesianGrid stroke="var(--chart-grid)" vertical={false} /> : null;
+  const xAxis = (
+    <XAxis
+      dataKey="ts"
+      tickFormatter={tickFormatter}
+      tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
+      axisLine={false}
+      tickLine={false}
+      minTickGap={28}
+    />
+  );
+  const yAxis = (
+    <YAxis
+      domain={config.domain}
+      tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
+      axisLine={false}
+      tickLine={false}
+      width={48}
+      tickFormatter={(value) => config.format(Number(value))}
+    />
+  );
+  const tooltip = (
+    <Tooltip
+      cursor={
+        chartType === "bar"
+          ? { fill: "var(--chart-cursor-fill)" }
+          : { stroke: "var(--chart-cursor-stroke)" }
+      }
+      contentStyle={{
+        background: "var(--chart-tooltip-bg)",
+        border: "1px solid var(--chart-tooltip-border)",
+        borderRadius: 8,
+        fontSize: 12,
+        color: "var(--chart-tooltip-text)",
+      }}
+      labelStyle={{ color: "var(--chart-tooltip-label)", marginBottom: 4 }}
+      labelFormatter={(value) => formatDateTime(Number(value))}
+      formatter={(value) => [config.format(Number(value)), config.label]}
+    />
+  );
 
   return (
     <div className="card p-5">
@@ -92,53 +140,58 @@ export function HistoryChart({
       ) : (
         <div className="h-[170px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-              <defs>
-                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={config.color} stopOpacity={0.24} />
-                  <stop offset="100%" stopColor={config.color} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-              <XAxis
-                dataKey="ts"
-                tickFormatter={tickFormatter}
-                tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
-                axisLine={false}
-                tickLine={false}
-                minTickGap={28}
-              />
-              <YAxis
-                domain={config.domain}
-                tick={{ fill: "var(--chart-tick)", fontSize: 10 }}
-                axisLine={false}
-                tickLine={false}
-                width={48}
-                tickFormatter={(value) => config.format(Number(value))}
-              />
-              <Tooltip
-                cursor={{ stroke: "var(--chart-cursor-stroke)" }}
-                contentStyle={{
-                  background: "var(--chart-tooltip-bg)",
-                  border: "1px solid var(--chart-tooltip-border)",
-                  borderRadius: 8,
-                  fontSize: 12,
-                  color: "var(--chart-tooltip-text)",
-                }}
-                labelStyle={{ color: "var(--chart-tooltip-label)", marginBottom: 4 }}
-                labelFormatter={(value) => formatDateTime(Number(value))}
-                formatter={(value) => [config.format(Number(value)), config.label]}
-              />
-              <Area
-                type="monotone"
-                dataKey={config.key}
-                stroke={config.color}
-                strokeWidth={1.6}
-                fill={`url(#${gradientId})`}
-                dot={false}
-                isAnimationActive={false}
-              />
-            </AreaChart>
+            {chartType === "bar" ? (
+              <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+                {grid}
+                {xAxis}
+                {yAxis}
+                {tooltip}
+                <Bar
+                  dataKey={config.key}
+                  fill={config.color}
+                  fillOpacity={0.78}
+                  radius={[2, 2, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            ) : chartType === "line" ? (
+              <LineChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+                {grid}
+                {xAxis}
+                {yAxis}
+                {tooltip}
+                <Line
+                  type={curve}
+                  dataKey={config.key}
+                  stroke={config.color}
+                  strokeWidth={1.8}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            ) : (
+              <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={config.color} stopOpacity={0.24} />
+                    <stop offset="100%" stopColor={config.color} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                {grid}
+                {xAxis}
+                {yAxis}
+                {tooltip}
+                <Area
+                  type={curve}
+                  dataKey={config.key}
+                  stroke={config.color}
+                  strokeWidth={1.6}
+                  fill={`url(#${gradientId})`}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            )}
           </ResponsiveContainer>
         </div>
       )}

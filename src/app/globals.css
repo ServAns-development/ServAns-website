@@ -5,6 +5,7 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
+  --accent: 50 145 255;
   --canvas: 0 0 0;
   --fg: 250 250 250;
   --overlay: 255 255 255;
@@ -282,6 +283,34 @@ a {
 }
 [data-theme="light"] .text-sky-200 {
   color: #0369a1;
+}
+
+/* Personal design preferences. */
+[data-density="compact"] .card.p-5 {
+  padding: 0.875rem;
+}
+[data-density="compact"] .card.p-4 {
+  padding: 0.75rem;
+}
+[data-density="compact"] .card.p-6 {
+  padding: 1rem;
+}
+[data-density="compact"] main {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+[data-density="compact"] .metric-value {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* ---------------------------------------------------------------------------

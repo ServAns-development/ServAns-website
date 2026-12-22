@@ -64,16 +64,43 @@
     }
   },
   "preferences": {
-    "title": "Välimus ja keel",
-    "description": "Vali, kuidas ServAns välja näeb ja mis keeles liides on.",
-    "appearance": "Välimus",
+    "title": "Disain ja välimus",
+    "description": "Kohanda, kuidas ServAns välja näeb, mis keeles liides on ja kuidas graafikud andmeid näitavad.",
+    "appearance": "Teema",
     "appearanceHint": "Vali töölauale ja admin-paneelile teema.",
     "dark": "Tume",
     "darkHint": "ServAnsi vaikimisi välimus.",
     "light": "Hele",
     "lightHint": "Heledam ja suurema kontrastiga vaade.",
     "language": "Keel",
-    "interfaceLanguage": "Liidese keel"
+    "languageHint": "Vali liideses kasutatav keel.",
+    "interfaceLanguage": "Liidese keel",
+    "colors": "Kohandatud värvid",
+    "colorsHint": "Vali oma esiletõstu- ja graafikuvärvid.",
+    "accentColor": "Rõhuvärv",
+    "accentColorHint": "Kasutatakse linkides, esiletõstmistes ja aktiivsetes elementides.",
+    "chartColor": "Graafiku värv",
+    "chartColorHint": "Kasutatakse mängijate graafikutes ja peamises andmeseerias.",
+    "colorsLocked": "Kohandatud värvid on Premium funktsioon",
+    "colorsLockedHint": "Uuenda Premiumile, et valida oma rõhu- ja graafikuvärvid.",
+    "reset": "Lähtesta",
+    "dataDisplay": "Andmete kuvamine",
+    "dataDisplayHint": "Vali, kuidas ajalugu ja mängijate andmeid kuvatakse.",
+    "chartArea": "Pind",
+    "chartAreaHint": "Täidetud kõverad sujuvaks ülevaateks.",
+    "chartLine": "Joon",
+    "chartLineHint": "Puhtad jooned ilma täiteta.",
+    "chartBar": "Tulp",
+    "chartBarHint": "Vardad üksikute mõõtmiste jaoks.",
+    "chartGrid": "Graafiku ruudustik",
+    "chartGridHint": "Näita graafikute taga horisontaaljooni.",
+    "smoothCurves": "Sujuvad kõverad",
+    "smoothCurvesHint": "Ühenda mõõtmised kõvera, mitte sirgete lõikudega.",
+    "compactLayout": "Kompaktne paigutus",
+    "compactLayoutHint": "Väiksem kaartide sisemine vahe, et mahutada rohkem ekraanile.",
+    "reduceMotion": "Vähenda liikumist",
+    "reduceMotionHint": "Vähenda animatsioone ja üleminekuid töölaual.",
+    "instantHint": "Disaini muudatused rakenduvad kohe ja salvestatakse sellesse brauserisse."
   },
   "admin": {
     "overview": {
@@ -114,7 +141,16 @@
     "settings": {
       "eyebrow": "Konto",
       "title": "Seaded",
-      "subtitle": "Halda oma profiili, ühendusi ja sisselogimise andmeid."
+      "subtitle": "Halda oma disainieelistusi, profiili, ühendusi ja sisselogimise andmeid.",
+      "account": "Konto",
+      "accountHint": "Sinu roll, plaan ja liikmelisuse andmed.",
+      "tabs": {
+        "design": "Disain",
+        "profile": "Profiil",
+        "security": "Turvalisus",
+        "connections": "Ühendused",
+        "account": "Konto"
+      }
     }
   }
 }
