@@ -5,6 +5,8 @@ import {
   ChartArea,
   ChartBar,
   ChartLine,
+  ChartPie,
+  ChartRadar,
   Crown,
   Languages,
   Lock,
@@ -397,6 +399,22 @@ export function AppearanceSettings({
               label={t("preferences.chartBar")}
               hint={t("preferences.chartBarHint")}
               active={chartType === "bar"}
+              onSelect={setChartType}
+            />
+            <ChartTypeOption
+              value="donut"
+              icon={ChartPie}
+              label={t("preferences.chartDonut")}
+              hint={t("preferences.chartDonutHint")}
+              active={chartType === "donut"}
+              onSelect={setChartType}
+            />
+            <ChartTypeOption
+              value="radar"
+              icon={ChartRadar}
+              label={t("preferences.chartRadar")}
+              hint={t("preferences.chartRadarHint")}
+              active={chartType === "radar"}
               onSelect={setChartType}
             />
           </div>

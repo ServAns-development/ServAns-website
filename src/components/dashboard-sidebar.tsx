@@ -11,11 +11,13 @@ import {
   Download,
   Gauge,
   Globe,
+  KeyRound,
   Layers,
   LayoutGrid,
   Link2,
   Map,
   Megaphone,
+  Palette,
   Plus,
   Puzzle,
   Repeat,
@@ -23,6 +25,7 @@ import {
   Settings,
   Share2,
   Shield,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   UserPlus,
@@ -31,6 +34,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { ServerSection } from "@/lib/server-access";
+import { settingsTabHref, type SettingsTabId } from "@/lib/settings-tabs";
 import { AccountSwitcher, type AccountOption } from "./account-switcher";
 import { Logo } from "./logo";
 import { useSitePreferences } from "./site-preferences";
@@ -111,6 +115,22 @@ function visibleServerTabs(server: SidebarServer) {
     }
     return !tab.section || server.permissions.includes(tab.section);
   });
+}
+
+const SETTINGS_TABS: Array<{
+  tab: SettingsTabId;
+  labelKey: string;
+  icon: typeof LayoutGrid;
+}> = [
+  { tab: "design", labelKey: "dashboard.settings.tabs.design", icon: Palette },
+  { tab: "profile", labelKey: "dashboard.settings.tabs.profile", icon: UserRound },
+  { tab: "security", labelKey: "dashboard.settings.tabs.security", icon: KeyRound },
+  { tab: "connections", labelKey: "dashboard.settings.tabs.connections", icon: Link2 },
+  { tab: "account", labelKey: "dashboard.settings.tabs.account", icon: ShieldCheck },
+];
+
+function isSettingsRoute(pathname: string) {
+  return pathname === "/dashboard/settings" || pathname.startsWith("/dashboard/settings/");
 }
 
 const ADMIN_TABS: Array<{
@@ -226,6 +246,7 @@ export function DashboardSidebar({
   const unlimited = isAdmin || isPremium;
   const selectedServer = findSelectedServer(servers, pathname);
   const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
+  const settingsActive = isSettingsRoute(pathname);
   const [playersOpen, setPlayersOpen] = useState<boolean | null>(null);
   const playersBase = selectedServer ? serverTabHref(selectedServer.id, "players") : "";
   const onPlayersRoute = Boolean(
@@ -384,7 +405,7 @@ export function DashboardSidebar({
         <Link
           href="/dashboard/settings"
           className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
-            pathname === "/dashboard/settings"
+            settingsActive
               ? "bg-overlay/[0.07] text-fg"
               : "text-ink-300 hover:bg-overlay/[0.04] hover:text-fg"
           }`}
@@ -392,6 +413,27 @@ export function DashboardSidebar({
           <Settings className="h-4 w-4" />
           {t("nav.settings")}
         </Link>
+
+        {settingsActive && (
+          <div className="ml-4 space-y-0.5 border-l border-line/[0.07] pl-2">
+            {SETTINGS_TABS.map((tab) => {
+              const href = settingsTabHref(tab.tab);
+              const isActive =
+                tab.tab === "design"
+                  ? pathname === href
+                  : pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <SubLink
+                  key={tab.tab}
+                  href={href}
+                  label={t(tab.labelKey)}
+                  icon={tab.icon}
+                  active={isActive}
+                />
+              );
+            })}
+          </div>
+        )}
 
         <div className="rounded-lg border border-line/[0.07] bg-overlay/[0.025] p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-400">
@@ -457,6 +499,7 @@ export function MobileNav({
   const { t } = useSitePreferences();
   const selectedServer = findSelectedServer(servers, pathname);
   const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
+  const settingsActive = isSettingsRoute(pathname);
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
@@ -571,6 +614,31 @@ export function MobileNav({
               <Link
                 key={tab.href}
                 href={tab.href}
+                className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+                  isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {t(tab.labelKey)}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      {settingsActive && (
+        <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
+          {SETTINGS_TABS.map((tab) => {
+            const href = settingsTabHref(tab.tab);
+            const isActive =
+              tab.tab === "design"
+                ? pathname === href
+                : pathname === href || pathname.startsWith(`${href}/`);
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.tab}
+                href={href}
                 className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
                   isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
                 }`}

@@ -142,7 +142,7 @@ export function ConnectionsSettings({
     disconnectButton
   ) : (
     <a
-      href="/api/connections/discord/start"
+      href={`/api/connections/discord/start?next=${encodeURIComponent("/dashboard/settings/connections")}`}
       className={`btn-secondary ${compact ? "h-8 w-full text-xs" : "h-8 px-3 text-xs"}`}
     >
       Connect

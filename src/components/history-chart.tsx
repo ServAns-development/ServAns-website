@@ -6,8 +6,16 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Line,
   LineChart,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -70,6 +78,29 @@ const METRICS: Record<
   },
 };
 
+type Bucket = { name: string; value: number };
+
+function bucketSeries(
+  data: HistoryPoint[],
+  key: keyof HistoryPoint,
+  range: RangeKey,
+  maxBuckets = 4,
+): Bucket[] {
+  if (data.length === 0) {
+    return [];
+  }
+  const size = Math.ceil(data.length / Math.min(maxBuckets, data.length));
+  const buckets: Bucket[] = [];
+  for (let index = 0; index < data.length; index += size) {
+    const slice = data.slice(index, index + size);
+    const total = slice.reduce((sum, point) => sum + (Number(point[key]) || 0), 0);
+    const ts = Number(slice[0].ts);
+    const name = range === "7d" ? formatDateTime(ts).split(",")[0] : formatTime(ts);
+    buckets.push({ name, value: total / slice.length });
+  }
+  return buckets;
+}
+
 export function HistoryChart({
   data,
   metric,
@@ -85,6 +116,11 @@ export function HistoryChart({
   const curve = smoothCurves ? "monotone" : "linear";
   const tickFormatter = (value: number) =>
     range === "7d" ? formatDateTime(value).split(",")[0] : formatTime(value);
+  const sliceColors = [config.color, "#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#c084fc"];
+  const buckets =
+    chartType === "donut" || chartType === "radar"
+      ? bucketSeries(data, config.key, range, chartType === "donut" ? 4 : 6)
+      : [];
 
   const grid = chartGrid ? <CartesianGrid stroke="var(--chart-grid)" vertical={false} /> : null;
   const xAxis = (
@@ -107,6 +143,14 @@ export function HistoryChart({
       tickFormatter={(value) => config.format(Number(value))}
     />
   );
+  const tooltipStyle = {
+    background: "var(--chart-tooltip-bg)",
+    border: "1px solid var(--chart-tooltip-border)",
+    borderRadius: 8,
+    fontSize: 12,
+    color: "var(--chart-tooltip-text)",
+  };
+  const labelStyle = { color: "var(--chart-tooltip-label)", marginBottom: 4 };
   const tooltip = (
     <Tooltip
       cursor={
@@ -114,16 +158,17 @@ export function HistoryChart({
           ? { fill: "var(--chart-cursor-fill)" }
           : { stroke: "var(--chart-cursor-stroke)" }
       }
-      contentStyle={{
-        background: "var(--chart-tooltip-bg)",
-        border: "1px solid var(--chart-tooltip-border)",
-        borderRadius: 8,
-        fontSize: 12,
-        color: "var(--chart-tooltip-text)",
-      }}
-      labelStyle={{ color: "var(--chart-tooltip-label)", marginBottom: 4 }}
+      contentStyle={tooltipStyle}
+      labelStyle={labelStyle}
       labelFormatter={(value) => formatDateTime(Number(value))}
       formatter={(value) => [config.format(Number(value)), config.label]}
+    />
+  );
+  const bucketTooltip = (
+    <Tooltip
+      contentStyle={tooltipStyle}
+      labelStyle={labelStyle}
+      formatter={(value, name) => [config.format(Number(value)), String(name)]}
     />
   );
 
@@ -138,62 +183,123 @@ export function HistoryChart({
           No samples in this range
         </div>
       ) : (
-        <div className="h-[170px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            {chartType === "bar" ? (
-              <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                {grid}
-                {xAxis}
-                {yAxis}
-                {tooltip}
-                <Bar
-                  dataKey={config.key}
-                  fill={config.color}
-                  fillOpacity={0.78}
-                  radius={[2, 2, 0, 0]}
-                  isAnimationActive={false}
-                />
-              </BarChart>
-            ) : chartType === "line" ? (
-              <LineChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                {grid}
-                {xAxis}
-                {yAxis}
-                {tooltip}
-                <Line
-                  type={curve}
-                  dataKey={config.key}
-                  stroke={config.color}
-                  strokeWidth={1.8}
-                  dot={false}
-                  isAnimationActive={false}
-                />
-              </LineChart>
-            ) : (
-              <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                <defs>
-                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={config.color} stopOpacity={0.24} />
-                    <stop offset="100%" stopColor={config.color} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                {grid}
-                {xAxis}
-                {yAxis}
-                {tooltip}
-                <Area
-                  type={curve}
-                  dataKey={config.key}
-                  stroke={config.color}
-                  strokeWidth={1.6}
-                  fill={`url(#${gradientId})`}
-                  dot={false}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            )}
-          </ResponsiveContainer>
-        </div>
+        <>
+          <div className="h-[170px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              {chartType === "bar" ? (
+                <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+                  {grid}
+                  {xAxis}
+                  {yAxis}
+                  {tooltip}
+                  <Bar
+                    dataKey={config.key}
+                    fill={config.color}
+                    fillOpacity={0.78}
+                    radius={[2, 2, 0, 0]}
+                    isAnimationActive={false}
+                  />
+                </BarChart>
+              ) : chartType === "line" ? (
+                <LineChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+                  {grid}
+                  {xAxis}
+                  {yAxis}
+                  {tooltip}
+                  <Line
+                    type={curve}
+                    dataKey={config.key}
+                    stroke={config.color}
+                    strokeWidth={1.8}
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </LineChart>
+              ) : chartType === "donut" ? (
+                <PieChart>
+                  {bucketTooltip}
+                  <Pie
+                    data={buckets}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={34}
+                    outerRadius={62}
+                    paddingAngle={2}
+                    stroke="none"
+                    isAnimationActive={false}
+                  >
+                    {buckets.map((entry, index) => (
+                      <Cell
+                        key={`${entry.name}-${index}`}
+                        fill={sliceColors[index % sliceColors.length]}
+                      />
+                    ))}
+                  </Pie>
+                </PieChart>
+              ) : chartType === "radar" ? (
+                <RadarChart data={buckets} outerRadius="72%">
+                  {chartGrid && <PolarGrid stroke="var(--chart-grid)" />}
+                  <PolarAngleAxis
+                    dataKey="name"
+                    tick={{ fill: "var(--chart-tick)", fontSize: 9 }}
+                  />
+                  <PolarRadiusAxis
+                    domain={config.domain ?? [0, "auto"]}
+                    tick={{ fill: "var(--chart-tick)", fontSize: 8 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={34}
+                    tickFormatter={(value) => config.format(Number(value))}
+                  />
+                  {bucketTooltip}
+                  <Radar
+                    dataKey="value"
+                    name={config.label}
+                    stroke={config.color}
+                    fill={config.color}
+                    fillOpacity={0.3}
+                    isAnimationActive={false}
+                  />
+                </RadarChart>
+              ) : (
+                <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+                  <defs>
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={config.color} stopOpacity={0.24} />
+                      <stop offset="100%" stopColor={config.color} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  {grid}
+                  {xAxis}
+                  {yAxis}
+                  {tooltip}
+                  <Area
+                    type={curve}
+                    dataKey={config.key}
+                    stroke={config.color}
+                    strokeWidth={1.6}
+                    fill={`url(#${gradientId})`}
+                    dot={false}
+                    isAnimationActive={false}
+                  />
+                </AreaChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+          {chartType === "donut" && (
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-ink-500">
+              {buckets.map((bucket, index) => (
+                <span key={`${bucket.name}-${index}`} className="inline-flex items-center gap-1">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: sliceColors[index % sliceColors.length] }}
+                  />
+                  {bucket.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

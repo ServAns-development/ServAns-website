@@ -1,5 +1,5 @@
 export type Theme = "dark" | "light";
-export type ChartType = "area" | "line" | "bar";
+export type ChartType = "area" | "line" | "bar" | "donut" | "radar";
 
 export const DEFAULT_THEME: Theme = "dark";
 export const THEME_COOKIE = "servans_theme";
@@ -46,7 +46,10 @@ export function normalizeHexColor(value: string | null | undefined, fallback: st
 }
 
 export function normalizeChartType(value: string | null | undefined): ChartType {
-  return value === "line" || value === "bar" ? value : DEFAULT_CHART_TYPE;
+  if (value === "line" || value === "bar" || value === "donut" || value === "radar") {
+    return value;
+  }
+  return DEFAULT_CHART_TYPE;
 }
 
 /** Cookies store booleans as "1" / "0"; anything else falls back. */
