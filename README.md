@@ -68,11 +68,10 @@ A network links a Velocity or BungeeCord proxy with any number of backend server
 network key (`svn_…`). The proxy plugin posts heartbeats to `POST /api/network/ingest` with the key as
 a bearer token and the backend plugins include the same key on their normal uploads to join.
 
-**Availability:** networks are an admin-only preview for now. Only staff accounts (`role: admin`)
-see the Networks navigation item, network cards, network links on server pages and the network
-APIs; everyone else is redirected from network pages and gets `403` from `/api/networks`. The
-key-based ingest endpoints stay reachable for proxies and backends, and the upgrade page does not
-advertise networks yet.
+**Availability:** networks work like servers. Accounts see and manage the networks they own, staff
+can see and manage every network on the instance, and the All/Your scope toggle in the dashboard
+filters both servers and networks. The key-based ingest endpoints stay reachable for proxies and
+backends.
 
 - **Network overview** at `/dashboard/networks/[id]` — network-wide player count, online players
   with their current backend, per-server health (online state, players, TPS), backend player totals,
@@ -112,9 +111,7 @@ advertise networks yet.
   configured Premium Discord role.
 - Appearance and language settings. The interface ships in English, Estonian and German.
 - Plan limits: **Free** includes 3 servers and 2 invites per server. **Premium** is a one-time
-  $4.99 upgrade with unlimited servers and invites. Staff are not capped. Networks are currently
-  limited to staff accounts as an admin preview; the plan limits for them are already implemented
-  for general availability. Premium can also be granted
+  €4.99 upgrade with unlimited servers, invites and networks. Staff are not capped. Premium can also be granted
   as a time-limited trial (1–365 days); when it ends the account falls back to Free automatically.
   Checkout is not connected yet, so an administrator grants Premium manually.
 
@@ -131,7 +128,7 @@ advertise networks yet.
 - `/admin/roadmap` — the protected feature roadmap editor.
 - `/admin/announcements` — one site-wide dismissible banner (danger/info/good, landing/dashboard/both).
 - `/admin/usage` — sample volume, growth, stale servers and MongoDB storage stats.
-- `/admin/finance` — owner-only Stripe read-only view when `STRIPE_SECRET_KEY` is set. Regular staff
+- `/admin/finance` — owner-only Polar read-only view when `POLAR_ACCESS_TOKEN` is set. Regular staff
   never see it.
 
 An email listed in `ADMIN_EMAILS` is the instance owner: it always signs in as staff, cannot be
@@ -197,7 +194,7 @@ ServAns is designed so users can see exactly what the hosted service stores. The
 - **No ad networks and no analytics SDKs.** The application does not embed third-party analytics or
   session recording. External requests are limited to services the features actually need: MongoDB,
   `api.country.is` for country lookups, the GitHub API for the live roadmap, Discord OAuth and role
-  sync, Stripe (read-only, owner-only finance), YouTube thumbnails and an optional
+  sync, Polar (read-only, owner-only finance), YouTube thumbnails and an optional
   `youtube-nocookie.com` player on the landing page.
 - **Sessions** are httpOnly, SameSite=Lax cookies, marked Secure over HTTPS, valid for at most 30
   days. Passwords are hashed, not stored in plain text.
@@ -315,7 +312,8 @@ collections and indexes are created automatically.
 | `DISCORD_CLIENT_SECRET` | Discord OAuth client secret |
 | `DISCORD_PUBLIC_KEY` | Public key reserved for future Discord interactions |
 | `DISCORD_REDIRECT_URI` | Optional callback override |
-| `STRIPE_SECRET_KEY` | Optional restricted key for the owner-only Finance section |
+| `POLAR_ACCESS_TOKEN` | Optional organization access token (`orders:read`) for the owner-only Finance section |
+| `POLAR_API_BASE` | Optional Polar API base override, e.g. `https://sandbox-api.polar.sh` |
 | `RESEND_API_KEY` | Resend API key used only for account confirmation emails |
 | `RESEND_FROM_EMAIL` | Verified Resend sender, e.g. `ServAns <no-reply@your-domain>` |
 | `EMAIL_HOURLY_SEND_LIMIT` | Optional instance-wide cap on confirmation emails per hour (default 200) |

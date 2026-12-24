@@ -39,7 +39,7 @@ export default async function UpgradePage() {
               </div>
 
               <p className="mt-7 font-mono text-5xl tracking-tight text-fg">
-                $4.99
+                €4.99
                 <span className="ml-2 font-sans text-sm font-normal text-ink-500">once · forever</span>
               </p>
 
@@ -74,7 +74,7 @@ export default async function UpgradePage() {
                     <CreditCard className="h-4 w-4" /> You can&apos;t currently pay for this.
                   </div>
                   <p className="mt-1.5 text-xs leading-5 text-amber-200/70">
-                    Stripe and PayNow aren&apos;t connected yet, so self-service checkout is unavailable.
+                    Polar isn&apos;t connected yet, so self-service checkout is unavailable.
                     Ask an administrator to grant Premium to your account from the admin page.
                   </p>
                 </div>
@@ -99,7 +99,7 @@ export default async function UpgradePage() {
 
               <p className="mt-4 text-[11px] leading-5 text-ink-500">
                 Free accounts include up to 3 servers with 2 invites per server. Premium is a one-time
-                $4.99 upgrade that removes both limits.
+                €4.99 upgrade that removes both limits.
               </p>
             </div>
           </div>

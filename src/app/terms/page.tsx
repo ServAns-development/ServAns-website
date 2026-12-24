@@ -29,7 +29,7 @@ export default function TermsPage() {
       </p>
       <p>
         The free plan allows up to 3 servers per account and up to 2 invited accounts per server. Premium
-        removes both limits for a one-time payment of $4.99. Checkout is not currently connected, so the
+        removes both limits for a one-time payment of €4.99. Checkout is not currently connected, so the
         site does not take payments and an administrator grants Premium manually. Plan limits, features and
         prices may change; the site will show the current offer.
       </p>

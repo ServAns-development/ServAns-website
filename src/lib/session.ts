@@ -9,7 +9,7 @@ export const PLAN_SERVER_LIMIT = 3;
 export const PLAN_NETWORK_LIMIT = 1;
 /** People a Free account can invite to each server. Premium and staff are not capped. */
 export const PLAN_INVITE_LIMIT = 2;
-export const PREMIUM_PRICE = "$4.99";
+export const PREMIUM_PRICE = "€4.99";
 
 export type Plan = "free" | "premium";
 
