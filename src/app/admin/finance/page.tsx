@@ -3,6 +3,7 @@ import {
   Banknote,
   CircleDollarSign,
   Crown,
+  ExternalLink,
   ReceiptText,
   RotateCcw,
   Users,
@@ -29,7 +30,7 @@ export default async function AdminFinancePage({
   const query = await searchParams;
   const rangeDays = normalizeFinanceRange(Array.isArray(query.range) ? query.range[0] : query.range);
   const finance = await getFinanceOverview(rangeDays);
-  const { totals, balance, premium } = finance;
+  const { totals, premium } = finance;
   const maxDaily = Math.max(1, ...finance.daily.map((day) => day.gross));
 
   return (
@@ -41,7 +42,7 @@ export default async function AdminFinancePage({
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-fg">Finance</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-400">
-            Revenue, refunds, payouts and Premium conversions. This section is limited to the instance
+            Revenue, refunds, fees and Premium conversions. This section is limited to the instance
             owner and is never shown to staff accounts.
           </p>
         </div>
@@ -51,23 +52,25 @@ export default async function AdminFinancePage({
       {!finance.configured ? (
         <section className="card border-amber-500/20 bg-amber-500/[0.06] p-5">
           <h2 className="flex items-center gap-2 text-sm font-medium text-amber-200">
-            <Banknote className="h-4 w-4" /> Stripe is not connected
+            <Banknote className="h-4 w-4" /> Polar is not connected
           </h2>
           <p className="mt-1.5 max-w-2xl text-xs leading-5 text-amber-200/70">
-            Add <code className="kbd mx-1">STRIPE_SECRET_KEY</code> to the environment to load live
-            charges, balances and payouts here. Use a restricted read-only key if possible. Premium
-            counts below still come from this instance&apos;s database.
+            Add <code className="kbd mx-1">POLAR_ACCESS_TOKEN</code> to the environment to load live
+            orders, refunds and fees here. Use an organization access token with the{" "}
+            <code className="kbd mx-1">orders:read</code> scope. Premium counts below still come
+            from this instance&apos;s database.
           </p>
         </section>
       ) : finance.error ? (
         <section className="card border-red-500/20 bg-red-500/[0.06] p-5">
           <h2 className="flex items-center gap-2 text-sm font-medium text-red-200">
-            <CircleDollarSign className="h-4 w-4" /> Stripe could not be reached
+            <CircleDollarSign className="h-4 w-4" /> Polar could not be reached
           </h2>
           <p className="mt-1.5 text-xs leading-5 text-red-200/70">{finance.error}</p>
           <p className="mt-2 text-[11px] leading-5 text-red-200/50">
-            Check that <code className="kbd mx-1">STRIPE_SECRET_KEY</code> is a valid secret key with
-            read access to charges, balance and payouts.
+            Check that <code className="kbd mx-1">POLAR_ACCESS_TOKEN</code> is valid and can read
+            orders. For a sandbox organization, set{" "}
+            <code className="kbd mx-1">POLAR_API_BASE=https://sandbox-api.polar.sh</code>.
           </p>
         </section>
       ) : null}
@@ -77,13 +80,13 @@ export default async function AdminFinancePage({
           icon={CircleDollarSign}
           label="Gross revenue"
           value={formatMoney(totals.gross, finance.currency)}
-          hint={`${formatInt(totals.count)} payments · last ${rangeDays} days`}
+          hint={`${formatInt(totals.count)} paid orders · last ${rangeDays} days`}
         />
         <Summary
           icon={Wallet}
           label="Net revenue"
           value={formatMoney(totals.net, finance.currency)}
-          hint={`${formatMoney(totals.fees, finance.currency)} fees · ${formatMoney(totals.refunds, finance.currency)} refunds`}
+          hint="After tax, Polar fees and refunds"
         />
         <Summary
           icon={RotateCcw}
@@ -92,16 +95,20 @@ export default async function AdminFinancePage({
           hint={totals.refunds > 0 ? "Included in the selected range" : "No refunds in range"}
         />
         <Summary
+          icon={Banknote}
+          label="Polar fees"
+          value={formatMoney(totals.fees, finance.currency)}
+          hint={`${formatMoney(totals.tax, finance.currency)} tax collected`}
+        />
+        <Summary
           icon={Users}
           label="Customers"
           value={formatInt(totals.customers)}
-          hint={`${formatInt(totals.failedCount)} failed · ${formatMoney(totals.failedAmount, finance.currency)}`}
-        />
-        <Summary
-          icon={Banknote}
-          label="Stripe balance"
-          value={formatMoney(balance.available, finance.currency)}
-          hint={`${formatMoney(balance.pending, finance.currency)} pending`}
+          hint={
+            totals.pendingCount > 0
+              ? `${formatInt(totals.pendingCount)} pending · ${formatMoney(totals.pendingAmount, finance.currency)}`
+              : "Distinct buyers in range"
+          }
         />
         <Summary
           icon={Crown}
@@ -115,7 +122,7 @@ export default async function AdminFinancePage({
         <section className="card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-sm font-medium text-fg">Revenue</h2>
-            <p className="text-[11px] text-ink-500">Gross charges · last {rangeDays} days</p>
+            <p className="text-[11px] text-ink-500">Gross orders · last {rangeDays} days</p>
           </div>
 
           <div className="mt-6 flex h-40 items-end gap-1.5">
@@ -127,7 +134,7 @@ export default async function AdminFinancePage({
                     <div
                       className="w-full rounded-t bg-accent/70 transition-colors hover:bg-accent"
                       style={{ height: `${height}%` }}
-                      title={`${formatMoney(day.gross, finance.currency)} from ${formatInt(day.count)} payments on ${day.label}`}
+                      title={`${formatMoney(day.gross, finance.currency)} from ${formatInt(day.count)} orders on ${day.label}`}
                     />
                   </div>
                   <span className="w-full truncate text-center text-[10px] text-ink-500">
@@ -147,38 +154,25 @@ export default async function AdminFinancePage({
 
         <section className="card flex flex-col">
           <div className="border-b border-line/[0.06] px-5 py-4">
-            <h2 className="text-sm font-medium text-fg">Payouts</h2>
-            <p className="mt-1 text-[11px] text-ink-500">Most recent Stripe payouts.</p>
+            <h2 className="text-sm font-medium text-fg">Balance &amp; payouts</h2>
+            <p className="mt-1 text-[11px] text-ink-500">Managed in the Polar dashboard.</p>
           </div>
 
-          {finance.payouts.length === 0 ? (
-            <div className="grid flex-1 place-items-center p-6 text-center text-xs text-ink-500">
-              {finance.configured && !finance.error
-                ? "No payouts yet. Stripe creates them automatically on your payout schedule."
-                : "Connect Stripe to see payouts."}
-            </div>
-          ) : (
-            <div>
-              {finance.payouts.map((payout, index) => (
-                <div
-                  key={payout.id}
-                  className={`flex items-center gap-3 px-5 py-3 ${index > 0 ? "border-t border-line/[0.05]" : ""}`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-ink-100">
-                      {payout.description ?? payout.method ?? "Payout"}
-                    </p>
-                    <p className="text-[11px] text-ink-500">
-                      Arrives {formatDateTime(payout.arrivalDate)} · {payout.status}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-mono text-xs text-ink-200">
-                    {formatMoney(payout.amount, payout.currency)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-1 flex-col justify-between gap-5 p-5">
+            <p className="text-xs leading-5 text-ink-400">
+              Polar keeps your available balance, income transactions and payout history under{" "}
+              <span className="text-ink-200">Finance → Payouts</span>. Payouts are manual there,
+              and the Polar API used here only needs read access to orders.
+            </p>
+            <a
+              href="https://polar.sh/dashboard"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-secondary h-9 w-fit px-3 text-xs"
+            >
+              Open Polar dashboard <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </section>
       </div>
 
@@ -187,7 +181,7 @@ export default async function AdminFinancePage({
           <div>
             <h2 className="text-sm font-medium text-fg">Recent payments</h2>
             <p className="mt-1 text-[11px] text-ink-500">
-              Latest charges in the selected range, refreshed on every page load.
+              Latest Polar orders in the selected range, refreshed on every page load.
             </p>
           </div>
           <p className="flex items-center gap-1 text-[11px] text-ink-500">
@@ -199,7 +193,7 @@ export default async function AdminFinancePage({
           <div className="grid min-h-[140px] place-items-center p-6 text-center text-xs text-ink-500">
             {finance.configured && !finance.error
               ? "No payments in this range."
-              : "Connect Stripe to see payments."}
+              : "Connect Polar to see payments."}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -228,7 +222,10 @@ export default async function AdminFinancePage({
                     <td className="px-3 py-3">
                       <StatusBadge payment={payment} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-ink-400" title={formatDateTime(payment.created)}>
+                    <td
+                      className="whitespace-nowrap px-3 py-3 text-ink-400"
+                      title={formatDateTime(payment.created)}
+                    >
                       {timeAgo(payment.created)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-right font-mono text-ink-200">
@@ -248,9 +245,10 @@ export default async function AdminFinancePage({
       </section>
 
       <p className="text-[11px] leading-5 text-ink-500">
-        Stripe figures cover the selected range and read up to 1,000 charges per request batch. Balance
-        and payouts come live from Stripe. Premium counts are read from this instance&apos;s accounts and
-        include the owner and staff. Net revenue is gross minus Stripe fees and refunds.
+        Polar figures cover the selected range and read up to 1,000 orders per request batch.
+        Premium counts are read from this instance&apos;s accounts and include the owner and staff.
+        Gross is what customers paid, tax included; net revenue is gross minus tax, Polar fees and
+        refunds.
       </p>
     </div>
   );
@@ -279,16 +277,17 @@ function RangePicker({ rangeDays }: { rangeDays: number }) {
 function StatusBadge({ payment }: { payment: { status: string; refunded: boolean; paid: boolean } }) {
   const tone = payment.refunded
     ? "border-amber-500/20 bg-amber-500/10 text-amber-300"
-    : payment.status === "succeeded" && payment.paid
+    : payment.status === "paid" && payment.paid
       ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
-      : payment.status === "failed"
-        ? "border-red-500/20 bg-red-500/10 text-red-300"
+      : payment.status === "pending" || payment.status === "draft"
+        ? "border-amber-500/20 bg-amber-500/10 text-amber-300"
         : "border-line/10 bg-overlay/[0.04] text-ink-300";
-  const label = payment.refunded
-    ? "refunded"
-    : payment.status === "succeeded" && payment.paid
-      ? "paid"
-      : payment.status;
+  const label =
+    payment.status === "partially_refunded"
+      ? "partially refunded"
+      : payment.status === "paid" && payment.paid
+        ? "paid"
+        : payment.status;
   return <span className={`badge ${tone}`}>{label}</span>;
 }
 

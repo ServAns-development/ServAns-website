@@ -355,7 +355,7 @@ export function AuthForm({
         )}
 
         <p className="mt-5 text-center text-[11px] leading-5 text-ink-500">
-          Free for up to 3 servers. Premium is $4.99 once for unlimited servers. No Minecraft ports to open.
+          Free for up to 3 servers. Premium is €4.99 once for unlimited servers. No Minecraft ports to open.
         </p>
 
         <Copyright className="mt-6 text-center" />

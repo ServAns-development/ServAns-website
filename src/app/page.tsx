@@ -30,6 +30,7 @@ const VIDEOS = [
   { id: "kFp711p_wzA", title: "ServAns Teaser 1" },
   { id: "NyrAe-x-7us", title: "ServAns Teaser 2" },
   { id: "LCEEUS6u_4I", title: "ServAns Teaser 3" },
+  { id: "OWjPH3UPexA", title: "ServAns Teaser 4" },
 ];
 
 export default async function HomePage() {
@@ -118,7 +119,7 @@ export default async function HomePage() {
                   See how it connects
                 </a>
               </div>
-              <p className="mt-4 text-xs text-ink-500">Free for 3 servers · Premium $4.99 once · no ports to open</p>
+              <p className="mt-4 text-xs text-ink-500">Free for 3 servers · Premium €4.99 once · no ports to open</p>
             </div>
 
             <DemoPanel />
@@ -180,7 +181,7 @@ export default async function HomePage() {
               <Feature
                 icon={Shield}
                 title="Free to start"
-                text="Three servers are free forever. Premium unlocks unlimited servers for a one-time $4.99."
+                text="Three servers are free forever. Premium unlocks unlimited servers for a one-time €4.99."
               />
             </div>
           </div>
@@ -294,7 +295,7 @@ export default async function HomePage() {
                 Free for three servers. Premium for unlimited.
               </h2>
               <p className="mt-4 text-sm leading-6 text-ink-400">
-                Start on the free plan. When you outgrow it, Premium is a one-time $4.99 upgrade and
+                Start on the free plan. When you outgrow it, Premium is a one-time €4.99 upgrade and
                 unlocks unlimited servers.
               </p>
             </div>
@@ -337,7 +338,7 @@ export default async function HomePage() {
                       <Crown className="h-3 w-3" /> Unlimited
                     </span>
                   </div>
-                  <p className="mt-4 font-mono text-4xl tracking-tight text-fg">$4.99</p>
+                  <p className="mt-4 font-mono text-4xl tracking-tight text-fg">€4.99</p>
                   <p className="mt-1 text-xs text-ink-500">one-time payment · forever</p>
                   <ul className="mt-6 space-y-2.5 text-sm text-ink-300">
                     {[

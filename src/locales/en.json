@@ -138,7 +138,7 @@
       "usageTitle": "Usage & health",
       "usageText": "Sample volume, growth, stale servers and database storage.",
       "financeTitle": "Finance",
-      "financeText": "Stripe revenue, refunds, payouts and Premium conversion. Owner only."
+      "financeText": "Polar revenue, refunds, fees and Premium conversion. Owner only."
     }
   },
   "dashboard": {
