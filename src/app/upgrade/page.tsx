@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, Check, CreditCard, Crown } from "lucide-react";
+import { Check, CreditCard, Crown } from "lucide-react";
 import { getCurrentUser, isAdmin, isPremium } from "@/lib/session";
-import { Logo } from "@/components/logo";
+import { PublicHeader } from "@/components/public-header";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Premium" };
@@ -14,14 +14,7 @@ export default async function UpgradePage() {
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-40 border-b border-line/[0.07] bg-canvas/70 backdrop-blur-xl">
-        <div className="container-page flex h-14 items-center justify-between">
-          <Logo />
-          <Link href={user ? "/dashboard" : "/"} className="btn-ghost h-8 px-3 text-xs">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
-          </Link>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="container-page py-14 sm:py-20">
         <div className="mx-auto max-w-2xl">
