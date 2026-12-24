@@ -104,33 +104,51 @@ export async function listOwnedNetworks(userId: string): Promise<NetworkRecord[]
     .filter((network): network is NetworkRecord => network !== null);
 }
 
+/** Networks the account owns; staff can see every network on the instance. */
 export async function listAccessibleNetworks(
   user: SessionUser,
 ): Promise<NetworkRecord[]> {
-  // Networks are an admin-only preview for now. Keep this gate in the data
-  // layer too so no non-staff caller can read networks by accident.
-  if (!isAdmin(user)) {
-    return [];
+  if (isAdmin(user)) {
+    const db = await getDb();
+    const rows = await db
+      .collection("networks")
+      .find({})
+      .sort({ created_at: 1, id: 1 })
+      .toArray();
+    return rows
+      .map((row) => toNetwork(row as Record<string, unknown>))
+      .filter((network): network is NetworkRecord => network !== null);
   }
-  const db = await getDb();
-  const rows = await db
-    .collection("networks")
-    .find({})
-    .sort({ created_at: 1, id: 1 })
-    .toArray();
-  return rows
-    .map((row) => toNetwork(row as Record<string, unknown>))
-    .filter((network): network is NetworkRecord => network !== null);
+  return listOwnedNetworks(user.id);
 }
 
 export async function getNetworkForUser(
   id: string,
   user: SessionUser,
 ): Promise<NetworkRecord | null> {
-  if (!isAdmin(user)) {
+  const network = await findNetworkById(id);
+  if (!network) {
     return null;
   }
-  return findNetworkById(id);
+  if (network.user_id !== user.id && !isAdmin(user)) {
+    return null;
+  }
+  return network;
+}
+
+/** Owner or admin only, mirroring getManagedServer(). */
+export async function getManagedNetwork(
+  id: string,
+  user: SessionUser,
+): Promise<NetworkRecord | null> {
+  const network = await findNetworkById(id);
+  if (!network) {
+    return null;
+  }
+  if (network.user_id !== user.id && !isAdmin(user)) {
+    return null;
+  }
+  return network;
 }
 
 export async function createNetwork(
@@ -174,7 +192,7 @@ export async function renameNetwork(
   user: SessionUser,
   name: string,
 ): Promise<NetworkRecord | null> {
-  const network = await getNetworkForUser(id, user);
+  const network = await getManagedNetwork(id, user);
   if (!network) {
     return null;
   }
@@ -191,7 +209,7 @@ export async function rotateNetworkKey(
   id: string,
   user: SessionUser,
 ): Promise<{ network: NetworkRecord; key: string } | null> {
-  const network = await getNetworkForUser(id, user);
+  const network = await getManagedNetwork(id, user);
   if (!network) {
     return null;
   }
@@ -211,7 +229,7 @@ export async function deleteNetwork(
   id: string,
   user: SessionUser,
 ): Promise<boolean> {
-  const network = await getNetworkForUser(id, user);
+  const network = await getManagedNetwork(id, user);
   if (!network) {
     return false;
   }

@@ -44,7 +44,7 @@ export function AdminNetworksTable({ networks }: { networks: AdminNetworkTableRo
   if (networks.length === 0) {
     return (
       <div className="card grid min-h-[100px] place-items-center p-6 text-center text-xs text-ink-500">
-        No networks have been created yet. Staff can create one from the dashboard with Create
+        No networks have been created yet. Accounts can create one from the dashboard with Create
         &rarr; Network.
       </div>
     );

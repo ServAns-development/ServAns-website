@@ -38,8 +38,7 @@ export default async function DashboardPage({
     ? tpsValues.reduce((total, value) => total + value, 0) / tpsValues.length
     : null;
   const atLimit = limit !== null && owned.length >= limit;
-  // Networks are an admin-only preview for now.
-  const accessibleNetworks = admin ? await listAccessibleNetworks(user) : [];
+  const accessibleNetworks = await listAccessibleNetworks(user);
   const networkStates = await Promise.all(
     accessibleNetworks.map(async (network) => ({
       network,
@@ -87,31 +86,28 @@ export default async function DashboardPage({
           {atLimit ? (
             <span className="badge">Server limit reached</span>
           ) : (
-            <CreateMenu canCreateNetwork={admin} />
+            <CreateMenu canCreateNetwork />
           )}
         </div>
       </div>
 
-      <div className={`grid gap-3 sm:grid-cols-2 ${admin ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Summary icon={Server} label="Servers" value={String(servers.length)} hint={isAdmin(user) || isPremium(user) ? "No limit" : `${owned.length} of ${limit} in plan`} />
         <Summary icon={Activity} label="Online" value={String(online.length)} hint={`${servers.length - online.length} offline`} />
-        {admin && (
-          <Summary
-            icon={Network}
-            label="Networks"
-            value={String(scopedNetworks.length)}
-            hint={`${networksOnline} prox${networksOnline === 1 ? "y" : "ies"} online`}
-          />
-        )}
+        <Summary
+          icon={Network}
+          label="Networks"
+          value={String(scopedNetworks.length)}
+          hint={`${networksOnline} prox${networksOnline === 1 ? "y" : "ies"} online`}
+        />
         <Summary icon={Users} label="Players" value={formatInt(players)} hint="across online servers" />
         <Summary icon={Gauge} label="Avg TPS" value={formatNumber(avgTps, 2)} hint="online servers" />
       </div>
 
-      {admin && (
-        <section>
+      <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-medium text-ink-300">
-              {scope === "mine" ? "Your networks" : "Networks"}
+              {scope === "mine" ? "Your networks" : "All networks"}
             </h2>
             <div className="flex items-center gap-3">
               <Link href="/dashboard/networks/new" className="text-xs text-ink-400 hover:text-fg">
@@ -196,8 +192,7 @@ export default async function DashboardPage({
               ))}
             </div>
           )}
-        </section>
-      )}
+      </section>
 
       {servers.length === 0 ? (
         scope === "mine" ? (

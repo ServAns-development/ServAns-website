@@ -14,9 +14,6 @@ export async function POST(_request: Request, { params }: Params) {
   if (!user) {
     return jsonError("Not signed in", 401);
   }
-  if (!isAdmin(user)) {
-    return jsonError("Networks are not available yet.", 403);
-  }
   const { id } = await params;
   const network = await getNetworkForUser(id, user);
   if (!network) {

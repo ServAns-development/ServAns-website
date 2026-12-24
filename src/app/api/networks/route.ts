@@ -18,9 +18,6 @@ export async function GET() {
   if (!user) {
     return jsonError("Not signed in", 401);
   }
-  if (!isAdmin(user)) {
-    return jsonError("Networks are not available yet.", 403);
-  }
   const networks = await listAccessibleNetworks(user);
   const active = await Promise.all(networks.map((network) => isNetworkActive(network)));
   return NextResponse.json({
@@ -36,9 +33,6 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return jsonError("Not signed in", 401);
-  }
-  if (!isAdmin(user)) {
-    return jsonError("Networks are not available yet.", 403);
   }
   const body = await readJson(request);
   const name =

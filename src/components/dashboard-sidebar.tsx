@@ -451,13 +451,11 @@ export function DashboardSidebar({
               ? t("nav.plan.noCap")
               : t("nav.plan.serversUsed", { count: serverCount, limit: limit ?? 3 })}
           </p>
-          {isAdmin && (
-            <p className="mt-0.5 text-xs text-ink-400">
-              {networkLimit === null
-                ? t("nav.plan.unlimitedNetworks")
-                : t("nav.plan.networksUsed", { count: networkCount, limit: networkLimit })}
-            </p>
-          )}
+          <p className="mt-0.5 text-xs text-ink-400">
+            {networkLimit === null
+              ? t("nav.plan.unlimitedNetworks")
+              : t("nav.plan.networksUsed", { count: networkCount, limit: networkLimit })}
+          </p>
           {!unlimited && (
             <>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-overlay/10">

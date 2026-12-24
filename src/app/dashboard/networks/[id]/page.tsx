@@ -15,7 +15,7 @@ import {
   Wifi,
 } from "lucide-react";
 import { getNetworkForUser, getNetworkOverview } from "@/lib/networks";
-import { requireAdmin } from "@/lib/session";
+import { requireUser } from "@/lib/session";
 import { getAppUrl } from "@/lib/url";
 import {
   formatDateTime,
@@ -34,7 +34,7 @@ export default async function NetworkDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = await requireAdmin();
+  const user = await requireUser();
   const { id } = await params;
   const network = await getNetworkForUser(id, user);
   if (!network) {

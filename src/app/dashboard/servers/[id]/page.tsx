@@ -66,12 +66,9 @@ export default async function ServerDetailPage({
   const premium = isAdmin(owner) || isPremium(owner);
 
   const appUrl = await getAppUrl();
-  // Networks are an admin-only preview for now; other owners do not see the link.
-  const canSeeNetwork = isAdmin(user);
-  const network =
-    canSeeNetwork && server.network_id
-      ? await getNetworkForUser(server.network_id, user)
-      : null;
+  const network = server.network_id
+    ? await getNetworkForUser(server.network_id, user)
+    : null;
   const onlineNow = isOnline(server);
   const hasData = Boolean(server.last_seen_at);
   const ramPercent =
@@ -377,7 +374,7 @@ export default async function ServerDetailPage({
               <span className="text-ink-400">Key</span>
               <span className="font-mono text-xs text-ink-200">{server.key_prefix}…</span>
             </div>
-            {canSeeNetwork && server.network_id && (
+            {server.network_id && (
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-line/[0.06] pt-3">
                 <span className="flex items-center gap-1.5 text-ink-400">
                   <Network className="h-3.5 w-3.5" /> Network

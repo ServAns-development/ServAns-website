@@ -30,9 +30,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
     };
   });
   const count = allServers.filter((server) => server.user_id === user.id).length;
-  // Networks are an admin-only preview for now; skip the lookup for everyone else.
-  const canUseNetworks = isAdmin(user);
-  const ownedNetworks = canUseNetworks ? await listOwnedNetworks(user.id) : [];
+  const ownedNetworks = await listOwnedNetworks(user.id);
   const premium = isPremium(user);
   const plan = premium ? "premium" : "free";
   const limit = isAdmin(user) || premium ? null : serverLimit(user);
@@ -48,7 +46,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
         serverCount={count}
         limit={limit}
         networkCount={ownedNetworks.length}
-        networkLimit={canUseNetworks ? maxNetworks : null}
+        networkLimit={maxNetworks}
         servers={servers}
       />
       <div className="min-w-0">

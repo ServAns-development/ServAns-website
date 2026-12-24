@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Lock } from "lucide-react";
 import { getAppUrl } from "@/lib/url";
-import { networkLimit, requireAdmin } from "@/lib/session";
+import { networkLimit, requireUser } from "@/lib/session";
 import { countNetworks } from "@/lib/networks";
 import { CreateNetworkForm } from "@/components/create-network-form";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Create network" };
 
 export default async function NewNetworkPage() {
-  const user = await requireAdmin();
+  const user = await requireUser();
   const count = await countNetworks(user.id);
   const limitValue = networkLimit(user);
   const limit = Number.isFinite(limitValue) ? limitValue : null;

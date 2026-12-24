@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Header "Create" button. Admins get a menu to create either a server or a
- * network; everyone else goes straight to the server create page because
- * networks are still an admin-only preview.
+ * Header "Create" button. Accounts that can create networks get a menu to
+ * create either a server or a network; everyone else goes straight to the
+ * server create page.
  */
 export function CreateMenu({
   canCreateNetwork,

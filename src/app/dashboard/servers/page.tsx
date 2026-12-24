@@ -22,7 +22,6 @@ export default async function ServersPage({
   searchParams: Promise<{ scope?: string }>;
 }) {
   const user = await requireUser();
-  const admin = isAdmin(user);
   const scope: ServerScope = (await searchParams).scope === "all" ? "all" : "mine";
   const allServers = await listAccessibleServers(user);
   const owned = allServers.filter((server) => server.user_id === user.id);
@@ -31,16 +30,18 @@ export default async function ServersPage({
   const limit = isAdmin(user) || isPremium(user) ? null : serverLimit(user);
   const atLimit = limit !== null && owned.length >= limit;
 
-  // Networks are an admin-only preview and live in a section at the top of
-  // this page rather than on a separate page.
-  const ownedNetworks = admin ? await listAccessibleNetworks(user) : [];
-  const networkLimitValue = admin ? networkLimit(user) : null;
+  // Networks live in a section at the top of this page and follow the same
+  // scope as servers: "Your" networks are the ones the account owns.
+  const allNetworks = await listAccessibleNetworks(user);
+  const ownedNetworks = allNetworks.filter((network) => network.user_id === user.id);
+  const scopedNetworks = scope === "mine" ? ownedNetworks : allNetworks;
+  const networkLimitValue = networkLimit(user);
   const networkLimitNumber =
     networkLimitValue !== null && Number.isFinite(networkLimitValue) ? networkLimitValue : null;
   const atNetworkLimit =
     networkLimitNumber !== null && ownedNetworks.length >= networkLimitNumber;
   const networkRows = await Promise.all(
-    ownedNetworks.map(async (network) => {
+    scopedNetworks.map(async (network) => {
       const [active, networkServers] = await Promise.all([
         isNetworkActive(network),
         listServersByNetwork(network.id),
@@ -80,23 +81,22 @@ export default async function ServersPage({
             allCount={allServers.length}
             mineCount={owned.length}
           />
-          {atLimit ? (
+          {atLimit && atNetworkLimit ? (
             <span className="badge">Limit reached</span>
           ) : (
-            <CreateMenu canCreateNetwork={admin} />
+            <CreateMenu canCreateNetwork />
           )}
         </div>
       </div>
 
-      {admin && (
-        <section id="networks" className="scroll-mt-6 space-y-3">
+      <section id="networks" className="scroll-mt-6 space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-1.5 text-sm font-medium text-ink-200">
-                <Network className="h-4 w-4" /> Networks
+                <Network className="h-4 w-4" /> {scope === "mine" ? "Your networks" : "All networks"}
               </h2>
               <p className="mt-1 text-xs text-ink-500">
-                {ownedNetworks.length} {ownedNetworks.length === 1 ? "network" : "networks"}
+                {scopedNetworks.length} {scopedNetworks.length === 1 ? "network" : "networks"}
                 {networkLimitNumber !== null
                   ? ` · ${networkLimitNumber} included on Free`
                   : " · unlimited on your plan"}
@@ -118,7 +118,11 @@ export default async function ServersPage({
           {networkRows.length === 0 ? (
             <div className="card p-8 text-center">
               <Network className="mx-auto h-6 w-6 text-ink-500" />
-              <p className="mt-3 text-sm text-ink-300">You don&apos;t have any networks yet.</p>
+              <p className="mt-3 text-sm text-ink-300">
+                {scope === "mine"
+                  ? "You don't have any networks yet."
+                  : "No networks yet."}
+              </p>
               <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-ink-500">
                 Create a network to see cross-server players, network-wide player counts and the
                 health of every backend behind your Velocity or BungeeCord proxy.
@@ -201,8 +205,7 @@ export default async function ServersPage({
               for unlimited networks.
             </p>
           )}
-        </section>
-      )}
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink-200">
