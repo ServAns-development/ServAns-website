@@ -7,9 +7,15 @@ import { UniverseSystem } from "./universe-system";
 
 export function UniverseExplorer({ bodies }: { bodies: CelestialBody[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
   const selected = bodies.find((body) => body.id === selectedId) ?? null;
+
+  function openBody(id: string) {
+    setHoveredId(null);
+    setSelectedId(id);
+  }
 
   useEffect(() => {
     if (firstRender.current) {
@@ -29,9 +35,21 @@ export function UniverseExplorer({ bodies }: { bodies: CelestialBody[] }) {
   return (
     <div ref={rootRef} className="scroll-mt-20">
       {selected ? (
-        <UniverseBody key={selected.id} body={selected} onBack={() => setSelectedId(null)} />
+        <UniverseBody
+          key={selected.id}
+          body={selected}
+          onBack={() => {
+            setSelectedId(null);
+            setHoveredId(null);
+          }}
+        />
       ) : (
-        <UniverseSystem bodies={bodies} onSelect={setSelectedId} />
+        <UniverseSystem
+          bodies={bodies}
+          hoveredId={hoveredId}
+          onHover={setHoveredId}
+          onSelect={openBody}
+        />
       )}
     </div>
   );
