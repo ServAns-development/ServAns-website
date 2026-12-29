@@ -284,6 +284,13 @@ Core → Mantle → Crust cross-section: the core holds foundations, the mantle 
 large features, and the crust holds polish and hotfixes. Every ring lists its real commits
 with the hash, author, date and message, linking to the commit on GitHub.
 
+The interface is rendered with the pixel-art art pack in `public/roadmap-art`: 32-frame
+planet sprite sheets on a 360x300 canvas over the nebula, starfield, orbit, comet and
+satellite layers, 128x128 cross-sections with a highlighted state per layer and repository,
+9-slice pixel panels and icons, and the Pixelify Sans / Silkscreen pixel fonts. Animation
+uses nearest-neighbour scaling, pauses when reduced motion is requested, and the repository
+list and layer buttons remain keyboard-accessible alongside the canvas.
+
 The previous feature roadmap lives at `/roadmap/features`, and `/roadmap/universe`
 redirects to `/roadmap`.
 

@@ -285,172 +285,860 @@ a {
 }
 
 /* ---------------------------------------------------------------------------
-   Repository universe: starfield, orbits and planetary cross-sections.
+   Repository roadmap: pixel-art universe (assets under /public/roadmap-art)
    --------------------------------------------------------------------------- */
 
-@keyframes universe-spin {
-  from {
-    transform: rotate(var(--phase, 0deg));
-  }
-  to {
-    transform: rotate(calc(var(--phase, 0deg) + 360deg));
-  }
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/roadmap-art/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-@keyframes universe-star-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 32px 0 var(--star-glow, rgba(255, 196, 107, 0.55)),
-      0 0 90px 8px var(--star-glow-soft, rgba(255, 196, 107, 0.18));
-  }
-  50% {
-    box-shadow:
-      0 0 46px 6px var(--star-glow, rgba(255, 196, 107, 0.7)),
-      0 0 130px 24px var(--star-glow-soft, rgba(255, 196, 107, 0.26));
-  }
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/roadmap-art/fonts/pixelify-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-.universe-stage {
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/roadmap-art/fonts/silkscreen-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.roadmap-pixel {
+  position: relative;
   isolation: isolate;
-  background-color: #050507;
-  background-image:
-    radial-gradient(ellipse 65% 50% at 50% 46%, rgba(255, 196, 107, 0.1), transparent 66%),
-    radial-gradient(ellipse 45% 40% at 14% 86%, rgba(139, 156, 255, 0.12), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 88% 14%, rgba(94, 234, 212, 0.08), transparent 70%);
+  overflow: hidden;
+  background-color: #090812;
+  color: #f6f9ff;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-.universe-sky::before {
+.roadmap-pixel::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: 640px;
+  background: #090812 url("/roadmap-art/background/nebula-360x300.png") center top / cover no-repeat;
+  image-rendering: pixelated;
   opacity: 0.55;
-  background-image:
-    radial-gradient(1px 1px at 18% 24%, rgba(255, 255, 255, 0.9), transparent),
-    radial-gradient(1px 1px at 72% 12%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(1.5px 1.5px at 44% 62%, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1px 1px at 86% 74%, rgba(255, 255, 255, 0.7), transparent),
-    radial-gradient(1px 1px at 8% 82%, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 60% 92%, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1.5px 1.5px at 92% 42%, rgba(255, 255, 255, 0.45), transparent),
-    radial-gradient(1px 1px at 30% 8%, rgba(255, 255, 255, 0.55), transparent);
-  background-size: 240px 240px;
-}
-
-.universe-orbit-ring {
-  position: absolute;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
 
-.universe-orbit-spin {
-  position: absolute;
-  inset: 0;
-  animation: universe-spin var(--period, 60s) linear infinite;
-  pointer-events: none;
+.roadmap-pixel *,
+.roadmap-pixel *::before,
+.roadmap-pixel *::after {
+  box-sizing: border-box;
 }
 
-.universe-stage:focus-within .universe-orbit-spin {
-  animation-play-state: paused;
+.roadmap-pixel h1,
+.roadmap-pixel h2,
+.roadmap-pixel h3 {
+  margin: 0;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  color: #f6f9ff;
 }
 
-.universe-planet-anchor {
-  position: absolute;
-  top: 0;
-  left: 50%;
+.roadmap-pixel p {
+  margin: 0;
+}
+
+.roadmap-pixel ol,
+.roadmap-pixel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roadmap-pixel :focus-visible {
+  outline: 3px solid #ffeb9a;
+  outline-offset: 2px;
+}
+
+.pixel-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.pixel-icon-sm {
+  width: 12px;
+  height: 12px;
+}
+
+.pixel-num {
+  font-family: "Silkscreen", ui-monospace, monospace;
+  letter-spacing: 0;
+}
+
+.pixel-kicker {
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a92a5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pixel-title {
+  margin-top: 10px !important;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: clamp(2.25rem, 6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  color: #f6f9ff;
+  text-shadow: 4px 4px 0 #000;
+}
+
+.pixel-lede {
+  margin-top: 14px !important;
+  max-width: 640px;
+  color: #b8c0d4;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.pixel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.pixel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px solid #2e3242;
+  background: #121125;
+  color: #dbe2f0;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.pixel-chip img {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.pixel-chip-link {
+  align-self: center;
+  transition: border-color 0.08s steps(2), color 0.08s steps(2);
+}
+
+.pixel-chip-link:hover {
+  border-color: #ffeb9a;
+  color: #ffeb9a;
+}
+
+.pixel-chip-tiny {
+  padding: 3px 6px;
+  gap: 5px;
+  font-size: 9px;
+}
+
+.pixel-chip-tiny img {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.pixel-panel {
+  border: 12px solid transparent;
+  border-image: url("/roadmap-art/ui/panel-9slice.png") 6 fill / 12px stretch;
+  image-rendering: pixelated;
+  padding: 12px;
+}
+
+.pixel-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: #ffd35e;
+  box-shadow: inset -3px -3px rgba(0, 0, 0, 0.35);
+}
+
+.pixel-hero {
   display: grid;
-  place-items: center;
-  height: 44px;
-  width: 44px;
-  transform: translate(-50%, -50%);
-  border-radius: 9999px;
-  outline: none;
-  pointer-events: auto;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 28px;
+  align-items: start;
 }
 
-.universe-planet-anchor:focus-visible {
-  outline: 2px solid #3291ff;
-  outline-offset: 3px;
+.pixel-hero-copy {
+  padding-top: 4px;
 }
 
-.universe-planet-disc {
+.pixel-composition {
+  padding: 12px;
+}
+
+.pixel-big-stat {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pixel-big-num {
+  font-size: 40px;
+  line-height: 1;
+  color: #f6f9ff;
+}
+
+.pixel-big-stat span:last-child {
+  padding-bottom: 4px;
+  color: #8a92a5;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.pixel-composition-sub {
+  margin-top: 4px !important;
+  color: #8a92a5;
+  font-size: 12px;
+}
+
+.pixel-body-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top: 4px dotted #2e3242;
+}
+
+.pixel-body-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.pixel-body-name {
+  flex: none;
+  color: #dbe2f0;
+}
+
+.pixel-body-repo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  color: #8a92a5;
+  font-size: 10px;
+}
+
+.pixel-body-count {
+  flex: none;
+  width: 28px;
+  text-align: right;
+  color: #b8c0d4;
+  font-size: 10px;
+}
+
+.pixel-layer-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pixel-layer-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+}
+
+.pixel-layer-card-title {
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #f6f9ff;
+}
+
+.pixel-layer-card-title span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #8a92a5;
+}
+
+.pixel-layer-card-desc {
+  margin-top: 4px !important;
+  color: #8a92a5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pixel-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.pixel-stage-panel {
+  padding: 10px 10px 8px;
+}
+
+.pixel-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.pixel-canvas {
   display: block;
-  border-radius: 9999px;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.universe-planet-anchor:hover .universe-planet-disc,
-.universe-planet-anchor:focus-visible .universe-planet-disc {
-  transform: scale(1.18);
-}
-
-.universe-star-anchor {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  height: 26%;
-  width: 26%;
-  transform: translate(-50%, -50%);
-}
-
-.universe-star-anchor-button {
-  outline: none;
-}
-
-.universe-star-anchor-button:focus-visible {
-  outline: 2px solid #3291ff;
-  outline-offset: 6px;
-}
-
-.universe-star-disc {
-  animation: universe-star-pulse 5.5s ease-in-out infinite;
-  transition: transform 0.25s ease;
-}
-
-.universe-star-anchor-button:hover .universe-star-disc,
-.universe-star-anchor-button:focus-visible .universe-star-disc {
-  transform: scale(1.04);
-}
-
-.universe-ring {
+  width: min(100%, 720px);
+  height: auto;
+  aspect-ratio: 6 / 5;
+  image-rendering: pixelated;
+  background: #090812 url("/roadmap-art/background/nebula-360x300.png") center / 100% 100% no-repeat;
   cursor: pointer;
-  transition:
-    fill-opacity 0.2s ease,
-    stroke 0.2s ease;
-}
-
-.universe-ring:hover {
-  fill-opacity: 1;
-}
-
-.universe-ring:focus-visible {
+  touch-action: manipulation;
   outline: none;
-  stroke: #ffffff;
-  stroke-width: 3;
+}
+
+.pixel-canvas:focus-visible {
+  outline: 3px solid #ffeb9a;
+  outline-offset: 4px;
+}
+
+.pixel-hint {
+  padding-top: 8px;
+  text-align: center;
+  color: #8a92a5;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.pixel-repo-panel {
+  padding: 10px;
+}
+
+.pixel-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pixel-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f6f9ff;
+}
+
+.pixel-panel-head small {
+  flex: none;
+  color: #8a92a5;
+  font-size: 10px;
+}
+
+.pixel-repo-list {
+  margin-top: 6px;
+}
+
+.pixel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 8px solid transparent;
+  border-image: url("/roadmap-art/ui/panel-9slice.png") 6 fill / 8px stretch;
+  border-radius: 0;
+  background: transparent;
+  image-rendering: pixelated;
+  color: #f6f9ff;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition: transform 0.08s steps(2);
+}
+
+.pixel-row:hover,
+.pixel-row.is-on,
+.pixel-row:focus-visible {
+  border-image-source: var(--row-panel, url("/roadmap-art/ui/panel-9slice.png"));
+  transform: translateX(2px);
+}
+
+.pixel-row:focus-visible {
+  outline: 3px solid #ffeb9a;
+  outline-offset: 2px;
+}
+
+.pixel-row .pixel-dot {
+  background: var(--row-accent, #ffd35e);
+}
+
+.pixel-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pixel-row small {
+  flex: none;
+  color: #9aa3b8;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pixel-row-name small {
+  color: #8a92a5;
+  font-size: 10px;
+}
+
+.pixel-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 4px dotted #2e3242;
+}
+
+.pixel-preview .pixel-kicker {
+  font-size: 9px;
+}
+
+.pixel-preview-name {
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.pixel-preview-repo {
+  color: #8a92a5;
+  font-size: 10px;
+}
+
+.pixel-preview-desc {
+  margin-top: 2px !important;
+  color: #b8c0d4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pixel-preview-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-radius: 0;
+  background: var(--accent, #ffd35e);
+  color: #090812;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #000;
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+}
+
+.pixel-btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000;
+}
+
+.pixel-btn-ghost {
+  width: auto;
+  margin-top: 0;
+  padding: 8px 10px;
+  border: 3px solid #2e3242;
+  background: #121125;
+  color: #dbe2f0;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
+  box-shadow: 3px 3px 0 #000;
+  word-break: break-all;
+}
+
+.pixel-btn-ghost:hover {
+  border-color: #ffeb9a;
+  color: #ffeb9a;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #000;
+}
+
+.pixel-detail-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pixel-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #f6f9ff;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  appearance: none;
+  transition: transform 0.08s steps(2), color 0.08s steps(2);
+}
+
+.pixel-back:hover {
+  color: #ffeb9a;
+  transform: translateX(-2px);
+}
+
+.pixel-detail-head {
+  margin-bottom: 20px;
+}
+
+.pixel-detail-name {
+  margin-top: 6px !important;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.pixel-detail-head .pixel-lede {
+  margin-top: 8px !important;
+}
+
+.pixel-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pixel-detail-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pixel-cut-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 10px;
+}
+
+.pixel-cut-btn {
+  display: block;
+  width: 384px;
+  max-width: 100%;
+  margin: 2px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  appearance: none;
+}
+
+.pixel-cut-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+
+.pixel-cut-panel .pixel-hint {
+  padding-top: 4px;
+}
+
+.pixel-layer-list {
+  min-width: 0;
+}
+
+.pixel-layer-row {
+  padding: 6px 8px;
+}
+
+.pixel-commit-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 12px;
+}
+
+.pixel-commit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pixel-commit-head h2 {
+  margin-top: 4px;
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #f6f9ff;
+}
+
+.pixel-count {
+  flex: none;
+  padding: 5px 8px;
+  border: 2px solid #2e3242;
+  color: #ffd35e;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pixel-commit-summary {
+  margin-top: 8px !important;
+  color: #b8c0d4;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.pixel-commits {
+  margin-top: 14px !important;
+  max-height: 620px;
+  overflow-y: auto;
+  border-top: 4px dotted #2e3242;
+}
+
+.pixel-commits::-webkit-scrollbar {
+  width: 10px;
+}
+
+.pixel-commits::-webkit-scrollbar-track {
+  background: #121125;
+}
+
+.pixel-commits::-webkit-scrollbar-thumb {
+  background: #2e3242;
+  border: 2px solid #121125;
+}
+
+.pixel-commit {
+  display: block;
+  padding: 12px 8px;
+  border-bottom: 4px dotted #2e3242;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pixel-commit:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pixel-commit:focus-visible {
+  outline-offset: -3px;
+}
+
+.pixel-commit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: #8a92a5;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.pixel-commit-meta b {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pixel-commit-msg {
+  margin-top: 4px !important;
+  color: #f6f9ff;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pixel-commit-empty {
+  padding: 24px 8px;
+  text-align: center;
+  color: #8a92a5;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.pixel-commit-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 4px dotted #2e3242;
+}
+
+.pixel-commit-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #8a92a5;
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.pixel-commit-foot a:hover {
+  color: #ffeb9a;
+}
+
+.pixel-provenance {
+  max-width: 720px;
+  margin: 28px auto 0 !important;
+  text-align: center;
+  color: #8a92a5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pixel-footer-wrap {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 4px dotted #2e3242;
+  text-align: center;
+}
+
+.roadmap-pixel .pixel-footer {
+  color: #8a92a5 !important;
+  font-family: "Silkscreen", ui-monospace, monospace !important;
+  font-size: 10px !important;
+  line-height: 1.8 !important;
+}
+
+.roadmap-pixel .pixel-footer a {
+  color: #cbd5e1 !important;
+  text-decoration-color: rgba(203, 213, 225, 0.35) !important;
+}
+
+.roadmap-pixel .pixel-footer a:hover {
+  color: #ffeb9a !important;
+}
+
+.roadmap-pixel .pixel-footer span {
+  color: #4b5266 !important;
+}
+
+@media (max-width: 900px) {
+  .pixel-hero,
+  .pixel-home-grid,
+  .pixel-detail-grid,
+  .pixel-layer-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pixel-repo-panel {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pixel-title {
+    font-size: 2.2rem;
+  }
+
+  .pixel-chip {
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+
+  .pixel-chip img {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pixel-row {
+    font-size: 14px;
+  }
+
+  .pixel-count {
+    font-size: 9px;
+    padding: 4px 6px;
+  }
+
+  .pixel-btn-ghost {
+    font-size: 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .universe-orbit-spin {
-    animation: none;
-    transform: rotate(var(--phase, 0deg));
-  }
-
-  .universe-star-disc,
-  .universe-planet-disc {
-    animation: none;
+  .pixel-row,
+  .pixel-btn,
+  .pixel-back,
+  .pixel-chip-link {
     transition: none;
   }
-}
-
-.universe-accent-text {
-  color: var(--accent-ink, #3291ff);
-}
-
-[data-theme="light"] .universe-accent-text {
-  color: color-mix(in srgb, var(--accent-ink, #3291ff) 62%, #000);
 }
