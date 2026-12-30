@@ -96,9 +96,9 @@ backends.
 - **Roadmap** at `/roadmap`, combining a feature roadmap with a pixel-art repository universe that
   reads real commits from the public GitHub API and groups them into Foundations, Main features and
   Polish & fixes. The universe uses the 32-frame planet sprite sheets, highlighted 128×128
-  cross-sections, 9-slice panels, icons, nebula/orbit backgrounds, FX and pixel fonts under
-  `public/roadmap-art`, rendered on a nearest-neighbour canvas with reduced-motion support.
-  `/roadmap/features` and `/roadmap/universe` redirect there.
+  cross-sections, nebula/orbit backgrounds and FX under `public/roadmap-art`, rendered on a
+  nearest-neighbour canvas with reduced-motion support. The page keeps the site's standard
+  typography, theme and card styling. `/roadmap/features` and `/roadmap/universe` redirect there.
 - **Applications** at `/apply` for staff recruitment. Admins create forms with up to 25 questions,
   set a cooldown between 6 and 72 hours, and review submissions from `/admin/applications`.
   Applying requires a linked Discord identity.

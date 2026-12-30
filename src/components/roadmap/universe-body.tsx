@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent as ReactMouseEvent } from "react";
+import { ArrowLeft, ArrowUpRight, ExternalLink, GitBranch, Sparkles } from "lucide-react";
 import {
   LAYER_META,
   LAYER_ORDER,
@@ -8,13 +9,7 @@ import {
   type UniverseLayerId,
 } from "@/lib/roadmap-universe";
 import { formatRoadmapDate } from "./meta";
-import {
-  PIXEL_LAYER,
-  PIXEL_UI,
-  crossSectionUrl,
-  panelUrl,
-  pixelArtFor,
-} from "./pixel-art";
+import { crossSectionUrl, pixelArtFor } from "./pixel-art";
 
 export function UniverseBody({
   body,
@@ -35,7 +30,6 @@ export function UniverseBody({
   const latest = body.layers
     .flatMap((entry) => entry.commits)
     .reduce((newest, commit) => (commit.date > newest ? commit.date : newest), "");
-  const rowPanel = `url(${panelUrl(art.key)})`;
 
   function handleCutClick(event: ReactMouseEvent<HTMLButtonElement>) {
     if (event.detail === 0) {
@@ -56,63 +50,62 @@ export function UniverseBody({
   }
 
   return (
-    <div className="pixel-detail" style={{ ["--accent" as string]: art.color }}>
-      <div className="pixel-detail-top">
-        <button type="button" className="pixel-back" onClick={onBack}>
-          <img className="pixel-icon" src={PIXEL_UI.iconBack} alt="" />
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onClick={onBack} className="btn-ghost -ml-2 h-9 px-2 text-xs">
+          <ArrowLeft className="h-4 w-4" />
           Solar system
         </button>
         <a
           href={body.repoUrl}
           target="_blank"
           rel="noreferrer"
-          className="pixel-btn pixel-btn-ghost"
+          className="btn-secondary h-8 px-3 text-xs"
         >
-          <img className="pixel-icon" src={PIXEL_UI.iconRepo} alt="" />
+          <GitBranch className="h-3.5 w-3.5" />
           {body.repo}
-          <img className="pixel-icon" src={PIXEL_UI.iconExternal} alt="" />
+          <ExternalLink className="h-3 w-3 text-ink-500" />
         </a>
       </div>
 
-      <header className="pixel-detail-head">
-        <p className="pixel-kicker">
+      <header>
+        <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-ink-500">
+          <Sparkles className="h-3.5 w-3.5" />
           Repository universe · {body.kind === "star" ? "Star" : `Planet ${body.orbit}`}
         </p>
-        <h3 className="pixel-detail-name" style={{ color: art.color }}>
+        <h3 className="mt-1 font-mono text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
           {body.name}
         </h3>
-        <p className="pixel-lede">{body.tagline}</p>
-        <div className="pixel-chips">
-          <span className="pixel-chip">
-            <img src={PIXEL_UI.iconCommit} alt="" />
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-ink-400">{body.tagline}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="badge">
+            <GitBranch className="h-3 w-3" />
             {body.unavailable ? "Commit history unavailable" : `${body.totalCommits} commits`}
           </span>
-          <span className="pixel-chip">
-            <img src={PIXEL_UI.iconRepo} alt="" />3 layers
-          </span>
           {latest && (
-            <span className="pixel-chip">
-              <img src={PIXEL_UI.iconBranch} alt="" />
-              Latest {formatRoadmapDate(latest)}
-            </span>
+            <span className="badge">Latest commit {formatRoadmapDate(latest)}</span>
           )}
         </div>
       </header>
 
       {body.unavailable ? (
-        <div className="pixel-panel pixel-unavailable">
-          <p className="pixel-unavailable-title">GitHub could not be reached</p>
-          <p className="pixel-unavailable-desc">
-            This repository&apos;s history is not available right now. Try again in a few minutes.
-          </p>
-        </div>
+        <p className="card p-6 text-sm leading-6 text-ink-400">
+          GitHub could not be reached for this repository right now, so its history is not
+          available. Try again in a few minutes.
+        </p>
       ) : (
-        <div className="pixel-detail-grid">
-          <div className="pixel-detail-left">
-            <div className="pixel-panel pixel-cut-panel">
+        <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
+          <div className="space-y-4">
+            <div className="card p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-medium text-fg">Cross-section</h4>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-ink-600">
+                  Center → edge
+                </span>
+              </div>
               <button
                 type="button"
-                className="pixel-cut-btn"
+                className="mx-auto mt-3 block w-full max-w-[320px] cursor-pointer rounded-lg border border-white/10 bg-[#090812] p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                 onClick={handleCutClick}
                 aria-label={`${body.name} cross-section highlighting the ${LAYER_META[layerId].label} layer. Click the core, mantle or crust to switch layers.`}
               >
@@ -122,12 +115,16 @@ export function UniverseBody({
                   height={128}
                   alt=""
                   draggable={false}
+                  className="pixel-cross-section block h-auto w-full"
                 />
               </button>
-              <p className="pixel-hint">Center to edge. Click a layer.</p>
+              <p className="mt-3 text-center text-[11px] leading-5 text-ink-500">
+                Center is the foundations, the outer ring is the polish and fixes.
+                Click a layer or select one below to read its commits.
+              </p>
             </div>
 
-            <div className="pixel-layer-list" role="group" aria-label="Repository layers">
+            <div className="space-y-2" role="group" aria-label="Repository layers">
               {LAYER_ORDER.map((id) => {
                 const entry = body.layers.find((candidate) => candidate.id === id);
                 if (!entry) return null;
@@ -138,60 +135,111 @@ export function UniverseBody({
                     type="button"
                     onClick={() => setLayerId(id)}
                     aria-pressed={selected}
-                    className={`pixel-row pixel-layer-row${selected ? " is-on" : ""}`}
-                    style={{ ["--row-panel" as string]: rowPanel }}
+                    className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                      selected
+                        ? "bg-overlay/[0.05]"
+                        : "border-line/[0.08] bg-ink-900/60 hover:border-line/20 hover:bg-ink-850"
+                    }`}
+                    style={selected ? { borderColor: `${body.accent}66` } : undefined}
                   >
-                    <img className="pixel-icon" src={PIXEL_LAYER[id].icon} alt="" />
-                    <span className="pixel-row-name">{LAYER_META[id].label}</span>
-                    <small className="pixel-num">{entry.commits.length}</small>
+                    <span
+                      aria-hidden="true"
+                      className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{
+                        background: body.accent,
+                        opacity: 1 - LAYER_ORDER.indexOf(id) * 0.22,
+                      }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-medium text-fg">
+                          {LAYER_META[id].label}
+                        </span>
+                        <span className="shrink-0 font-mono text-[10px] text-ink-400">
+                          {entry.commits.length}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-[11px] leading-4 text-ink-500">
+                        {entry.summary}
+                      </span>
+                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <section className="pixel-panel pixel-commit-panel" aria-labelledby="pixel-layer-title">
-            <header className="pixel-commit-head">
-              <div>
-                <p className="pixel-kicker">Selected layer</p>
-                <h3 id="pixel-layer-title">{layer ? LAYER_META[layer.id].label : ""}</h3>
+          <section className="card overflow-hidden" aria-labelledby="universe-layer-title">
+            <div className="border-b border-line/[0.07] p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-ink-500">
+                    Selected layer
+                  </p>
+                  <h4 id="universe-layer-title" className="mt-0.5 text-lg font-medium text-fg">
+                    {layer ? LAYER_META[layer.id].label : ""}
+                  </h4>
+                </div>
+                <span
+                  className="badge universe-accent-text shrink-0"
+                  style={{ borderColor: `${body.accent}4d`, ["--accent-ink" as string]: body.accent }}
+                >
+                  {layer.commits.length} {layer.commits.length === 1 ? "commit" : "commits"}
+                </span>
               </div>
-              <span className="pixel-count" style={{ borderColor: art.color, color: art.color }}>
-                {layer.commits.length} {layer.commits.length === 1 ? "commit" : "commits"}
-              </span>
-            </header>
-            <p className="pixel-commit-summary">{layer.summary}</p>
+              <p className="mt-2 text-xs leading-5 text-ink-400">{layer.summary}</p>
+            </div>
 
             {layer.commits.length === 0 ? (
-              <p className="pixel-commit-empty">No commits recorded in this layer yet.</p>
+              <p className="px-5 py-10 text-center text-sm text-ink-500">
+                No commits recorded in this layer yet.
+              </p>
             ) : (
-              <ol className="pixel-commits">
+              <ol className="max-h-[620px] divide-y divide-line/[0.06] overflow-y-auto">
                 {layer.commits.map((commit) => (
                   <li key={commit.hash}>
                     <a
-                      className="pixel-commit"
                       href={`${body.repoUrl}/commit/${commit.hash}`}
                       target="_blank"
                       rel="noreferrer"
+                      className="group flex gap-3 px-4 py-3 transition-colors hover:bg-overlay/[0.03] focus-visible:bg-overlay/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 sm:px-5"
                     >
-                      <span className="pixel-commit-meta">
-                        <b style={{ color: art.color }}>{commit.short}</b>
-                        <span>{formatRoadmapDate(commit.date)}</span>
-                        <span>{commit.author}</span>
-                      </span>
-                      <p className="pixel-commit-msg">{commit.subject}</p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span
+                            className="universe-accent-text font-mono text-[11px]"
+                            style={{ ["--accent-ink" as string]: body.accent }}
+                          >
+                            {commit.short}
+                          </span>
+                          <span aria-hidden="true" className="text-[10px] text-ink-600">
+                            ·
+                          </span>
+                          <span className="text-[11px] text-ink-500">
+                            {formatRoadmapDate(commit.date)}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[13px] leading-5 text-fg">{commit.subject}</p>
+                        <p className="mt-1 text-[11px] text-ink-500">{commit.author}</p>
+                      </div>
+                      <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 text-ink-600 transition-colors group-hover:text-ink-300" />
                     </a>
                   </li>
                 ))}
               </ol>
             )}
 
-            <footer className="pixel-commit-foot">
-              <a href={`${body.repoUrl}/commits`} target="_blank" rel="noreferrer">
+            <div className="border-t border-line/[0.07] px-4 py-3 sm:px-5">
+              <a
+                href={`${body.repoUrl}/commits`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-ink-400 transition-colors hover:text-fg"
+              >
                 View the full {body.repo} history on GitHub
-                <img className="pixel-icon pixel-icon-sm" src={PIXEL_UI.iconExternal} alt="" />
+                <ExternalLink className="h-3 w-3" />
               </a>
-            </footer>
+            </div>
           </section>
         </div>
       )}

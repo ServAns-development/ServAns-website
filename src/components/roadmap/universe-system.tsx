@@ -6,19 +6,13 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { ArrowRight } from "lucide-react";
 import {
   LAYER_META,
   LAYER_ORDER,
   type CelestialBody,
 } from "@/lib/roadmap-universe";
-import {
-  PIXEL_ART,
-  PIXEL_LAYER,
-  PIXEL_UI,
-  panelUrl,
-  pixelArtFor,
-  type PixelArtKey,
-} from "./pixel-art";
+import { PIXEL_ART, pixelArtFor, type PixelArtKey } from "./pixel-art";
 
 const STAGE_W = 360;
 const STAGE_H = 300;
@@ -274,95 +268,106 @@ export function UniverseSystem({
 
   const star = bodies.find((body) => body.kind === "star") ?? bodies[0];
   const preview = bodies.find((body) => body.id === hoveredId) ?? star;
-  const previewArt = pixelArtFor(preview);
   const commitLabel = (body: CelestialBody) =>
     body.unavailable ? "commits unavailable" : `${body.totalCommits} commits`;
 
   return (
-    <div className="pixel-home-grid">
-      <div className="pixel-panel pixel-stage-panel">
-        <div className="pixel-stage">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start">
+      <div className="card overflow-hidden p-3 sm:p-5">
+        <div className="relative mx-auto aspect-[6/5] w-full max-w-[600px] overflow-hidden rounded-xl border border-white/10 bg-[#090812]">
           <canvas
             ref={canvasRef}
             width={STAGE_W}
             height={STAGE_H}
-            className="pixel-canvas"
+            className="pixel-canvas block h-full w-full cursor-pointer touch-manipulation"
             aria-label="Pixel-art solar system of the five ServAns repositories. Hover a body to preview it, click to open its cross-section, or use the repository list."
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
             onClick={handleClick}
           />
         </div>
-        <p className="pixel-hint" aria-live="polite">
+        <p className="mt-3 text-center text-[11px] text-ink-500" aria-live="polite">
           {hoveredId
-            ? `${preview.name} · ${commitLabel(preview)}`
-            : "Pick the star or a planet"}
+            ? `${preview.name} · ${commitLabel(preview)} — click to open`
+            : "Pick the star or a planet to open its history."}
         </p>
       </div>
 
-      <aside className="pixel-panel pixel-repo-panel" aria-label="Repositories">
-        <div className="pixel-panel-head">
-          <h3 className="pixel-panel-title">
-            <img className="pixel-icon" src={PIXEL_UI.iconRepo} alt="" />
+      <aside className="card p-4 sm:p-5" aria-label="Repositories">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-ink-500">
             Repositories
           </h3>
-          <small className="pixel-num">
+          <span className="font-mono text-[10px] text-ink-500">
             {bodies.filter((body) => !body.unavailable).length}/{bodies.length} live
-          </small>
+          </span>
         </div>
-        <p className="pixel-repo-sub">Synced live from GitHub. Pick a body to slice it open.</p>
-
-        <div className="pixel-repo-list">
+        <p className="mt-1 text-xs leading-5 text-ink-500">
+          The website is the star. The rest orbit around it.
+        </p>
+        <ul className="mt-3 space-y-1.5">
           {bodies.map((body) => {
-            const art = pixelArtFor(body);
             const active = hoveredId === body.id;
             return (
-              <button
-                key={body.id}
-                type="button"
-                className={`pixel-row${active ? " is-on" : ""}`}
-                style={{
-                  ["--row-accent" as string]: art.color,
-                  ["--row-panel" as string]: `url(${panelUrl(art.key)})`,
-                }}
-                onClick={() => onSelect(body.id)}
-                onMouseEnter={() => onHover(body.id)}
-                onMouseLeave={() => onHover(null)}
-                onFocus={() => onHover(body.id)}
-                onBlur={() => onHover(null)}
-                aria-label={`Open ${body.name}, ${body.repo}, ${commitLabel(body)}`}
-              >
-                <span className="pixel-dot" aria-hidden="true" />
-                <span className="pixel-row-name">{body.name}</span>
-                <small className="pixel-num">{body.unavailable ? "—" : body.totalCommits}</small>
-              </button>
+              <li key={body.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(body.id)}
+                  onMouseEnter={() => onHover(body.id)}
+                  onMouseLeave={() => onHover(null)}
+                  onFocus={() => onHover(body.id)}
+                  onBlur={() => onHover(null)}
+                  aria-label={`Open ${body.name}, ${body.repo}, ${commitLabel(body)}`}
+                  className={`group flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                    active
+                      ? "border-line/20 bg-ink-850"
+                      : "border-line/[0.08] bg-ink-900/60 hover:border-line/20 hover:bg-ink-850"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: body.accent, boxShadow: `0 0 10px ${body.accent}80` }}
+                  />
+                  <span className="min-w-0 flex-1 truncate font-mono text-[11px] font-medium text-fg">
+                    {body.name}
+                  </span>
+                  <span className="font-mono text-[10px] text-ink-400">
+                    {body.unavailable ? "—" : body.totalCommits}
+                  </span>
+                  <ArrowRight className="h-3 w-3 shrink-0 text-ink-600 transition-transform group-hover:translate-x-0.5 group-hover:text-ink-300" />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        <div
-          className="pixel-preview"
-          style={{ ["--accent" as string]: previewArt.color }}
-        >
-          <p className="pixel-kicker">{hoveredId ? "In focus" : "Star of the system"}</p>
-          <h4 className="pixel-preview-name" style={{ color: previewArt.color }}>
+        <div className="mt-4 border-t border-line/[0.07] pt-4">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-ink-500">
+            {hoveredId ? "In focus" : "Star of the system"}
+          </p>
+          <h4 className="mt-1 font-mono text-base font-semibold tracking-tight text-fg">
             {preview.name}
           </h4>
-          <p className="pixel-preview-repo pixel-num">{preview.repo}</p>
-          <p className="pixel-preview-desc">{preview.tagline}</p>
-          <div className="pixel-preview-layers">
+          <p className="mt-0.5 font-mono text-[10px] text-ink-500">{preview.repo}</p>
+          <p className="mt-2 text-xs leading-5 text-ink-400">{preview.tagline}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {LAYER_ORDER.map((layerId) => {
               const entry = preview.layers.find((layer) => layer.id === layerId);
               return (
-                <span key={layerId} className="pixel-chip pixel-chip-tiny">
-                  <img src={PIXEL_LAYER[layerId].icon} alt="" />
+                <span key={layerId} className="badge px-2 py-0.5 text-[10px]">
                   {LAYER_META[layerId].label} {entry?.commits.length ?? 0}
                 </span>
               );
             })}
           </div>
-          <button type="button" className="pixel-btn" onClick={() => onSelect(preview.id)}>
-            Open {preview.name} cross-section
+          <button
+            type="button"
+            className="btn-primary mt-4 h-8 w-full px-3 text-xs"
+            onClick={() => onSelect(preview.id)}
+          >
+            Open cross-section
+            <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </aside>
