@@ -46,7 +46,7 @@ export const addonsDoc: DocCategory = {
         },
         {
           kind: "p",
-          text: "For the exact fields and rendering rules of every UI component, see the [block reference](/docs/blocks#overview).",
+          text: "New to addons? Start with the [setup guide](/docs/setup-guide#requirements) and the [example addon](/docs/addon#overview). For the exact fields and rendering rules of every UI component, see the [block reference](/docs/blocks#overview), and for common questions the [FAQ](/docs/faq#general).",
         },
         {
           kind: "callout",

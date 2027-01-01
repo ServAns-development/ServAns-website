@@ -193,6 +193,21 @@ export function DocBlocks({ blocks }: { blocks: DocBlock[] }) {
                 ))}
               </ol>
             );
+          case "faq":
+            return (
+              <dl key={key} className="space-y-3">
+                {block.items.map((item, itemIndex) => (
+                  <div key={`${key}-${itemIndex}`} className="rounded-lg border border-line/10 bg-overlay/[0.02] p-4">
+                    <dt className="text-sm font-medium text-fg">
+                      <DocInline text={item.question} />
+                    </dt>
+                    <dd className="mt-2 text-sm leading-7 text-ink-300">
+                      <DocInline text={item.answer} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            );
           default:
             return null;
         }

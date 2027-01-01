@@ -4,7 +4,8 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { addonIcon } from "@/lib/addon-icons";
 import { Copyright } from "@/components/copyright";
 import { PublicHeader } from "@/components/public-header";
-import { DOC_CATEGORIES } from "@/lib/docs";
+import { DOC_GETTING_STARTED, DOC_REFERENCE } from "@/lib/docs";
+import type { DocCategory } from "@/lib/docs/types";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -50,49 +51,23 @@ export default function DocsIndexPage() {
             </div>
           </div>
 
-          <div className="mt-12 grid gap-3 md:grid-cols-2">
-            {DOC_CATEGORIES.map((category) => {
-              const Icon = addonIcon(category.icon);
-              return (
-                <article key={category.slug} className="card card-hover flex flex-col p-5">
-                  <div className="flex items-start gap-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.035]">
-                      <Icon className="h-4 w-4 text-ink-100" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="text-sm font-medium text-fg">
-                        <Link href={`/docs/${category.slug}`} className="hover:underline hover:decoration-line/30 hover:underline-offset-4">
-                          {category.title}
-                        </Link>
-                      </h2>
-                      <p className="mt-1 text-sm leading-6 text-ink-400">{category.description}</p>
-                    </div>
-                  </div>
+          <section className="mt-12">
+            <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Getting started</p>
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              {DOC_GETTING_STARTED.map((category) => (
+                <DocCard key={category.slug} category={category} />
+              ))}
+            </div>
+          </section>
 
-                  <ul className="mt-4 flex flex-wrap gap-1.5">
-                    {category.sections.map((section) => (
-                      <li key={section.id}>
-                        <Link
-                          href={`/docs/${category.slug}#${section.id}`}
-                          className="badge transition-colors hover:border-line/20 hover:text-fg"
-                        >
-                          {section.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-5 flex-1" />
-                  <Link
-                    href={`/docs/${category.slug}`}
-                    className="inline-flex items-center gap-1 text-xs text-ink-400 transition-colors hover:text-fg"
-                  >
-                    Read {category.label} <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
+          <section className="mt-10">
+            <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Reference</p>
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              {DOC_REFERENCE.map((category) => (
+                <DocCard key={category.slug} category={category} />
+              ))}
+            </div>
+          </section>
 
           <div className="mt-12 rounded-lg border border-line/10 bg-overlay/[0.02] p-5">
             <h2 className="text-sm font-medium text-fg">How publishing works</h2>
@@ -118,5 +93,50 @@ export default function DocsIndexPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+function DocCard({ category }: { category: DocCategory }) {
+  const Icon = addonIcon(category.icon);
+  return (
+    <article className="card card-hover flex flex-col p-5">
+      <div className="flex items-start gap-3">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-line/10 bg-overlay/[0.035]">
+          <Icon className="h-4 w-4 text-ink-100" />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-sm font-medium text-fg">
+            <Link
+              href={`/docs/${category.slug}`}
+              className="hover:underline hover:decoration-line/30 hover:underline-offset-4"
+            >
+              {category.title}
+            </Link>
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-ink-400">{category.description}</p>
+        </div>
+      </div>
+
+      <ul className="mt-4 flex flex-wrap gap-1.5">
+        {category.sections.map((section) => (
+          <li key={section.id}>
+            <Link
+              href={`/docs/${category.slug}#${section.id}`}
+              className="badge transition-colors hover:border-line/20 hover:text-fg"
+            >
+              {section.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-5 flex-1" />
+      <Link
+        href={`/docs/${category.slug}`}
+        className="inline-flex items-center gap-1 text-xs text-ink-400 transition-colors hover:text-fg"
+      >
+        Read {category.label} <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </article>
   );
 }
