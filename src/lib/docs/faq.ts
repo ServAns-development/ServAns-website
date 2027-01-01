@@ -64,7 +64,7 @@ export const faqDoc: DocCategory = {
             {
               question: "Why don't the tabs appear after installing?",
               answer:
-                "Check that ServAns is connected (run /servans status and confirm cloud.key is set), look for addon warnings in the console, then reload the dashboard. If you are viewing as a shared user, the tab's section may not be shared with you, or the tab may be manageOnly. See the [setup guide](/docs/setup-guide#first-tab).",
+                "Check that ServAns is connected (run /servans status and confirm cloud.key is set), look for addon warnings in the console, then reload the dashboard. If you are viewing as a shared user, the tab's section may not be shared with you, or the tab may be manageOnly. See the [setup guide](/docs/setup-guide#addons).",
             },
             {
               question: "Can an addon publish without the server key?",

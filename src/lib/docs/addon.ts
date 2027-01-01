@@ -15,7 +15,7 @@ const exampleSections: DocSection[] = [
         },
         {
           kind: "p",
-          text: "Source, releases and the long-form guide live in [ServAns-development/example-addon](https://github.com/ServAns-development/example-addon). For installation steps see the [setup guide](/docs/setup-guide#install-addon).",
+          text: "Source, releases and the long-form guide live in [ServAns-development/example-addon](https://github.com/ServAns-development/example-addon). For installation steps see the [setup guide](/docs/setup-guide#addons).",
         },
         {
           kind: "p",

@@ -10,11 +10,11 @@ import type { DocCategory } from "@/lib/docs/types";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "ServAns addon documentation: build custom dashboard tabs for your Minecraft server with the Java plugin API or the HTTP API.",
+    "ServAns documentation: set up the plugin on your Minecraft server, connect it to the dashboard, and build custom addon tabs with the Java or HTTP API.",
   openGraph: {
     title: "Documentation · ServAns",
     description:
-      "Build custom ServAns dashboard tabs for your Minecraft server with the Java plugin API or the HTTP API.",
+      "Set up ServAns on your Minecraft server and build custom dashboard tabs with addons.",
   },
 };
 
@@ -27,11 +27,11 @@ export default function DocsIndexPage() {
         <div className="mx-auto max-w-5xl">
           <div className="max-w-2xl">
             <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Documentation</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">Build addons for ServAns</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl">ServAns documentation</h1>
             <p className="mt-4 text-sm leading-6 text-ink-400">
-              Addons let third-party plugins add their own tabs to a server&apos;s dashboard. Declare tabs, fill them
-              with typed blocks and publish them outbound over HTTPS — with the Java plugin API or from any language
-              using the HTTP API.
+              New to ServAns? The setup guide walks you through creating an account, installing the plugin, connecting
+              your Minecraft server and reading your first dashboard. Already running? The addon docs show how other
+              plugins can add their own tabs with the Java or HTTP API.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link href="/docs/setup-guide#requirements" className="btn-primary h-9 px-4 text-xs">
@@ -56,18 +56,15 @@ export default function DocsIndexPage() {
           </section>
 
           <div className="mt-12 rounded-lg border border-line/10 bg-overlay/[0.02] p-5">
-            <h2 className="text-sm font-medium text-fg">How publishing works</h2>
+            <h2 className="text-sm font-medium text-fg">How ServAns connects</h2>
             <p className="mt-2 text-sm leading-6 text-ink-400">
-              Everything is a push from your plugin or script to the dashboard using the server key from{" "}
+              The ServAns plugin runs on your Minecraft server and pushes samples out to the dashboard over HTTPS
+              using the server key from{" "}
               <code className="rounded border border-line/10 bg-ink-900 px-1 py-0.5 font-mono text-[12px] text-ink-200">
                 plugins/ServAns/config.yml
               </code>
-              . Nothing connects to your Minecraft server, and the dashboard never polls it. Tabs respect the
-              server&apos;s normal sharing permissions, and{" "}
-              <code className="rounded border border-line/10 bg-ink-900 px-1 py-0.5 font-mono text-[12px] text-ink-200">
-                manageOnly
-              </code>{" "}
-              tabs are hidden from shared users.
+              . The dashboard never connects to your server and nothing listens on a new port. Addons use the same
+              key and the same outbound connection, and respect the server&apos;s normal sharing permissions.
             </p>
           </div>
         </div>

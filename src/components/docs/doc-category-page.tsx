@@ -102,7 +102,7 @@ export function DocsCategoryView({
                     <Icon className="h-5 w-5 text-ink-100" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Addons documentation</p>
+                    <p className="text-xs font-medium uppercase tracking-wider text-ink-500">ServAns documentation</p>
                     <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{category.title}</h1>
                   </div>
                 </div>
