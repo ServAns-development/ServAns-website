@@ -3,7 +3,7 @@ import { ArrowRight, Download } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
 import { Logo } from "@/components/logo";
 
-type PublicNavSection = "apply" | "roadmap";
+type PublicNavSection = "apply" | "roadmap" | "docs";
 
 export async function PublicHeader({ active }: { active?: PublicNavSection }) {
   const user = await getCurrentUser();
@@ -22,6 +22,13 @@ export async function PublicHeader({ active }: { active?: PublicNavSection }) {
             </Link>
             <Link href="/#pricing" className="transition-colors hover:text-fg">
               Pricing
+            </Link>
+            <Link
+              href="/docs"
+              className={active === "docs" ? "text-fg" : "transition-colors hover:text-fg"}
+              aria-current={active === "docs" ? "page" : undefined}
+            >
+              Docs
             </Link>
             <Link
               href="/apply"

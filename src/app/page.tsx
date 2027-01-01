@@ -416,6 +416,9 @@ export default async function HomePage() {
               <Link href="/terms" className="hover:text-fg">
                 Terms
               </Link>
+              <Link href="/docs" className="hover:text-fg">
+                Docs
+              </Link>
               <Link href="/roadmap" className="hover:text-fg">
                 Roadmap
               </Link>
