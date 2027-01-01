@@ -26,6 +26,8 @@ import { getServerForUser, isOnline } from "@/lib/servers";
 import { getServerAlertView } from "@/lib/alerts";
 import { getNetworkForUser } from "@/lib/networks";
 import { getLagInsights } from "@/lib/lag-insights";
+import { listAddonTabsForServer } from "@/lib/addons";
+import { addonIcon } from "@/lib/addon-icons";
 import {
   canViewSection,
   getServerAccess,
@@ -83,12 +85,16 @@ export default async function ServerDetailPage({
   const diskPercent = diskTotal > 0 ? Math.min(100, (diskUsed / diskTotal) * 100) : null;
   const showLagInsights =
     hasData && canViewSection(access, "history") && canViewSection(access, "worlds");
-  const [alerts, lagReport] = await Promise.all([
+  const [alerts, lagReport, addonTabs] = await Promise.all([
     getServerAlertView(server),
     showLagInsights
       ? getLagInsights(server.id, { tpsThreshold: server.settings.alerts.tpsThreshold })
       : Promise.resolve(null),
+    listAddonTabsForServer(server.id),
   ]);
+  const visibleAddonTabs = addonTabs.filter((tab) =>
+    tab.manageOnly ? canManage : canViewSection(access, tab.section),
+  );
   const base = `/dashboard/servers/${server.id}`;
   const theme = server.settings.theme;
   const accent = isHexColor(theme.accentColor) ? theme.accentColor.trim() : DEFAULT_THEME_ACCENT;
@@ -337,6 +343,15 @@ export default async function ServerDetailPage({
               text="The plugin snapshot reported by the server."
             />
           )}
+          {visibleAddonTabs.map((tab) => (
+            <QuickLink
+              key={`addon-${tab.addonId}-${tab.id}`}
+              href={`${base}/addons/${tab.addonId}/${tab.id}`}
+              icon={addonIcon(tab.icon)}
+              title={tab.title}
+              text={tab.description || `${tab.addonName} addon tab`}
+            />
+          ))}
           {canManage && (
             <>
               <QuickLink

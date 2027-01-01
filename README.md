@@ -50,6 +50,28 @@ turns them into history, player insights and alerts.
   [`@svg-maps/world`](https://github.com/VictorCazanave/svg-maps) under CC BY 4.0.
 - Suspected alt accounts that share an address (Premium, with IP storage enabled).
 
+### Addons
+
+Plugins and scripts can add their own tabs to a server's dashboard. An addon registers an id, name,
+version and a list of tabs (title, icon, order, optional badge, refresh interval, visibility
+section) and pushes blocks of typed UI — stats, key/value details, text, tables, lists, progress
+bars, bar charts, badges, links, JSON, headings and dividers. Each tab appears in the server sidebar
+and as a quick link on the overview, respects sharing permissions (or is limited to managers with
+`manageOnly`), and refreshes automatically when `refreshSeconds` is at least 10.
+
+The plugin publishes addons through the Java `ServAnsAddons` service; any other tool can use the
+HTTP endpoints with the server key. Registration upserts keep existing tab data when blocks are
+omitted, so a restarting plugin does not blank the dashboard. Payloads are size-limited (256 KB),
+normalised and clamped (20 addons per server, 12 tabs per addon, 32 blocks per tab), and only
+`http(s)` or dashboard-relative links are accepted.
+
+- `POST /api/addons` — register or update an addon and its tab definitions.
+- `POST /api/addons/data` — replace the blocks of one declared tab (`{ addon, tab, blocks }`).
+- `GET /api/addons`, `GET /api/addons/<addonId>`, `DELETE /api/addons/<addonId>` — inspect or
+  remove addons.
+
+See `ServAns-plugin/ADDONS.md` in the plugin repository for the full field and block reference.
+
 ### Sharing and access
 
 Owners can share a server with another ServAns account and choose exactly which sections it can see:
@@ -237,6 +259,7 @@ Collections created automatically on first database use:
 | `players`, `player_days`, `player_sessions`, `player_locations` | Player history, presence and optional IPs |
 | `server_alerts`, `server_events` | Alert state and server events |
 | `server_invites` | Hashed, expiring invite links |
+| `server_addons` | Per-server addon definitions with their tabs and latest block payloads |
 | `applications`, `application_submissions` | Application forms and submissions |
 | `roadmap_entries`, `roadmap_history` | Public roadmap and automatic changelog |
 | `settings` | Site-wide announcement |
@@ -254,6 +277,7 @@ Collections created automatically on first database use:
 | Applications | `POST /api/applications/:id` (submit) |
 | Networks | `GET/POST /api/networks`; `PATCH/DELETE /api/networks/:id`; `POST /api/networks/:id/rotate` |
 | Plugin | `GET /api/plugin/settings` and `POST /api/ingest` (server key required); `POST /api/network/ingest` (network key required) |
+| Addons | `GET/POST /api/addons`; `POST /api/addons/data`; `GET/DELETE /api/addons/:addonId` (server key required) |
 | Roadmap | `GET /api/roadmap`; `GET/POST /api/roadmap/admin`; `PATCH/DELETE /api/roadmap/admin/:id` |
 | Admin accounts | `POST /api/admin/users`; `POST /api/admin/users/:id/role`, `/plan`, `/profile`, `/password` |
 | Admin servers and connections | `POST /api/admin/servers/:id/owner`; `POST /api/admin/connections/discord/:id/disconnect` |
@@ -268,7 +292,7 @@ the account role on the server; the client never decides access on its own.
 ```
 src/app/               Landing, auth, dashboard, admin, roadmap, applications and API routes
 src/components/        Dashboard shell, charts, maps, editors, forms and shared UI
-src/lib/               Auth, sessions, servers, settings, alerts, insights, geo, roadmap, i18n
+src/lib/               Auth, sessions, servers, settings, addons, alerts, insights, geo, roadmap, i18n
 src/locales/           en.json, et.json and de.json
 scripts/promote.mjs    Promote an account from the command line
 public/assets/         Brand files copied from the assets repository

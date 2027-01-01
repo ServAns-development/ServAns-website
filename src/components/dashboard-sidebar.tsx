@@ -34,6 +34,8 @@ import {
   Wallet,
 } from "lucide-react";
 import type { ServerSection } from "@/lib/server-access";
+import type { AddonTabSummary } from "@/lib/addons-shared";
+import { addonIcon } from "@/lib/addon-icons";
 import { settingsTabHref, type SettingsTabId } from "@/lib/settings-tabs";
 import { AccountSwitcher, type AccountOption } from "./account-switcher";
 import { Logo } from "./logo";
@@ -166,6 +168,19 @@ function findSelectedServer(servers: SidebarServer[], pathname: string) {
   );
 }
 
+function visibleAddonTabs(
+  server: SidebarServer,
+  addonTabs: Record<string, AddonTabSummary[]>,
+): AddonTabSummary[] {
+  return (addonTabs[server.id] ?? []).filter((tab) =>
+    tab.manageOnly ? server.canManage : server.permissions.includes(tab.section),
+  );
+}
+
+function addonTabHref(serverId: string, tab: AddonTabSummary) {
+  return `${serverBase(serverId)}/addons/${tab.addonId}/${tab.id}`;
+}
+
 function SubLink({
   href,
   label,
@@ -229,6 +244,7 @@ export function DashboardSidebar({
   networkCount,
   networkLimit,
   servers,
+  addonTabs,
 }: {
   user: SidebarUser;
   accounts: AccountOption[];
@@ -237,6 +253,7 @@ export function DashboardSidebar({
   networkCount: number;
   networkLimit: number | null;
   servers: SidebarServer[];
+  addonTabs: Record<string, AddonTabSummary[]>;
 }) {
   const pathname = usePathname();
   const { t } = useSitePreferences();
@@ -253,6 +270,10 @@ export function DashboardSidebar({
     selectedServer && (pathname === playersBase || pathname.startsWith(`${playersBase}/`)),
   );
   const playersExpanded = playersOpen ?? onPlayersRoute;
+  const builtInServerTabs = selectedServer ? visibleServerTabs(selectedServer) : [];
+  const dataServerTabs = builtInServerTabs.filter((tab) => !tab.manageOnly);
+  const manageServerTabs = builtInServerTabs.filter((tab) => tab.manageOnly);
+  const serverAddons = selectedServer ? visibleAddonTabs(selectedServer, addonTabs) : [];
 
   function active(href: string) {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -295,7 +316,7 @@ export function DashboardSidebar({
                 <span className="text-ink-600"> · {t("nav.shared")}</span>
               ) : null}
             </p>
-            {visibleServerTabs(selectedServer).map((tab) => {
+            {dataServerTabs.map((tab) => {
               const href = serverTabHref(selectedServer.id, tab.segment);
               const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
               const isPlayers = tab.segment === "players";
@@ -343,6 +364,31 @@ export function DashboardSidebar({
                     </div>
                   )}
                 </Fragment>
+              );
+            })}
+            {serverAddons.map((tab) => {
+              const href = addonTabHref(selectedServer.id, tab);
+              return (
+                <SubLink
+                  key={`addon-${tab.addonId}-${tab.id}`}
+                  href={href}
+                  label={tab.badge ? `${tab.title} · ${tab.badge}` : tab.title}
+                  icon={addonIcon(tab.icon)}
+                  active={pathname === href || pathname.startsWith(`${href}/`)}
+                />
+              );
+            })}
+            {manageServerTabs.map((tab) => {
+              const href = serverTabHref(selectedServer.id, tab.segment);
+              const isActive = pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <SubLink
+                  key={tab.segment}
+                  href={href}
+                  label={t(tab.labelKey)}
+                  icon={tab.icon}
+                  active={isActive}
+                />
               );
             })}
           </div>
@@ -489,17 +535,23 @@ export function MobileNav({
   plan,
   owner,
   servers,
+  addonTabs,
 }: {
   role: string;
   plan: string;
   owner: boolean;
   servers: SidebarServer[];
+  addonTabs: Record<string, AddonTabSummary[]>;
 }) {
   const pathname = usePathname();
   const { t } = useSitePreferences();
   const selectedServer = findSelectedServer(servers, pathname);
   const adminActive = pathname === "/admin" || pathname.startsWith("/admin/");
   const settingsActive = isSettingsRoute(pathname);
+  const mobileTabs = selectedServer ? visibleServerTabs(selectedServer) : [];
+  const mobileDataTabs = mobileTabs.filter((tab) => !tab.manageOnly);
+  const mobileManageTabs = mobileTabs.filter((tab) => tab.manageOnly);
+  const mobileAddons = selectedServer ? visibleAddonTabs(selectedServer, addonTabs) : [];
   const links = [
     { href: "/dashboard", labelKey: "nav.overview", icon: Gauge },
     { href: "/dashboard/servers", labelKey: "nav.servers", icon: Server },
@@ -542,7 +594,7 @@ export function MobileNav({
 
       {selectedServer && (
         <nav className="flex items-center gap-1 overflow-x-auto border-b border-line/[0.07] px-3 py-2">
-          {visibleServerTabs(selectedServer).map((tab) => {
+          {mobileDataTabs.map((tab) => {
             const href = serverTabHref(selectedServer.id, tab.segment);
             const isActive = tab.segment === "" ? pathname === href : pathname.startsWith(href);
             const Icon = tab.icon;
@@ -564,6 +616,40 @@ export function MobileNav({
                     <title>{t("nav.premiumFeature")}</title>
                   </Crown>
                 )}
+              </Link>
+            );
+          })}
+          {mobileAddons.map((tab) => {
+            const href = addonTabHref(selectedServer.id, tab);
+            const isActive = pathname === href || pathname.startsWith(`${href}/`);
+            const Icon = addonIcon(tab.icon);
+            return (
+              <Link
+                key={`addon-${tab.addonId}-${tab.id}`}
+                href={href}
+                className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+                  isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.title}
+              </Link>
+            );
+          })}
+          {mobileManageTabs.map((tab) => {
+            const href = serverTabHref(selectedServer.id, tab.segment);
+            const isActive = pathname === href || pathname.startsWith(`${href}/`);
+            const Icon = tab.icon;
+            return (
+              <Link
+                key={tab.segment}
+                href={href}
+                className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
+                  isActive ? "bg-overlay/[0.08] text-fg" : "text-ink-300"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {t(tab.labelKey)}
               </Link>
             );
           })}

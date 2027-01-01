@@ -2,6 +2,7 @@ import Link from "next/link";
 import { accessForServer, listAccessibleServers } from "@/lib/servers";
 import { isAdmin, isPremium, networkLimit, premiumStatusForUsers, requireUser, serverLimit } from "@/lib/session";
 import { listOwnedNetworks } from "@/lib/networks";
+import { listAddonTabSummariesForServers } from "@/lib/addons";
 import { listSwitchableAccounts, toAccountOptions } from "@/lib/accounts";
 import { announcementFor, getAnnouncement } from "@/lib/announcements";
 import { Settings } from "lucide-react";
@@ -29,6 +30,8 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
       premium: ownerPremium.get(server.user_id) ?? false,
     };
   });
+  // Addon tabs declared by third-party plugins become extra server tabs.
+  const addonTabs = await listAddonTabSummariesForServers(allServers.map((server) => server.id));
   const count = allServers.filter((server) => server.user_id === user.id).length;
   // Networks are an admin-only preview for now; skip the lookup for everyone else.
   const canUseNetworks = isAdmin(user);
@@ -50,6 +53,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
         networkCount={ownedNetworks.length}
         networkLimit={canUseNetworks ? maxNetworks : null}
         servers={servers}
+        addonTabs={addonTabs}
       />
       <div className="min-w-0">
         <div className="flex items-center justify-between border-b border-line/[0.07] px-4 py-3 md:hidden">
@@ -65,7 +69,13 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             </Link>
           </div>
         </div>
-        <MobileNav role={user.role} plan={plan} owner={user.owner} servers={servers} />
+        <MobileNav
+          role={user.role}
+          plan={plan}
+          owner={user.owner}
+          servers={servers}
+          addonTabs={addonTabs}
+        />
         <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
           {announcement && (
             <div className="mb-5">
