@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { Copyright } from "./copyright";
-import { Logo } from "./logo";
+import { PublicHeader } from "./public-header";
 
 export function LegalPage({
   title,
@@ -16,14 +15,7 @@ export function LegalPage({
 }) {
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-40 border-b border-line/[0.07] bg-canvas/70 backdrop-blur-xl">
-        <div className="container-page flex h-14 items-center justify-between">
-          <Logo />
-          <Link href="/" className="btn-ghost h-8 px-3 text-xs">
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
-          </Link>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-3xl">
