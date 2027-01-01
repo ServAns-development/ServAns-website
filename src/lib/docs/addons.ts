@@ -40,13 +40,13 @@ export const addonsDoc: DocCategory = {
         {
           kind: "list",
           items: [
-            "**Java plugin API** — for Paper, Purpur and Folia plugins. Look up the `ServAnsAddons` service and register an `Addon`. See [Java plugin API](/docs/plugin-api#quick-start).",
-            "**HTTP API** — for any language, proxy plugin, cron job or shell script. Send JSON with `Authorization: Bearer <server key>`. See [HTTP API](/docs/http-api#authentication).",
+            "**Java plugin API** — for Paper, Purpur and Folia plugins. Look up the `ServAnsAddons` service and register an `Addon`. See [Java plugin API](/docs/addon/java#quick-start).",
+            "**HTTP API** — for any language, proxy plugin, cron job or shell script. Send JSON with `Authorization: Bearer <server key>`. See [HTTP API](/docs/addon/http#authentication).",
           ],
         },
         {
           kind: "p",
-          text: "New to addons? Start with the [setup guide](/docs/setup-guide#requirements) and the [example addon](/docs/addon#overview). For the exact fields and rendering rules of every UI component, see the [block reference](/docs/blocks#overview), and for common questions the [FAQ](/docs/faq#general).",
+          text: "New to addons? Start with the [setup guide](/docs/setup-guide#requirements) and the [example addon](/docs/addon/example#overview). For the exact fields and rendering rules of every UI component, see the [block reference](/docs/addon/blocks#overview), and for common questions the [FAQ](/docs/faq#general).",
         },
         {
           kind: "callout",

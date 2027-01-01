@@ -36,6 +36,27 @@ const nextConfig: NextConfig = {
         destination: "/roadmap",
         permanent: false,
       },
+      {
+        // Addon reference pages were merged into sub-tabs of the Addon docs.
+        source: "/docs/addons",
+        destination: "/docs/addon/overview",
+        permanent: true,
+      },
+      {
+        source: "/docs/plugin-api",
+        destination: "/docs/addon/java",
+        permanent: true,
+      },
+      {
+        source: "/docs/http-api",
+        destination: "/docs/addon/http",
+        permanent: true,
+      },
+      {
+        source: "/docs/blocks",
+        destination: "/docs/addon/blocks",
+        permanent: true,
+      },
     ];
   },
 };

@@ -256,7 +256,7 @@ public interface AddonContentProvider {
         },
         {
           kind: "p",
-          text: "See the [block reference](/docs/blocks#overview) for the rendering details of every type.",
+          text: "See the [block reference](/docs/addon/blocks#overview) for the rendering details of every type.",
         },
       ],
     },

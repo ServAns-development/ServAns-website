@@ -16,6 +16,17 @@ export type DocSection = {
   blocks: DocBlock[];
 };
 
+export type DocTab = {
+  /** Sub-tab id, reachable at /docs/<category>/<id>. */
+  id: string;
+  title: string;
+  icon?: string;
+  description?: string;
+  /** Source file name under src/lib/docs for the "Edit on GitHub" link. */
+  source?: string;
+  sections: DocSection[];
+};
+
 export type DocCategory = {
   slug: string;
   /** Icon name understood by addonIcon(). */
@@ -25,4 +36,6 @@ export type DocCategory = {
   label: string;
   description: string;
   sections: DocSection[];
+  /** Optional sub-tabs. When present, sections is typically empty and content lives in tabs. */
+  tabs?: DocTab[];
 };

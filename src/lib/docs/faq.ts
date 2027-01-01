@@ -33,7 +33,7 @@ export const faqDoc: DocCategory = {
             {
               question: "Is there an example I can copy?",
               answer:
-                "Yes — the [example addon](/docs/addon#overview) registers four tabs covering every block type, a refreshable provider, a manual push command and a manager-only tab. Its source is at [ServAns-development/example-addon](https://github.com/ServAns-development/example-addon).",
+                "Yes — the [example addon](/docs/addon/example#overview) registers four tabs covering every block type, a refreshable provider, a manual push command and a manager-only tab. Its source is at [ServAns-development/example-addon](https://github.com/ServAns-development/example-addon).",
             },
           ],
         },
@@ -167,7 +167,7 @@ export const faqDoc: DocCategory = {
             {
               question: "How large can a request be?",
               answer:
-                "Requests are capped at 256 KB. A larger body gets 413. A tab holds at most 32 blocks, and each block type has its own item limits — see the [limits table](/docs/addons#limits).",
+                "Requests are capped at 256 KB. A larger body gets 413. A tab holds at most 32 blocks, and each block type has its own item limits — see the [limits table](/docs/addon/overview#limits).",
             },
             {
               question: "What happens to invalid fields?",
@@ -177,12 +177,12 @@ export const faqDoc: DocCategory = {
             {
               question: "Can I send custom block types?",
               answer:
-                "You can send any type string, and AddonBlock.of(\"type\") lets you build it in Java, but unknown types are dropped by the current dashboard until support is added. Stick to the documented [block reference](/docs/blocks#overview) for live tabs.",
+                "You can send any type string, and AddonBlock.of(\"type\") lets you build it in Java, but unknown types are dropped by the current dashboard until support is added. Stick to the documented [block reference](/docs/addon/blocks#overview) for live tabs.",
             },
             {
               question: "Which icons can I use?",
               answer:
-                "Any name from the built-in icon list; unknown names fall back to puzzle. Common aliases such as economy, money and cash map to coins, and staff, moderation and admin map to shield. See the [icon list and aliases](/docs/addons#icons).",
+                "Any name from the built-in icon list; unknown names fall back to puzzle. Common aliases such as economy, money and cash map to coins, and staff, moderation and admin map to shield. See the [icon list and aliases](/docs/addon/overview#icons).",
             },
           ],
         },

@@ -1,13 +1,10 @@
-import type { DocCategory } from "./types";
+import { addonsDoc } from "./addons";
+import { blocksDoc } from "./blocks";
+import { httpApiDoc } from "./http-api";
+import { pluginApiDoc } from "./plugin-api";
+import type { DocCategory, DocSection } from "./types";
 
-export const exampleAddonDoc: DocCategory = {
-  slug: "addon",
-  icon: "sparkles",
-  title: "Addon",
-  label: "Example addon",
-  description:
-    "The ExampleAddon plugin: four tabs that demonstrate every block type, a live provider, a manual push command and a manager-only tab.",
-  sections: [
+const exampleSections: DocSection[] = [
     {
       id: "overview",
       title: "Overview",
@@ -66,7 +63,7 @@ export const exampleAddonDoc: DocCategory = {
         },
         {
           kind: "p",
-          text: "Static blocks are sent inside the registration payload, so the tab is populated as soon as the addon registers. See the [block reference](/docs/blocks#overview) for the exact fields of each type.",
+          text: "Static blocks are sent inside the registration payload, so the tab is populated as soon as the addon registers. See the [block reference](/docs/addon/blocks#overview) for the exact fields of each type.",
         },
       ],
     },
@@ -341,9 +338,60 @@ public void onPlayerJoin(PlayerJoinEvent event) {
         },
         {
           kind: "p",
-          text: "More general answers are in the [FAQ](/docs/faq), and the full API reference is in the [Java plugin API](/docs/plugin-api#quick-start) and [HTTP API](/docs/http-api#authentication) docs.",
+          text: "More general answers are in the [FAQ](/docs/faq), and the full API reference is in the [Java plugin API](/docs/addon/java#quick-start) and [HTTP API](/docs/addon/http#authentication) docs.",
         },
       ],
+    },
+];
+
+export const addonDoc: DocCategory = {
+  slug: "addon",
+  icon: "sparkles",
+  title: "Addon",
+  label: "Addon",
+  description:
+    "Everything about ServAns addons: how they work, the example plugin, the Java and HTTP APIs, and the block reference.",
+  sections: [],
+  tabs: [
+    {
+      id: "overview",
+      title: "Overview",
+      icon: "puzzle",
+      description: addonsDoc.description,
+      source: "addons.ts",
+      sections: addonsDoc.sections,
+    },
+    {
+      id: "example",
+      title: "Example addon",
+      icon: "sparkles",
+      description: "The ExampleAddon plugin: four tabs that demonstrate every block type, a live provider, a manual push command and a manager-only tab.",
+      source: "addon.ts",
+      sections: exampleSections,
+    },
+    {
+      id: "java",
+      title: "Java API",
+      icon: "wrench",
+      description: pluginApiDoc.description,
+      source: "plugin-api.ts",
+      sections: pluginApiDoc.sections,
+    },
+    {
+      id: "http",
+      title: "HTTP API",
+      icon: "terminal",
+      description: httpApiDoc.description,
+      source: "http-api.ts",
+      sections: httpApiDoc.sections,
+    },
+    {
+      id: "blocks",
+      title: "Blocks",
+      icon: "layers",
+      description: blocksDoc.description,
+      source: "blocks.ts",
+      sections: blocksDoc.sections,
     },
   ],
 };

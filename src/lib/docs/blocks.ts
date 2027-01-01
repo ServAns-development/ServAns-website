@@ -352,14 +352,14 @@ export const blocksDoc: DocCategory = {
           kind: "list",
           items: [
             "Values in cells, stats, key-value rows and list entries may be strings, numbers or booleans; they are converted to strings for display.",
-            "Text is trimmed and truncated to the limits in the [addons overview](/docs/addons#limits).",
+            "Text is trimmed and truncated to the limits in the [addons overview](/docs/addon/overview#limits).",
             "Missing or invalid fields fall back to defaults instead of failing the whole request.",
             "Title and subtitle are at most 80 and 300 characters; block text bodies at most 4000.",
           ],
         },
         {
           kind: "p",
-          text: "See the [limits section](/docs/addons#limits) for the complete table, and the [icon list](/docs/addons#icons) for valid `icon` names.",
+          text: "See the [limits section](/docs/addon/overview#limits) for the complete table, and the [icon list](/docs/addon/overview#icons) for valid `icon` names.",
         },
       ],
     },

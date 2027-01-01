@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { addonIcon } from "@/lib/addon-icons";
 import { Copyright } from "@/components/copyright";
 import { PublicHeader } from "@/components/public-header";
-import { DOC_GETTING_STARTED, DOC_REFERENCE } from "@/lib/docs";
+import { DOC_CATEGORIES } from "@/lib/docs";
 import type { DocCategory } from "@/lib/docs/types";
 
 export const metadata: Metadata = {
@@ -34,36 +34,22 @@ export default function DocsIndexPage() {
               using the HTTP API.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/docs/plugin-api#quick-start" className="btn-primary h-9 px-4 text-xs">
-                Java quick start <ArrowRight className="h-3.5 w-3.5" />
+              <Link href="/docs/setup-guide#requirements" className="btn-primary h-9 px-4 text-xs">
+                Setup guide <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <Link href="/docs/http-api#authentication" className="btn-secondary h-9 px-4 text-xs">
+              <Link href="/docs/addon/java#quick-start" className="btn-secondary h-9 px-4 text-xs">
+                Java quick start
+              </Link>
+              <Link href="/docs/addon/http#authentication" className="btn-ghost h-9 px-4 text-xs">
                 HTTP API
-              </Link>
-              <Link
-                href="https://github.com/ServAns-development/example-addon"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost h-9 px-4 text-xs"
-              >
-                Example addon <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
           <section className="mt-12">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Getting started</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Documentation</p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
-              {DOC_GETTING_STARTED.map((category) => (
-                <DocCard key={category.slug} category={category} />
-              ))}
-            </div>
-          </section>
-
-          <section className="mt-10">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-500">Reference</p>
-            <div className="mt-3 grid gap-3 md:grid-cols-2">
-              {DOC_REFERENCE.map((category) => (
+              {DOC_CATEGORIES.map((category) => (
                 <DocCard key={category.slug} category={category} />
               ))}
             </div>
@@ -118,16 +104,27 @@ function DocCard({ category }: { category: DocCategory }) {
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-1.5">
-        {category.sections.map((section) => (
-          <li key={section.id}>
-            <Link
-              href={`/docs/${category.slug}#${section.id}`}
-              className="badge transition-colors hover:border-line/20 hover:text-fg"
-            >
-              {section.title}
-            </Link>
-          </li>
-        ))}
+        {category.tabs?.length
+          ? category.tabs.map((tab) => (
+              <li key={tab.id}>
+                <Link
+                  href={`/docs/${category.slug}/${tab.id}`}
+                  className="badge transition-colors hover:border-line/20 hover:text-fg"
+                >
+                  {tab.title}
+                </Link>
+              </li>
+            ))
+          : category.sections.map((section) => (
+              <li key={section.id}>
+                <Link
+                  href={`/docs/${category.slug}#${section.id}`}
+                  className="badge transition-colors hover:border-line/20 hover:text-fg"
+                >
+                  {section.title}
+                </Link>
+              </li>
+            ))}
       </ul>
 
       <div className="mt-5 flex-1" />

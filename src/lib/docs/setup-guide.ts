@@ -128,7 +128,7 @@ export const setupGuideDoc: DocCategory = {
         },
         {
           kind: "p",
-          text: "If none of the tabs appear, check the server console for addon warnings and confirm the server key is valid. See the [FAQ](/docs/faq#visibility) and [troubleshooting](/docs/addons#troubleshooting).",
+          text: "If none of the tabs appear, check the server console for addon warnings and confirm the server key is valid. See the [FAQ](/docs/faq#visibility) and [troubleshooting](/docs/addon/overview#troubleshooting).",
         },
       ],
     },
@@ -144,13 +144,13 @@ export const setupGuideDoc: DocCategory = {
           kind: "table",
           head: ["Path", "Best for", "Start here"],
           rows: [
-            ["Java plugin API", "Paper, Purpur and Folia plugins that already have the addon service available at runtime.", "[Java plugin API quick start](/docs/plugin-api#quick-start)"],
-            ["HTTP API", "Proxies, scripts, cron jobs, bots and any non-Java tooling.", "[HTTP API authentication](/docs/http-api#authentication)"],
+            ["Java plugin API", "Paper, Purpur and Folia plugins that already have the addon service available at runtime.", "[Java plugin API quick start](/docs/addon/java#quick-start)"],
+            ["HTTP API", "Proxies, scripts, cron jobs, bots and any non-Java tooling.", "[HTTP API authentication](/docs/addon/http#authentication)"],
           ],
         },
         {
           kind: "p",
-          text: "Both paths publish the same schema: an addon with metadata and up to 12 tabs, each with a title, icon, order, visibility, optional badge, refresh interval and up to 32 blocks per push. The [block reference](/docs/blocks#overview) lists every block type and its fields.",
+          text: "Both paths publish the same schema: an addon with metadata and up to 12 tabs, each with a title, icon, order, visibility, optional badge, refresh interval and up to 32 blocks per push. The [block reference](/docs/addon/blocks#overview) lists every block type and its fields.",
         },
         {
           kind: "steps",
