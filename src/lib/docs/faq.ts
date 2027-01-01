@@ -33,7 +33,7 @@ export const faqDoc: DocCategory = {
             {
               question: "Is there an example I can copy?",
               answer:
-                "Yes — the [example addon](/docs/addon/example#overview) registers four tabs covering every block type, a refreshable provider, a manual push command and a manager-only tab. Its source is at [ServAns-development/example-addon](https://github.com/ServAns-development/example-addon).",
+                "Yes — the [example addon](/docs/addon/overview#example-overview) registers four tabs covering every block type, a refreshable provider, a manual push command and a manager-only tab. Its source is at [ServAns-development/example-addon](https://github.com/ServAns-development/example-addon).",
             },
           ],
         },

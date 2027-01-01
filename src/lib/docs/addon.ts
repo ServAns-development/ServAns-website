@@ -338,11 +338,31 @@ public void onPlayerJoin(PlayerJoinEvent event) {
         },
         {
           kind: "p",
-          text: "More general answers are in the [FAQ](/docs/faq), and the full API reference is in the [Java plugin API](/docs/addon/java#quick-start) and [HTTP API](/docs/addon/http#authentication) docs.",
+          text: "More general answers are in the [FAQ](/docs/faq), and the full API reference is in the [Java plugin API](/docs/addon/api#quick-start) and [HTTP API](/docs/addon/api#authentication) docs.",
         },
       ],
     },
 ];
+
+const examplePrefixedSections: DocSection[] = exampleSections.map((section) => ({
+  ...section,
+  id: `example-${section.id}`,
+  title:
+    section.id === "overview"
+      ? "Example plugin"
+      : section.id === "troubleshooting"
+        ? "Example troubleshooting"
+        : section.title,
+}));
+
+// The addons overview has its own short "Example addon" section; the full example
+// documentation follows in the same tab, so the short duplicate is dropped.
+const overviewSections: DocSection[] = [
+  ...addonsDoc.sections.filter((section) => section.id !== "example"),
+  ...examplePrefixedSections,
+];
+
+const apiSections: DocSection[] = [...pluginApiDoc.sections, ...httpApiDoc.sections];
 
 export const addonDoc: DocCategory = {
   slug: "addon",
@@ -357,33 +377,17 @@ export const addonDoc: DocCategory = {
       id: "overview",
       title: "Overview",
       icon: "puzzle",
-      description: addonsDoc.description,
-      source: "addons.ts",
-      sections: addonsDoc.sections,
-    },
-    {
-      id: "example",
-      title: "Example addon",
-      icon: "sparkles",
-      description: "The ExampleAddon plugin: four tabs that demonstrate every block type, a live provider, a manual push command and a manager-only tab.",
+      description: "How addons work, their visibility, limits, icons and the example plugin.",
       source: "addon.ts",
-      sections: exampleSections,
+      sections: overviewSections,
     },
     {
-      id: "java",
-      title: "Java API",
+      id: "api",
+      title: "API",
       icon: "wrench",
-      description: pluginApiDoc.description,
-      source: "plugin-api.ts",
-      sections: pluginApiDoc.sections,
-    },
-    {
-      id: "http",
-      title: "HTTP API",
-      icon: "terminal",
-      description: httpApiDoc.description,
-      source: "http-api.ts",
-      sections: httpApiDoc.sections,
+      description: "Reference for the Java plugin API and the HTTP API.",
+      source: "addon.ts",
+      sections: apiSections,
     },
     {
       id: "blocks",

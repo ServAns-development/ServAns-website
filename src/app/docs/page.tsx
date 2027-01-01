@@ -37,10 +37,10 @@ export default function DocsIndexPage() {
               <Link href="/docs/setup-guide#requirements" className="btn-primary h-9 px-4 text-xs">
                 Setup guide <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-              <Link href="/docs/addon/java#quick-start" className="btn-secondary h-9 px-4 text-xs">
+              <Link href="/docs/addon/api#quick-start" className="btn-secondary h-9 px-4 text-xs">
                 Java quick start
               </Link>
-              <Link href="/docs/addon/http#authentication" className="btn-ghost h-9 px-4 text-xs">
+              <Link href="/docs/addon/api#authentication" className="btn-ghost h-9 px-4 text-xs">
                 HTTP API
               </Link>
             </div>

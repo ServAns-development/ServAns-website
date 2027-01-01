@@ -44,17 +44,32 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/docs/plugin-api",
-        destination: "/docs/addon/java",
+        destination: "/docs/addon/api",
         permanent: true,
       },
       {
         source: "/docs/http-api",
-        destination: "/docs/addon/http",
+        destination: "/docs/addon/api",
         permanent: true,
       },
       {
         source: "/docs/blocks",
         destination: "/docs/addon/blocks",
+        permanent: true,
+      },
+      {
+        source: "/docs/addon/java",
+        destination: "/docs/addon/api",
+        permanent: true,
+      },
+      {
+        source: "/docs/addon/http",
+        destination: "/docs/addon/api",
+        permanent: true,
+      },
+      {
+        source: "/docs/addon/example",
+        destination: "/docs/addon/overview",
         permanent: true,
       },
     ];

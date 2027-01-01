@@ -144,8 +144,8 @@ export const setupGuideDoc: DocCategory = {
           kind: "table",
           head: ["Path", "Best for", "Start here"],
           rows: [
-            ["Java plugin API", "Paper, Purpur and Folia plugins that already have the addon service available at runtime.", "[Java plugin API quick start](/docs/addon/java#quick-start)"],
-            ["HTTP API", "Proxies, scripts, cron jobs, bots and any non-Java tooling.", "[HTTP API authentication](/docs/addon/http#authentication)"],
+            ["Java plugin API", "Paper, Purpur and Folia plugins that already have the addon service available at runtime.", "[Java plugin API quick start](/docs/addon/api#quick-start)"],
+            ["HTTP API", "Proxies, scripts, cron jobs, bots and any non-Java tooling.", "[HTTP API authentication](/docs/addon/api#authentication)"],
           ],
         },
         {
